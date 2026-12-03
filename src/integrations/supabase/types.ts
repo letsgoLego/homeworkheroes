@@ -29,6 +29,7 @@ export type Database = {
           title: string
           weekdays: number[] | null
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           created_at?: string | null
@@ -77,6 +78,7 @@ export type Database = {
           task_date: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           completed?: boolean
@@ -111,6 +113,7 @@ export type Database = {
           key: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           key: string
@@ -133,6 +136,7 @@ export type Database = {
           token_hash: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           created_at?: string
@@ -173,6 +177,7 @@ export type Database = {
           name: string
           username: string | null
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           color?: string
@@ -213,6 +218,7 @@ export type Database = {
           user_id: string
           weekly_digest: boolean
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           last_sent_week?: string | null
@@ -240,6 +246,7 @@ export type Database = {
           status: string
           template_name: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           error_message?: string | null
@@ -272,6 +279,7 @@ export type Database = {
           transactional_email_ttl_minutes: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           auth_email_ttl_minutes?: number
           batch_size?: number
@@ -300,6 +308,7 @@ export type Database = {
           token: string
           used_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -329,6 +338,7 @@ export type Database = {
           subscription_status: string | null
           trial_ends_at: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -364,6 +374,7 @@ export type Database = {
           message: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           answered?: boolean
           created_at?: string
@@ -391,6 +402,7 @@ export type Database = {
           updated_at: string
           value: number
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           entry_date: string
@@ -432,6 +444,7 @@ export type Database = {
           type: Database["public"]["Enums"]["holiday_goal_type"]
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           archived?: boolean
           child_id: string
@@ -481,6 +494,7 @@ export type Database = {
           started_at: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           active?: boolean
           child_id: string
@@ -537,6 +551,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           bring_to_school?: string[] | null
           child_id: string
@@ -605,6 +620,7 @@ export type Database = {
           sort_order: number
           title: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           homework_id: string
@@ -636,6 +652,7 @@ export type Database = {
           id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -661,6 +678,7 @@ export type Database = {
           to_child_id: string
           tone: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           delivered?: boolean
@@ -693,7 +711,7 @@ export type Database = {
       }
       offer_feedback: {
         Row: {
-          answers: Json
+          answers: NonNullable<Json>
           created_at: string
           family_id: string
           id: string
@@ -701,8 +719,9 @@ export type Database = {
           stage: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          answers?: Json
+          answers?: NonNullable<Json>
           created_at?: string
           family_id: string
           id?: string
@@ -711,7 +730,7 @@ export type Database = {
           user_id: string
         }
         Update: {
-          answers?: Json
+          answers?: NonNullable<Json>
           created_at?: string
           family_id?: string
           id?: string
@@ -741,6 +760,7 @@ export type Database = {
           token: string
           unsubscribed_at: string | null
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           accepted_by?: string | null
@@ -791,6 +811,7 @@ export type Database = {
           timezone: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           auth_key?: string | null
           created_at?: string
@@ -835,6 +856,7 @@ export type Database = {
           item_name: string
           weekdays: number[]
         }
+        ComputedFields: never
         Insert: {
           child_id: string
           created_at?: string
@@ -870,6 +892,7 @@ export type Database = {
           task_date: string
           title: string
         }
+        ComputedFields: never
         Insert: {
           completed?: boolean
           completed_at?: string | null
@@ -908,6 +931,7 @@ export type Database = {
           metadata: Json | null
           reason: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email: string
@@ -934,6 +958,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           blocked?: boolean
           child_id?: string | null
@@ -979,7 +1004,7 @@ export type Database = {
         Returns: string
       }
       admin_list_offer_feedback: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           answers: Json
           created_at: string
@@ -991,7 +1016,7 @@ export type Database = {
         }[]
       }
       admin_prepare_premium_offers: {
-        Args: never
+        Args: Record<PropertyKey, never>
         Returns: {
           accepted_at: string
           family_id: string
@@ -1006,7 +1031,7 @@ export type Database = {
         Args: { _family_name: string }
         Returns: string
       }
-      get_admin_stats: { Args: never; Returns: Json }
+      get_admin_stats: { Args: Record<PropertyKey, never>; Returns: Json }
       get_family_members: {
         Args: { _family_id: string }
         Returns: {
