@@ -22,6 +22,7 @@ export const TIPS_ARTICLES: TipsArticle[] = [
   { slug: 'engelska-glosor', path: '/tips/engelska-glosor', title: 'Engelska glosor — effektiv pluggteknik', category: 'Per ämne' },
   { slug: 'multiplikationstabellen', path: '/tips/multiplikationstabellen', title: 'Lära sig multiplikationstabellen — ordning, knep och veckoplan', category: 'Per ämne' },
   { slug: 'laslaxa', path: '/tips/laslaxa', title: 'Läsläxan — så får ni den att fungera hemma', category: 'Per ämne' },
+  { slug: 'lasning-jullovet', path: '/tips/lasning-jullovet', title: 'Läsning på jullovet — så håller ni läsningen uppe', category: 'Per ämne' },
   { slug: 'nationella-prov', path: '/tips/nationella-prov', title: 'Nationella prov i åk 3, 6 och 9 — så förbereder ni er', category: 'Per ämne' },
   { slug: 'laxor-arskurs-1-3', path: '/tips/laxor-arskurs-1-3', title: 'Läxor i åk 1–3 — guide för lågstadiet', category: 'Per åldersgrupp' },
   { slug: 'laxor-arskurs-4-6', path: '/tips/laxor-arskurs-4-6', title: 'Läxor i åk 4–6 — guide för mellanstadiet', category: 'Per åldersgrupp' },

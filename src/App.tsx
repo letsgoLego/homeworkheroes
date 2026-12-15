@@ -42,6 +42,7 @@ import LaxforhorPage from "./pages/seo/LaxforhorPage";
 import NationellaProvPage from "./pages/seo/NationellaProvPage";
 import MultiplikationstabellenPage from "./pages/seo/MultiplikationstabellenPage";
 import LaslaxaPage from "./pages/seo/LaslaxaPage";
+import LasningJullovetPage from "./pages/seo/LasningJullovetPage";
 import LasforstaelseBarnPage from "./pages/seo/LasforstaelseBarnPage";
 import MatematikHjalpBarnPage from "./pages/seo/MatematikHjalpBarnPage";
 import EngelskaGlosorPage from "./pages/seo/EngelskaGlosorPage";
@@ -143,6 +144,7 @@ function AppRoutes() {
       <Route path="/tips/nationella-prov" element={<NationellaProvPage />} />
       <Route path="/tips/multiplikationstabellen" element={<MultiplikationstabellenPage />} />
       <Route path="/tips/laslaxa" element={<LaslaxaPage />} />
+      <Route path="/tips/lasning-jullovet" element={<LasningJullovetPage />} />
       <Route path="/tips/lasforstaelse-barn" element={<LasforstaelseBarnPage />} />
       <Route path="/tips/matematik-hjalp-barn" element={<MatematikHjalpBarnPage />} />
       <Route path="/tips/engelska-glosor" element={<EngelskaGlosorPage />} />
