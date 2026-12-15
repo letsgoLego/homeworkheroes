@@ -39,6 +39,9 @@ import SeoNoIndex from "./components/SeoNoIndex";
 import LaraSigKlockanPage from "./pages/seo/LaraSigKlockanPage";
 import LaxloggenPage from "./pages/seo/LaxloggenPage";
 import LaxforhorPage from "./pages/seo/LaxforhorPage";
+import NationellaProvPage from "./pages/seo/NationellaProvPage";
+import MultiplikationstabellenPage from "./pages/seo/MultiplikationstabellenPage";
+import LaslaxaPage from "./pages/seo/LaslaxaPage";
 import LasforstaelseBarnPage from "./pages/seo/LasforstaelseBarnPage";
 import MatematikHjalpBarnPage from "./pages/seo/MatematikHjalpBarnPage";
 import EngelskaGlosorPage from "./pages/seo/EngelskaGlosorPage";
@@ -137,6 +140,9 @@ function AppRoutes() {
       <Route path="/tips/lara-sig-klockan" element={<LaraSigKlockanPage />} />
       <Route path="/tips/laxloggen" element={<LaxloggenPage />} />
       <Route path="/tips/laxforhor" element={<LaxforhorPage />} />
+      <Route path="/tips/nationella-prov" element={<NationellaProvPage />} />
+      <Route path="/tips/multiplikationstabellen" element={<MultiplikationstabellenPage />} />
+      <Route path="/tips/laslaxa" element={<LaslaxaPage />} />
       <Route path="/tips/lasforstaelse-barn" element={<LasforstaelseBarnPage />} />
       <Route path="/tips/matematik-hjalp-barn" element={<MatematikHjalpBarnPage />} />
       <Route path="/tips/engelska-glosor" element={<EngelskaGlosorPage />} />

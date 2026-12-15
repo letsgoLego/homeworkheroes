@@ -35,6 +35,9 @@ const ARTICLES: Article[] = [
   { path: '/tips/matematik-hjalp-barn', title: 'Hjälpa barn med matte — utan att ta över', description: 'Strategier per årskurs för matteläxor, vanliga föräldrafällor och verktyg som hjälper.', icon: Calculator, color: 'bg-orange-500/10 text-orange-500', category: 'Per ämne' },
   { path: '/tips/engelska-glosor', title: 'Engelska glosor — effektiv pluggteknik', description: 'Spaced repetition, appar och tekniker som gör att glosorna faktiskt fastnar.', icon: Languages, color: 'bg-cyan-500/10 text-cyan-600', category: 'Per ämne' },
   { path: '/tips/laxforhor', title: 'Läxförhör hemma — så förhör du rätt', description: 'Glosförhör, engelska och SO/NO: hur du förhör barnet, hur ofta och vad du gör när det inte sitter.', icon: Languages, color: 'bg-cyan-500/10 text-cyan-600', category: 'Per ämne' },
+  { path: '/tips/multiplikationstabellen', title: 'Lära sig multiplikationstabellen', description: 'Rätt ordning på tabellerna, knep för de svåra talen och en veckoplan med korta pass.', icon: Calculator, color: 'bg-orange-500/10 text-orange-500', category: 'Per ämne' },
+  { path: '/tips/laslaxa', title: 'Läsläxan — så får ni den att fungera', description: 'Hur länge, hur ofta, vad du gör när barnet läser fel och vad ni pratar om efteråt.', icon: BookText, color: 'bg-emerald-500/10 text-emerald-600', category: 'Per ämne' },
+  { path: '/tips/nationella-prov', title: 'Nationella prov i åk 3, 6 och 9', description: 'Ämnen, datum läsåret 2026/27, vad provet betyder för betyget och hur ni förbereder er hemma.', icon: Award, color: 'bg-indigo-500/10 text-indigo-500', category: 'Per ämne' },
 
   // Per åldersgrupp
   { path: '/tips/laxor-arskurs-1-3', title: 'Läxor i åk 1–3 — komplett guide för lågstadiet', description: 'Allt om läsläxor, mattetabeller, glosor och rutiner i lågstadiet.', icon: BookOpen, color: 'bg-pink-500/10 text-pink-500', category: 'Per åldersgrupp' },
@@ -69,7 +72,7 @@ export default function TipsIndexPage() {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>Hjälp med läxor 2026 — 22 gratis guider för föräldrar</title>
+        <title>Hjälp med läxor 2026 — 25 gratis guider för föräldrar</title>
         <meta name="description" content="Gratis hjälp med läxor: guider per årskurs, läxförhör, glosor, klockan, matte, ADHD och studieteknik. Konkreta tips du kan använda redan i kväll." />
         <link rel="canonical" href="https://laxhjalp.app/tips" />
         <meta property="og:title" content="Tips & guider om läxor och studieteknik" />
@@ -117,7 +120,7 @@ export default function TipsIndexPage() {
             Hjälp med läxor — gratis guider för föräldrar
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            22 fördjupande guider för svenska familjer — från lågstadiets första läsläxor till
+            25 fördjupande guider för svenska familjer — från lågstadiets första läsläxor till
             högstadiets nationella prov.
           </p>
           <div className="max-w-2xl mx-auto mt-6 text-left bg-card border border-border rounded-2xl p-5">
