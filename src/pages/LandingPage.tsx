@@ -29,11 +29,11 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
       <Helmet>
-        <title>Läxhjälp – familjeappen för läxor, prov och packlistor</title>
-        <meta name="description" content="Läxhjälp för hela familjen – prata in eller fota läxan så planerar AI:n resten. Mindre läxstress, fler firade framgångar. Gratis att komma igång." />
+        <title>Läxhjälp – appen där familjen planerar läxor och prov</title>
+        <meta name="description" content="Läxhjälp är en app för familjen: prata in eller fota läxan så läggs korta pluggpass ut över veckan. Påminnelser och full insyn för föräldrar. Gratis att börja." />
         <link rel="canonical" href="https://laxhjalp.app/" />
-        <meta property="og:title" content="Läxhjälp – planera läxor och prov tillsammans i familjen" />
-        <meta property="og:description" content="Se hur Läxhjälp fungerar: planera läxor, dela upp prov och håll koll på packlistor – som familj." />
+        <meta property="og:title" content="Läxhjälp – appen där familjen planerar läxor och prov" />
+        <meta property="og:description" content="Prata in eller fota läxan så läggs korta pluggpass ut över veckan. Barnet ser vad som ska göras i dag, du som förälder ser hur det går." />
         <meta property="og:type" content="website" />
         <meta property="og:url" content="https://laxhjalp.app/" />
       </Helmet>
@@ -85,12 +85,12 @@ export default function LandingPage() {
                 Gratis att komma igång
               </motion.div>
               <motion.h1 variants={fadeUp} className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-foreground leading-tight mb-6">
-                Läxhjälp som{' '}
+                Läxhjälp – appen som ger{' '}
                 <span className="text-primary">hela familjen</span>{' '}
-                har koll på
+                koll på läxorna
               </motion.h1>
               <motion.p variants={fadeUp} className="text-lg sm:text-xl text-muted-foreground mb-8 max-w-lg mx-auto lg:mx-0">
-                Läxhjälp för hela familjen: prata in eller fota läxan så planerar AI:n resten – medan du som förälder får full insyn och kan stötta på riktigt.
+                Prata in eller fota läxan, så lägger appen upp korta pluggpass över veckan. Barnet ser vad som ska göras i dag – och du som förälder ser hur det går och kan stötta i tid.
               </motion.p>
               <motion.div variants={fadeUp} className="flex flex-col sm:flex-row gap-3 justify-center lg:justify-start">
                 <Link to="/auth">
