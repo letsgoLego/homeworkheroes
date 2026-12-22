@@ -46,12 +46,19 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: 'Unauthorized' }, 401)
   }
 
+  // Names end up in an email, so keep them to short plain names (no links or markup).
+  const cleanName = (v: unknown) => {
+    if (typeof v !== 'string') return undefined
+    const s = v.replace(/[^\p{L}\p{N} .'-]/gu, '').trim().slice(0, 40)
+    return s || undefined
+  }
+
   let familyName: string | undefined
   let childName: string | undefined
   try {
     const body = await req.json()
-    familyName = typeof body?.familyName === 'string' ? body.familyName.slice(0, 100) : undefined
-    childName = typeof body?.childName === 'string' ? body.childName.slice(0, 100) : undefined
+    familyName = cleanName(body?.familyName)
+    childName = cleanName(body?.childName)
   } catch {
     // Body is optional — the template has fallbacks for both fields.
   }

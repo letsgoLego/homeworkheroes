@@ -39,13 +39,14 @@ serve(async (req) => {
     if (userError) throw new Error(`Authentication error: ${userError.message}`);
     const user = userData.user;
     if (!user?.email) throw new Error("User not authenticated or email not available");
-    logStep("User authenticated", { userId: user.id, email: user.email });
+    logStep("User authenticated", { userId: user.id });
 
     // Get user's family
     const { data: roles } = await supabaseClient
       .from('user_roles')
       .select('family_id')
       .eq('user_id', user.id)
+      .eq('blocked', false)
       .not('family_id', 'is', null)
       .limit(1);
 
@@ -111,14 +112,25 @@ serve(async (req) => {
     // Cache is stale or missing — query Stripe
     logStep("Cache stale, querying Stripe");
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
-    // Look the customer up by account id, never by email.
-    const { data: mapping } = await supabaseClient
-      .from('stripe_customers')
-      .select('stripe_customer_id')
-      .eq('user_id', user.id)
-      .maybeSingle();
+    // The result is the family's, not the caller's: look at every parent in the
+    // family, so a child or a second parent can never downgrade the payer.
+    // Customers are found by account id, never by email.
+    let payerIds: string[] = [user.id];
+    if (familyId) {
+      const { data: parents } = await supabaseClient
+        .from('user_roles')
+        .select('user_id')
+        .eq('family_id', familyId)
+        .eq('role', 'parent')
+        .eq('blocked', false);
+      payerIds = (parents ?? []).map((p: { user_id: string }) => p.user_id);
+    }
+    const { data: mappings } = payerIds.length
+      ? await supabaseClient.from('stripe_customers').select('stripe_customer_id').in('user_id', payerIds)
+      : { data: [] as { stripe_customer_id: string }[] };
+    const customerIds = (mappings ?? []).map((m: { stripe_customer_id: string }) => m.stripe_customer_id);
 
-    if (!mapping?.stripe_customer_id) {
+    if (customerIds.length === 0) {
       logStep("No Stripe customer found");
       // Update cache
       if (familyId) {
@@ -135,42 +147,33 @@ serve(async (req) => {
       });
     }
 
-    const customerId = mapping.stripe_customer_id;
-    logStep("Found Stripe customer", { customerId });
-
-    const subscriptions = await stripe.subscriptions.list({
-      customer: customerId,
-      status: "active",
-      limit: 1,
-    });
-
-    const canceledSubs = await stripe.subscriptions.list({
-      customer: customerId,
-      status: "canceled",
-      limit: 1,
-    });
-
     let subscribed = false;
     let subscriptionEnd: string | null = null;
     let resultStatus: "free" | "active" | "canceled" = "free";
     let interval: string | null = null;
 
-    if (subscriptions.data.length > 0) {
-      const sub = subscriptions.data[0];
-      subscribed = true;
-      resultStatus = "active";
-      subscriptionEnd = new Date(sub.current_period_end * 1000).toISOString();
-      interval = sub.items.data[0]?.price?.recurring?.interval || null;
-      logStep("Active subscription found", { subscriptionId: sub.id, interval });
-    } else if (canceledSubs.data.length > 0) {
-      const sub = canceledSubs.data[0];
-      const endDate = new Date(sub.current_period_end * 1000);
-      if (endDate > new Date()) {
+    for (const customerId of customerIds) {
+      const subscriptions = await stripe.subscriptions.list({ customer: customerId, status: "active", limit: 1 });
+      if (subscriptions.data.length > 0) {
+        const sub = subscriptions.data[0];
         subscribed = true;
-        resultStatus = "canceled";
-        subscriptionEnd = endDate.toISOString();
+        resultStatus = "active";
+        subscriptionEnd = new Date(sub.current_period_end * 1000).toISOString();
         interval = sub.items.data[0]?.price?.recurring?.interval || null;
-        logStep("Canceled but still active subscription", { endDate: subscriptionEnd });
+        logStep("Active subscription found", { subscriptionId: sub.id, interval });
+        break;
+      }
+      const canceledSubs = await stripe.subscriptions.list({ customer: customerId, status: "canceled", limit: 1 });
+      if (canceledSubs.data.length > 0 && resultStatus === "free") {
+        const sub = canceledSubs.data[0];
+        const endDate = new Date(sub.current_period_end * 1000);
+        if (endDate > new Date()) {
+          subscribed = true;
+          resultStatus = "canceled";
+          subscriptionEnd = endDate.toISOString();
+          interval = sub.items.data[0]?.price?.recurring?.interval || null;
+          logStep("Canceled but still active subscription", { endDate: subscriptionEnd });
+        }
       }
     }
 

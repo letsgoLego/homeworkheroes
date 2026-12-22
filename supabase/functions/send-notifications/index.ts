@@ -292,7 +292,7 @@ async function sendPushNotification(
     });
 
     if (response.status === 410 || response.status === 404) {
-      console.log(`Subscription expired: ${endpoint}`);
+      console.log('Subscription expired');
       return false;
     }
 
@@ -304,7 +304,7 @@ async function sendPushNotification(
 
     return true;
   } catch (error) {
-    console.error(`Push error for ${endpoint}:`, error);
+    console.error('Push error:', error instanceof Error ? error.message : String(error));
     return false;
   }
 }

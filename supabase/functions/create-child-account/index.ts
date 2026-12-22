@@ -75,7 +75,9 @@ Deno.serve(async (req) => {
       .eq("user_id", user.id)
       .eq("family_id", childData.family_id)
       .eq("role", "parent")
-      .single();
+      .eq("blocked", false)
+      .limit(1)
+      .maybeSingle();
 
     if (!callerRole) {
       return new Response(JSON.stringify({ error: "Only parents can create child accounts" }), {

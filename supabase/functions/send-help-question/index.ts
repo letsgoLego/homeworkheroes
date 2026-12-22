@@ -48,6 +48,22 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: 'Unauthorized' }, 401)
   }
 
+  // Same rule as the button in the app: only parents/admins with an account
+  // that is at most 30 days old may send a help question.
+  const { data: userData } = await supabase.auth.getUser(token)
+  const createdAtMs = userData?.user?.created_at ? new Date(userData.user.created_at).getTime() : 0
+  const ageDays = (Date.now() - createdAtMs) / (1000 * 60 * 60 * 24)
+  const { data: roleRows } = await supabase
+    .from('user_roles')
+    .select('role')
+    .eq('user_id', userId)
+    .eq('blocked', false)
+    .in('role', ['parent', 'admin'])
+    .limit(1)
+  if (!userData?.user || !roleRows?.length || ageDays > 30) {
+    return jsonResponse({ error: 'Forbidden' }, 403)
+  }
+
   let message: string
   try {
     const body = await req.json()
