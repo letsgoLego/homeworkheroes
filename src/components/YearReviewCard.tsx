@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Sparkles } from 'lucide-react';
+import { Bell, Sparkles } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useYearReview } from '@/hooks/queries/useYearReview';
 import { computeParentReview, computeStudentReview, getReviewYear, isYearReviewSeason } from '@/lib/yearReview';
@@ -43,12 +43,15 @@ export function YearReviewCard({ isChild, children, activeChildId }: YearReviewC
   return (
     <>
       <div className="rounded-2xl bg-gradient-to-br from-primary to-accent p-5 text-primary-foreground shadow-card">
+        <div className="mb-3 inline-flex items-center gap-1.5 rounded-full bg-background/20 px-2.5 py-1 text-xs font-bold">
+          <Bell className="h-3.5 w-3.5" /> Nyhet · Din årsåterblick
+        </div>
         <div className="flex items-start gap-3">
           <Sparkles className="mt-1 h-6 w-6 shrink-0" />
           <div className="min-w-0">
             <h2 className="text-lg font-extrabold leading-tight">Årsåterblick {year} är här</h2>
             <p className="mt-1 text-sm font-semibold opacity-90">
-              {isChild ? 'Se dina rekord, din längsta svit och din pluggstil.' : 'Se hur läxåret gick – för dig och för barnen.'}
+              {isChild ? 'Se dina rekord och din pluggstil – dela ditt år med vänner.' : 'Se hur läxåret gick – och dela familjens höjdpunkter.'}
             </p>
           </div>
         </div>

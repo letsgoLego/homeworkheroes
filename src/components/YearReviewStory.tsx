@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Share2, X } from 'lucide-react';
-import { toPng } from 'html-to-image';
+import { Download, Share2, X } from 'lucide-react';
+import { toBlob } from 'html-to-image';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { celebrateStars, haptic } from '@/lib/confetti';
@@ -277,7 +277,8 @@ interface YearReviewStoryProps {
 
 export function YearReviewStory({ open, onClose, edition, name, year, loading, failed, student, parent }: YearReviewStoryProps) {
   const [index, setIndex] = useState(0);
-  const [busy, setBusy] = useState(false);
+  const [shareFile, setShareFile] = useState<File | null>(null);
+  const [shareFailed, setShareFailed] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
 
   const slides = useMemo<Slide[]>(() => {
@@ -289,6 +290,7 @@ export function YearReviewStory({ open, onClose, edition, name, year, loading, f
   const ready = !loading && !failed && slides.length > 0;
   const slide = ready ? slides[Math.min(index, slides.length - 1)] : null;
   const isLast = ready && index >= slides.length - 1;
+  const summary = slides.find((s) => s.key === 'final');
 
   useEffect(() => {
     if (open) setIndex(0);
@@ -318,28 +320,45 @@ export function YearReviewStory({ open, onClose, edition, name, year, loading, f
     if (open && isLast && slides.length > 2) celebrateStars();
   }, [open, isLast, slides.length]);
 
+  // Prepare before the tap: Safari requires sharing to start during user activation.
+  useEffect(() => {
+    setShareFile(null);
+    setShareFailed(false);
+    if (!open || !summary || !cardRef.current) return;
+    let cancelled = false;
+    toBlob(cardRef.current, { pixelRatio: 2, cacheBust: true, skipFonts: true })
+      .then((blob) => {
+        if (!blob) throw new Error('Empty image');
+        if (!cancelled) setShareFile(new File([blob], `arsaterblick-${year}.png`, { type: 'image/png' }));
+      })
+      .catch(() => { if (!cancelled) setShareFailed(true); });
+    return () => { cancelled = true; };
+  }, [open, summary, year]);
+
+  const saveImage = () => {
+    if (!shareFile) return;
+    const url = URL.createObjectURL(shareFile);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = shareFile.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30_000);
+  };
+
   const handleShare = async () => {
-    if (!cardRef.current) return;
-    setBusy(true);
+    if (!shareFile) return;
     try {
-      const dataUrl = await toPng(cardRef.current, { pixelRatio: 2, cacheBust: true });
-      const blob = await (await fetch(dataUrl)).blob();
-      const fileName = `arsaterblick-${year}.png`;
-      const file = new File([blob], fileName, { type: 'image/png' });
-      const nav: any = navigator;
-      if (nav.canShare && nav.canShare({ files: [file] })) {
-        await nav.share({ files: [file], title: `Årsåterblick ${year}`, text: `Mitt läxår ${year} i Läxhjälp 🏆` });
+      if (navigator.canShare?.({ files: [shareFile] })) {
+        await navigator.share({ files: [shareFile], title: `Årsåterblick ${year}`,
+          text: `${edition === 'parent' ? 'Vårt' : 'Mitt'} läxår ${year} i Läxhjälp 🏆 https://laxhjalp.app` });
       } else {
-        const a = document.createElement('a');
-        a.href = dataUrl;
-        a.download = fileName;
-        a.click();
-        toast.success('Bild nedladdad!');
+        saveImage();
+        toast.success('Bilden är sparad – bifoga den i ett meddelande eller inlägg.');
       }
-    } catch (err: any) {
-      if (err?.name !== 'AbortError') toast.error('Kunde inte skapa bild');
-    } finally {
-      setBusy(false);
+    } catch (err) {
+      if ((err as DOMException)?.name !== 'AbortError') toast.error('Kunde inte dela. Prova Spara bild i stället.');
     }
   };
 
@@ -356,7 +375,7 @@ export function YearReviewStory({ open, onClose, edition, name, year, loading, f
           className="fixed inset-0 z-[100] flex items-center justify-center bg-foreground/80 backdrop-blur-sm sm:p-6"
         >
           <div
-            ref={cardRef}
+            data-testid="year-review-view"
             className={cn(
               'relative flex h-full w-full flex-col overflow-hidden bg-gradient-to-br sm:h-[min(780px,100%)] sm:max-w-[420px] sm:rounded-3xl',
               TONES[slide?.tone ?? 'teal'],
@@ -430,24 +449,55 @@ export function YearReviewStory({ open, onClose, edition, name, year, loading, f
               )}
             </div>
 
+            {ready && summary && !isLast && (
+              <div className="relative z-20 px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+                <button onClick={() => setIndex(slides.length - 1)} className="w-full rounded-2xl bg-background/20 py-3 text-sm font-bold">
+                  Visa mitt delningskort
+                </button>
+              </div>
+            )}
+
             {isLast && (
-              <div className="relative z-20 flex gap-3 px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+              <div className="relative z-20 flex flex-wrap gap-3 px-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
                 {slide?.key === 'final' && (
                   <button
                     onClick={handleShare}
-                    disabled={busy}
+                    disabled={!shareFile}
                     className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-background py-3 font-bold text-foreground disabled:opacity-60"
                   >
                     <Share2 className="h-4 w-4" />
-                    {busy ? 'Skapar bild…' : 'Dela'}
+                    {shareFile ? 'Dela' : shareFailed ? 'Bilden kunde inte skapas' : 'Skapar bild…'}
                   </button>
                 )}
+                {summary && shareFile && (
+                  <button onClick={saveImage} className="flex flex-1 items-center justify-center gap-2 rounded-2xl bg-background/20 py-3 font-bold">
+                    <Download className="h-4 w-4" /> Spara bild
+                  </button>
+                )}
+                {summary && <p className="order-first w-full text-center text-sm font-semibold">Dela med vänner via meddelande eller sociala medier. Du väljer själv vem som får se bilden.</p>}
                 <button onClick={onClose} className="flex-1 rounded-2xl bg-background/20 py-3 font-bold">
                   Klar
                 </button>
               </div>
             )}
           </div>
+          {summary && (
+            <div aria-hidden="true" className="pointer-events-none fixed left-[-10000px] top-0">
+              <div ref={cardRef} className={cn('flex h-[720px] w-[405px] flex-col justify-between bg-gradient-to-br p-8', TONES[summary.tone])}>
+                <p className="text-lg font-bold">📚 Läxhjälp · Årsåterblick {year}</p>
+                <div>
+                  <p className="mb-6 text-7xl">{summary.emoji}</p>
+                  <p className="mb-3 text-sm font-bold uppercase tracking-widest">{summary.kicker}</p>
+                  <p className="text-4xl font-extrabold leading-tight">{summary.title}</p>
+                  <p className="mt-5 text-xl font-semibold">{summary.body}</p>
+                  <div className="mt-6 flex flex-wrap gap-2">
+                    {summary.chips?.map((chip) => <span key={chip} className="rounded-full bg-background/20 px-4 py-2 text-sm font-bold">{chip}</span>)}
+                  </div>
+                </div>
+                <p className="text-sm font-semibold">Små steg. Ett helt läxår. · laxhjalp.app</p>
+              </div>
+            </div>
+          )}
         </motion.div>
       )}
     </AnimatePresence>
