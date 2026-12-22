@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Download, Share2, X } from 'lucide-react';
 import { toBlob } from 'html-to-image';
@@ -362,7 +363,7 @@ export function YearReviewStory({ open, onClose, edition, name, year, loading, f
     }
   };
 
-  return (
+  return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div
@@ -500,6 +501,7 @@ export function YearReviewStory({ open, onClose, edition, name, year, loading, f
           )}
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body,
   );
 }
