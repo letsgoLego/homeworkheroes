@@ -37,6 +37,7 @@ import { HomeworkInbox } from '@/components/HomeworkInbox';
 import { GettingStartedCard } from '@/components/GettingStartedCard';
 import { PremiumOfferCard } from '@/components/PremiumOfferCard';
 import { PluggcoachStartCard } from '@/components/PluggcoachStartCard';
+import { YearReviewCard } from '@/components/YearReviewCard';
 import { computeCurrentStreak } from '@/lib/streak';
 import { track } from '@/lib/analytics';
 import { scheduleInboxReminder } from '@/lib/nativeNotifications';
@@ -340,6 +341,9 @@ export default function TodayPage() {
             )}
 
             {userRole !== 'child' && <PremiumOfferCard familyId={family?.id} />}
+
+            {/* Year in Review, 15 Dec – 15 Jan */}
+            <YearReviewCard isChild={userRole === 'child'} children={children} activeChildId={activeChildId} />
 
             {/* Holiday mode banner */}
             <HolidayBanner childId={activeChildId} />

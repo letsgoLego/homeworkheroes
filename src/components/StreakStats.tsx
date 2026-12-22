@@ -20,7 +20,7 @@ interface StreakStatsProps {
 }
 
 // Calculate XP level from total completions
-function getLevel(totalCompleted: number): { level: number; xp: number; xpToNext: number; title: string } {
+export function getLevel(totalCompleted: number): { level: number; xp: number; xpToNext: number; title: string } {
   const thresholds = [0, 5, 15, 30, 50, 80, 120, 170, 230, 300, 400];
   const titles = [
     '🌱 Nybörjare', '📚 Läsare', '✏️ Flitig', '🧠 Smart', '⚡ Snabb',
