@@ -31,7 +31,7 @@ export function PendingInviteHandler() {
     } catch {
       return;
     }
-    if (!code || !/^[a-f0-9]{8}$/.test(code)) return;
+    if (!code || !/^[a-f0-9]{16}$/.test(code)) return;
     running.current = true;
 
     (async () => {

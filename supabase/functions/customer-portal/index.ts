@@ -32,14 +32,19 @@ serve(async (req) => {
     if (!user?.email) throw new Error("User not authenticated or email not available");
 
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
-    const customers = await stripe.customers.list({ email: user.email, limit: 1 });
-    if (customers.data.length === 0) {
+    // Look the customer up by account id, never by email.
+    const { data: mapping } = await supabaseClient
+      .from("stripe_customers")
+      .select("stripe_customer_id")
+      .eq("user_id", user.id)
+      .maybeSingle();
+    if (!mapping?.stripe_customer_id) {
       throw new Error("No Stripe customer found for this user");
     }
 
     const origin = req.headers.get("origin") || "https://laxhjalp.app";
     const portalSession = await stripe.billingPortal.sessions.create({
-      customer: customers.data[0].id,
+      customer: mapping.stripe_customer_id,
       return_url: `${origin}/family`,
     });
 

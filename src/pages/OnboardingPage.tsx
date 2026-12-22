@@ -112,8 +112,8 @@ export default function OnboardingPage() {
 
   const handleJoinFamily = async () => {
     const cleanCode = inviteCode.toLowerCase().trim();
-    if (!/^[a-f0-9]{8}$/.test(cleanCode)) {
-      toast.error('Ogiltig kod. 8 tecken (a-f, 0-9).');
+    if (!/^[a-f0-9]{16}$/.test(cleanCode)) {
+      toast.error('Ogiltig kod. 16 tecken (a-f, 0-9).');
       return;
     }
     setLoading(true);
@@ -398,15 +398,15 @@ export default function OnboardingPage() {
                 <Input
                   value={inviteCode}
                   onChange={(e) => setInviteCode(e.target.value.toLowerCase())}
-                  placeholder="xxxxxxxx"
-                  maxLength={8}
+                  placeholder="16 tecken"
+                  maxLength={16}
                   autoCapitalize="none"
                   autoCorrect="off"
-                  className="text-center text-2xl font-mono tracking-widest h-14"
+                  className="text-center text-lg font-mono tracking-wider h-14"
                 />
                 <Button
                   onClick={handleJoinFamily}
-                  disabled={loading || inviteCode.trim().length !== 8}
+                  disabled={loading || inviteCode.trim().length !== 16}
                   className="w-full h-12 text-lg shadow-glow-primary"
                 >
                   Gå med i familjen

@@ -111,9 +111,14 @@ serve(async (req) => {
     // Cache is stale or missing — query Stripe
     logStep("Cache stale, querying Stripe");
     const stripe = new Stripe(stripeKey, { apiVersion: "2025-08-27.basil" });
-    const customers = await stripe.customers.list({ email: user.email, limit: 1 });
+    // Look the customer up by account id, never by email.
+    const { data: mapping } = await supabaseClient
+      .from('stripe_customers')
+      .select('stripe_customer_id')
+      .eq('user_id', user.id)
+      .maybeSingle();
 
-    if (customers.data.length === 0) {
+    if (!mapping?.stripe_customer_id) {
       logStep("No Stripe customer found");
       // Update cache
       if (familyId) {
@@ -130,7 +135,7 @@ serve(async (req) => {
       });
     }
 
-    const customerId = customers.data[0].id;
+    const customerId = mapping.stripe_customer_id;
     logStep("Found Stripe customer", { customerId });
 
     const subscriptions = await stripe.subscriptions.list({

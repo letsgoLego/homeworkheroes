@@ -57,6 +57,13 @@
       "when": 1793914975223,
       "tag": "0007_child_login_links_and_digest_prefs",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1797936562222,
+      "tag": "0008_security_hardening_premium_invites_children",
+      "breakpoints": true
     }
   ]
 }

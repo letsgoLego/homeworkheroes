@@ -178,14 +178,14 @@ describe("OnboardingPage step sequence", () => {
       screen.queryByRole("heading", { name: /Lägg till barn/i })
     ).not.toBeInTheDocument();
 
-    await user.type(screen.getByPlaceholderText(/xxxxxxxx/i), "abcdef12");
+    await user.type(screen.getByPlaceholderText(/16 tecken/i), "abcdef1234567890");
     await user.click(
       screen.getByRole("button", { name: /Gå med i familjen/i })
     );
 
     await waitFor(() => {
       expect(rpcMock).toHaveBeenCalledWith("lookup_family_by_invite_code", {
-        code: "abcdef12",
+        code: "abcdef1234567890",
       });
       expect(navigateMock).toHaveBeenCalledWith("/");
     });

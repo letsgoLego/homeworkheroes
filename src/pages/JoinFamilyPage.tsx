@@ -31,9 +31,9 @@ export default function JoinFamilyPage() {
     // Validate and clean the invite code
     const cleanCode = inviteCode.toLowerCase().trim();
     
-    // Invite codes are 8-character hex strings
-    if (!/^[a-f0-9]{8}$/.test(cleanCode)) {
-      toast.error('Ogiltig inbjudningskod. Koden ska vara 8 tecken.');
+    // Invite codes are 16-character hex strings
+    if (!/^[a-f0-9]{16}$/.test(cleanCode)) {
+      toast.error('Ogiltig inbjudningskod. Koden ska vara 16 tecken.');
       return;
     }
 
@@ -92,9 +92,9 @@ export default function JoinFamilyPage() {
               id="inviteCode"
               value={inviteCode}
               onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
-              placeholder="XXXXXXXX"
-              className="text-center text-2xl font-mono tracking-widest h-14 mt-1.5"
-              maxLength={8}
+              placeholder="16 tecken"
+              className="text-center text-lg font-mono tracking-wider h-14 mt-1.5"
+              maxLength={16}
             />
           </div>
 

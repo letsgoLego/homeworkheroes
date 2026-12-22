@@ -374,7 +374,7 @@ export function FamilyMembers({ familyId, children, inviteCode, onAddChild, rend
             <div className="p-3 rounded-xl bg-secondary">
               <p className="text-xs text-muted-foreground mb-1">Bjud in fler med familjens kod</p>
               <div className="flex items-center gap-2">
-                <code className="flex-1 text-xl font-mono font-bold tracking-widest">{inviteCode.toUpperCase()}</code>
+                <code className="flex-1 min-w-0 break-all text-base font-mono font-bold tracking-wider">{inviteCode.toUpperCase()}</code>
                 <Button
                   variant="outline"
                   size="icon"
