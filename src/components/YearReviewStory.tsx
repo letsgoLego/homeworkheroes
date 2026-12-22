@@ -445,6 +445,11 @@ export function YearReviewStory({ open, onClose, edition, name, year, loading, f
                         ))}
                       </ul>
                     )}
+                    {slide.key === 'final' && (
+                      <p className="mt-8 inline-flex rounded-full bg-background/20 px-5 py-2.5 text-xl font-extrabold tracking-tight">
+                        laxhjalp.app
+                      </p>
+                    )}
                   </motion.div>
                 </AnimatePresence>
               )}
@@ -495,7 +500,10 @@ export function YearReviewStory({ open, onClose, edition, name, year, loading, f
                     {summary.chips?.map((chip) => <span key={chip} className="rounded-full bg-background/20 px-4 py-2 text-sm font-bold">{chip}</span>)}
                   </div>
                 </div>
-                <p className="text-sm font-semibold">Små steg. Ett helt läxår. · laxhjalp.app</p>
+                <div>
+                  <p className="mb-4 text-sm font-semibold">Små steg. Ett helt läxår.</p>
+                  <p className="inline-flex rounded-2xl bg-background/20 px-5 py-3 text-2xl font-extrabold tracking-tight">laxhjalp.app</p>
+                </div>
               </div>
             </div>
           )}
