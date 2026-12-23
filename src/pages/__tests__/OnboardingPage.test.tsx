@@ -86,7 +86,7 @@ describe("OnboardingPage guards", () => {
     });
     renderPage();
     expect(
-      await screen.findByText(/Välkommen till Läxhjälpen/i)
+      await screen.findByText(/Välkommen till Läxhjälp!/i)
     ).toBeInTheDocument();
   });
 
@@ -99,7 +99,7 @@ describe("OnboardingPage guards", () => {
     renderPage();
     // Should bypass the spinner immediately because of the error.
     expect(
-      await screen.findByText(/Välkommen till Läxhjälpen/i)
+      await screen.findByText(/Välkommen till Läxhjälp!/i)
     ).toBeInTheDocument();
   });
 });
