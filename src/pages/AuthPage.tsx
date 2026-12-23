@@ -470,7 +470,7 @@ export default function AuthPage() {
         )}
         <Link to="/landing" className="text-sm text-primary font-medium inline-flex items-center gap-1 hover:underline">
           <Info className="w-4 h-4" />
-          Läs mer om Läxhjälpen
+          Läs mer om Läxhjälp
         </Link>
         <p className="text-sm text-muted-foreground">Enkel läxhantering för hela familjen</p>
       </div>

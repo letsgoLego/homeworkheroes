@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Cookie, Shield } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 
 const CONSENT_KEY = 'cookie-consent';
 
@@ -14,6 +14,9 @@ export function getCookieConsent(): CookieConsent {
 
 export default function CookieBanner() {
   const [visible, setVisible] = useState(false);
+  // Wait until the first steps are done: on a phone the banner covers their buttons.
+  const { pathname } = useLocation();
+  const hidden = pathname === '/onboarding';
 
   useEffect(() => {
     const consent = getCookieConsent();
@@ -30,7 +33,7 @@ export default function CookieBanner() {
 
   return (
     <AnimatePresence>
-      {visible && (
+      {visible && !hidden && (
         <motion.div
           initial={{ y: 100, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}

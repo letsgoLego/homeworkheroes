@@ -144,7 +144,7 @@ export function PlanHomeworkSheet({ homework, onClose }: PlanHomeworkSheetProps)
     let plan: { title: string; date: string }[];
     if (isTemplate) {
       plan = rows.flatMap(r => r.dates.map(date => ({ title: `${finalTitle} – ${r.title.trim() || finalTitle}`, date })));
-    } else if (rows.length > 1) {
+    } else if (rows.length > 1 || homework.planItems.length > 0) {
       // Keep the parts the parent sent: spread them over the chosen days
       const steps = Math.max(rows.length, manualDays.length);
       plan = Array.from({ length: steps }, (_, i) => {

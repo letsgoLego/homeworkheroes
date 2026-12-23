@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
 import { format, subDays } from 'date-fns';
 import type { Tables } from '@/integrations/supabase/types';
@@ -111,6 +111,9 @@ export function useHomeworkData(childIds: string[]) {
     queryKey: ['homework-data', childIds],
     queryFn: () => fetchHomeworkData(childIds),
     enabled: childIds.length > 0,
+    // Adding or removing a child changes the key; keep showing the old list meanwhile
+    // so open dialogs (such as the child's sign-in step) are not thrown away.
+    placeholderData: keepPreviousData,
     staleTime: 2 * 60 * 1000, // 2 min
     gcTime: 10 * 60 * 1000,
   });

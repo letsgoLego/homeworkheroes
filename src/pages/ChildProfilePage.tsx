@@ -114,7 +114,7 @@ export default function ChildProfilePage() {
               <Smartphone className="w-6 h-6 text-primary" />
             </div>
             <div>
-              <h3 className="font-bold">Installera Läxhjälpen</h3>
+              <h3 className="font-bold">Installera Läxhjälp</h3>
               <p className="text-sm text-muted-foreground">
                 Lägg till på hemskärmen för snabb åtkomst
               </p>

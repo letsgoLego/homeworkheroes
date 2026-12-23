@@ -337,15 +337,17 @@ export function FamilyMembers({ familyId, children, inviteCode, onAddChild, rend
                       )}
                     </Button>
 
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      className="h-8 text-xs"
-                      onClick={() => { setResetTarget(member); setNewPassword(''); }}
-                    >
-                      <KeyRound className="w-3 h-3 mr-1" />
-                      Nytt lösenord
-                    </Button>
+                    {member.role === 'child' && (
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        className="h-8 text-xs"
+                        onClick={() => { setResetTarget(member); setNewPassword(''); }}
+                      >
+                        <KeyRound className="w-3 h-3 mr-1" />
+                        Nytt lösenord
+                      </Button>
+                    )}
 
                     <Button
                       variant="ghost"

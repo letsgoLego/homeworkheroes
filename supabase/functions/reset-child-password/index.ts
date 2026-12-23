@@ -115,9 +115,20 @@ Deno.serve(async (req) => {
         .from("user_roles")
         .select("user_id, family_id")
         .eq("user_id", targetUserId)
+        .eq("role", "child")
+        .limit(1)
         .maybeSingle();
 
-      if (targetErr || !targetRole || !targetRole.family_id) {
+      // Only child accounts can get a new password from a parent; an adult
+      // resets their own through the "forgot password" email.
+      const { data: adultRoles } = await adminClient
+        .from("user_roles")
+        .select("id")
+        .eq("user_id", targetUserId)
+        .neq("role", "child")
+        .limit(1);
+
+      if (targetErr || !targetRole || !targetRole.family_id || (adultRoles?.length ?? 0) > 0) {
         return new Response(JSON.stringify({ error: "Target user not found" }), {
           status: 404,
           headers: { ...corsHeaders, "Content-Type": "application/json" },
@@ -145,6 +156,7 @@ Deno.serve(async (req) => {
       .eq("user_id", user.id)
       .eq("family_id", familyId)
       .eq("role", "parent")
+      .eq("blocked", false)
       .maybeSingle();
 
     if (!callerRole) {

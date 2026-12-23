@@ -237,7 +237,7 @@ export default function OnboardingPage() {
                 >
                   📚
                 </motion.div>
-                <h1 className="text-2xl font-bold mb-2">Välkommen till Läxhjälpen!</h1>
+                <h1 className="text-2xl font-bold mb-2">Välkommen till Läxhjälp!</h1>
                 <p className="text-muted-foreground">
                   Håll koll på läxorna tillsammans som familj
                 </p>
@@ -484,7 +484,7 @@ export default function OnboardingPage() {
                 disabled={addedChildren.length === 0}
                 className="w-full h-12 text-lg shadow-glow-primary"
               >
-                Börja använda Läxhjälpen
+                Börja använda Läxhjälp
                 <ArrowRight className="w-5 h-5 ml-2" />
               </Button>
             </>

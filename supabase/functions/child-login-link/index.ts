@@ -53,7 +53,7 @@ Deno.serve(async (req) => {
       if (!child) return json({ error: 'Child not found' }, 404)
 
       const { data: role } = await admin.from('user_roles').select('id').eq('user_id', u.user.id)
-        .eq('family_id', child.family_id).in('role', ['parent', 'admin']).limit(1).maybeSingle()
+        .eq('family_id', child.family_id).in('role', ['parent', 'admin']).eq('blocked', false).limit(1).maybeSingle()
       if (!role) return json({ error: 'Forbidden' }, 403)
 
       // Ensure the child has a login account (auto-created, no password to remember).

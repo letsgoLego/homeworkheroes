@@ -191,6 +191,13 @@ export function useFamily() {
       })
       .select()
       .single();
+    if (error?.message?.includes('free_homework_limit')) {
+      toast.error('Gratisplanen rymmer 3 aktiva läxor per barn', {
+        description: 'Bocka av en läxa eller uppgradera till Premium.',
+        action: { label: 'Premium', onClick: () => window.location.assign('/family') },
+      });
+      return null;
+    }
     if (error) {
       toast.error('Kunde inte lägga till läxa');
       return null;
@@ -227,6 +234,13 @@ export function useFamily() {
       })
       .select()
       .single();
+    if (error?.message?.includes('free_homework_limit')) {
+      toast.error('Gratisplanen rymmer 3 aktiva läxor per barn', {
+        description: 'Bocka av en läxa eller uppgradera till Premium.',
+        action: { label: 'Premium', onClick: () => window.location.assign('/family') },
+      });
+      return null;
+    }
     if (error || !data) {
       toast.error('Kunde inte skicka läxan');
       return null;

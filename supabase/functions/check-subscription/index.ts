@@ -147,6 +147,12 @@ serve(async (req) => {
       });
     }
 
+    // Newer Stripe API versions keep the period end on the subscription item.
+    const periodEnd = (sub: any): Date | null => {
+      const seconds = sub?.items?.data?.[0]?.current_period_end ?? sub?.current_period_end ?? sub?.ended_at;
+      return typeof seconds === "number" ? new Date(seconds * 1000) : null;
+    };
+
     let subscribed = false;
     let subscriptionEnd: string | null = null;
     let resultStatus: "free" | "active" | "canceled" = "free";
@@ -158,7 +164,7 @@ serve(async (req) => {
         const sub = subscriptions.data[0];
         subscribed = true;
         resultStatus = "active";
-        subscriptionEnd = new Date(sub.current_period_end * 1000).toISOString();
+        subscriptionEnd = periodEnd(sub)?.toISOString() ?? null;
         interval = sub.items.data[0]?.price?.recurring?.interval || null;
         logStep("Active subscription found", { subscriptionId: sub.id, interval });
         break;
@@ -166,8 +172,8 @@ serve(async (req) => {
       const canceledSubs = await stripe.subscriptions.list({ customer: customerId, status: "canceled", limit: 1 });
       if (canceledSubs.data.length > 0 && resultStatus === "free") {
         const sub = canceledSubs.data[0];
-        const endDate = new Date(sub.current_period_end * 1000);
-        if (endDate > new Date()) {
+        const endDate = periodEnd(sub);
+        if (endDate && endDate > new Date()) {
           subscribed = true;
           resultStatus = "canceled";
           subscriptionEnd = endDate.toISOString();

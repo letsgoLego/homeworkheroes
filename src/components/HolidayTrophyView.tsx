@@ -191,7 +191,7 @@ export function HolidayTrophyView({ childId, childName }: Props) {
         </div>
 
         <div className="mt-5 pt-3 border-t border-border/50 text-center">
-          <p className="text-[10px] text-muted-foreground">Läxhjälpen 🌴 Lovläge</p>
+          <p className="text-[10px] text-muted-foreground">Läxhjälp 🌴 Lovläge</p>
         </div>
       </div>
 

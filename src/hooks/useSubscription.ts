@@ -32,13 +32,26 @@ export function useSubscription() {
     loading: true,
   });
 
-  const checkSubscription = useCallback(async () => {
+  const checkSubscription = useCallback(async (force = false): Promise<boolean> => {
     if (!user) {
       setState(prev => ({ ...prev, loading: false }));
-      return;
+      return false;
     }
 
     try {
+      if (force) {
+        // After a payment or a change in the billing portal the cached status is out of date.
+        const { data, error } = await supabase.functions.invoke('check-subscription', { body: { force: true } });
+        if (error) throw error;
+        setState({
+          subscribed: data.subscribed ?? false,
+          status: data.status ?? 'free',
+          subscriptionEnd: data.subscription_end ?? null,
+          interval: data.interval ?? null,
+          loading: false,
+        });
+        return data.subscribed ?? false;
+      }
       // First read cached data from the families table
       const { data: roles } = await supabase
         .from('user_roles')
@@ -63,14 +76,14 @@ export function useSubscription() {
             interval: null,
             loading: false,
           });
-          return;
+          return true;
         }
 
         // Free trial from the premium offer
         if (familyData?.subscription_override === 'trial' && familyData.trial_ends_at
             && new Date(familyData.trial_ends_at) > new Date()) {
           setState({ subscribed: true, status: 'trial', subscriptionEnd: familyData.trial_ends_at, interval: null, loading: false });
-          return;
+          return true;
         }
 
         // If cache is fresh, use it without calling the Edge Function
@@ -88,7 +101,7 @@ export function useSubscription() {
               interval: familyData.subscription_interval,
               loading: false,
             });
-            return;
+            return isSubscribed;
           }
         }
       }
@@ -104,16 +117,18 @@ export function useSubscription() {
         interval: data.interval ?? null,
         loading: false,
       });
+      return data.subscribed ?? false;
     } catch (err) {
       console.error('Error checking subscription:', err);
       setState(prev => ({ ...prev, loading: false }));
+      return false;
     }
   }, [user]);
 
   useEffect(() => {
     checkSubscription();
 
-    const interval = setInterval(checkSubscription, POLL_INTERVAL);
+    const interval = setInterval(() => checkSubscription(), POLL_INTERVAL);
     return () => clearInterval(interval);
   }, [checkSubscription]);
 
@@ -127,7 +142,8 @@ export function useSubscription() {
       if (error) throw error;
       if (data?.url) {
         track('checkout_redirect', { price_id: priceId, plan });
-        window.open(data.url, '_blank');
+        // Same tab: iPhone blocks new windows opened after a server call.
+        window.location.assign(data.url);
       }
     } catch (err) {
       console.error('Error creating checkout:', err);
@@ -140,7 +156,7 @@ export function useSubscription() {
       const { data, error } = await supabase.functions.invoke('customer-portal');
       if (error) throw error;
       if (data?.url) {
-        window.open(data.url, '_blank');
+        window.location.assign(data.url);
       }
     } catch (err) {
       console.error('Error opening customer portal:', err);

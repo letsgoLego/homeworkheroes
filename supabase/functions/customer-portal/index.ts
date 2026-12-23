@@ -45,7 +45,7 @@ serve(async (req) => {
     const origin = req.headers.get("origin") || "https://laxhjalp.app";
     const portalSession = await stripe.billingPortal.sessions.create({
       customer: mapping.stripe_customer_id,
-      return_url: `${origin}/family`,
+      return_url: `${origin}/family?billing=updated`,
     });
 
     return new Response(JSON.stringify({ url: portalSession.url }), {

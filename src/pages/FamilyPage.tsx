@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 import { motion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { AppShell } from '@/components/AppShell';
 import { AddChild } from '@/components/AddChild';
 import { ManageChildAccount } from '@/components/ManageChildAccount';
@@ -33,11 +33,40 @@ export default function FamilyPage() {
   const [selectedChildId, setSelectedChildId] = useState<string | null>(null);
   const { children, homework, family, loading, refetch } = useFamily();
   const { signOut, user } = useAuth();
-  const { subscribed, status: subStatus, subscriptionEnd, openCustomerPortal } = useSubscriptionContext();
+  const { subscribed, status: subStatus, subscriptionEnd, openCustomerPortal, checkSubscription } = useSubscriptionContext();
   const { isAdmin } = useIsAdmin();
 
   const [showUpgrade, setShowUpgrade] = useState(false);
   const [showHelp, setShowHelp] = useState(false);
+
+  // Back from the checkout or the billing portal: fetch the real status at once
+  // instead of showing the cached plan.
+  const [searchParams, setSearchParams] = useSearchParams();
+  useEffect(() => {
+    const checkout = searchParams.get('checkout');
+    const billing = searchParams.get('billing');
+    if (!checkout && !billing) return;
+    const next = new URLSearchParams(searchParams);
+    next.delete('checkout');
+    next.delete('billing');
+    setSearchParams(next, { replace: true });
+    if (checkout === 'cancel') return;
+    let cancelled = false;
+    (async () => {
+      for (let attempt = 0; attempt < 5 && !cancelled; attempt++) {
+        const active = await checkSubscription(true);
+        if (checkout !== 'success') return;
+        if (active) {
+          if (!cancelled) toast.success('Premium är aktiverat! 🎉');
+          return;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 2000));
+      }
+      if (!cancelled) toast.info('Betalningen behandlas – Premium aktiveras inom någon minut.');
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   
   // Listen for install prompt
@@ -264,7 +293,7 @@ export default function FamilyPage() {
               <Smartphone className="w-6 h-6 text-primary" />
             </div>
             <div>
-              <h3 className="font-bold">Installera Läxhjälpen</h3>
+              <h3 className="font-bold">Installera Läxhjälp</h3>
               <p className="text-sm text-muted-foreground">
                 Lägg till på hemskärmen för snabb åtkomst
               </p>
@@ -341,7 +370,7 @@ export default function FamilyPage() {
             className="inline-flex items-center gap-1 text-xs text-primary font-medium mt-2 hover:underline"
           >
             <ExternalLink className="w-3 h-3" />
-            Om Läxhjälpen
+            Om Läxhjälp
           </a>
         </motion.div>
       </main>
