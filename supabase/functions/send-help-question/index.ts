@@ -49,19 +49,33 @@ Deno.serve(async (req) => {
   }
 
   // Same rule as the button in the app: only parents/admins with an account
-  // that is at most 30 days old may send a help question.
+  // that is at most 30 days old may send a help question. Families that have
+  // accepted the Premium offer may also send their offer feedback later on.
   const { data: userData } = await supabase.auth.getUser(token)
   const createdAtMs = userData?.user?.created_at ? new Date(userData.user.created_at).getTime() : 0
   const ageDays = (Date.now() - createdAtMs) / (1000 * 60 * 60 * 24)
   const { data: roleRows } = await supabase
     .from('user_roles')
-    .select('role')
+    .select('role, family_id')
     .eq('user_id', userId)
     .eq('blocked', false)
     .in('role', ['parent', 'admin'])
-    .limit(1)
-  if (!userData?.user || !roleRows?.length || ageDays > 30) {
+  if (!userData?.user || !roleRows?.length) {
     return jsonResponse({ error: 'Forbidden' }, 403)
+  }
+  let offerFamily = false
+  if (ageDays > 30) {
+    const familyIds = roleRows.map((r: { family_id: string | null }) => r.family_id).filter(Boolean)
+    if (familyIds.length) {
+      const { data: offers } = await supabase
+        .from('premium_offers')
+        .select('id')
+        .in('family_id', familyIds)
+        .not('accepted_at', 'is', null)
+        .limit(1)
+      offerFamily = !!offers?.length
+    }
+    if (!offerFamily) return jsonResponse({ error: 'Forbidden' }, 403)
   }
 
   let message: string
@@ -71,6 +85,9 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: 'Meddelandet är för kort' }, 400)
     }
     message = body.message.trim().slice(0, 2000)
+    if (offerFamily && !message.startsWith('[Premium')) {
+      return jsonResponse({ error: 'Forbidden' }, 403)
+    }
   } catch {
     return jsonResponse({ error: 'Ogiltig förfrågan' }, 400)
   }

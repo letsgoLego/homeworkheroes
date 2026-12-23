@@ -648,9 +648,11 @@ export function useFamily() {
   };
 
   const deleteActivity = async (id: string) => {
-    const { error } = await supabase.from('activities').delete().eq('id', id);
-    if (error) {
-      toast.error('Kunde inte ta bort aktivitet');
+    // A delete that the access rules filter out returns no error and no rows,
+    // so ask for the deleted row back and treat "none" as a failure.
+    const { data, error } = await supabase.from('activities').delete().eq('id', id).select('id');
+    if (error || !data?.length) {
+      toast.error(error ? 'Kunde inte ta bort aktivitet' : 'Bara en förälder kan ta bort aktiviteter');
       return false;
     }
     toast.success('Serien borttagen');

@@ -195,14 +195,16 @@ export default function AddPage() {
                         >
                           <Pencil className="w-4 h-4" />
                         </button>
-                        <button
-                          onClick={() => setDeletingActivityId(act.id)}
-                          aria-label="Ta bort aktivitet"
-                          title="Ta bort aktivitet"
-                          className="p-1 text-muted-foreground hover:text-destructive transition-colors"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                        {userRole !== 'child' && (
+                          <button
+                            onClick={() => setDeletingActivityId(act.id)}
+                            aria-label="Ta bort aktivitet"
+                            title="Ta bort aktivitet"
+                            className="p-1 text-muted-foreground hover:text-destructive transition-colors"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        )}
                       </div>
                     </div>
 
