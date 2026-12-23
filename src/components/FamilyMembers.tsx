@@ -110,14 +110,16 @@ export function FamilyMembers({ familyId, children, inviteCode, onAddChild, rend
   const unlinkedCount = adults.filter((m) => m.role === 'child' && !m.child_id).length;
 
   const handleRoleChange = async (memberId: string, newRole: 'parent' | 'child') => {
-    const { error } = await supabase
+    // An update the access rules filter out returns no error and no rows.
+    const { data, error } = await supabase
       .from('user_roles')
       .update({ role: newRole } as any)
       .eq('user_id', memberId)
-      .eq('family_id', familyId);
+      .eq('family_id', familyId)
+      .select('id');
 
-    if (error) {
-      toast.error('Kunde inte ändra roll');
+    if (error || !data?.length) {
+      toast.error(error ? 'Kunde inte ändra roll' : 'Inget ändrades – bara en förälder kan ändra andra konton');
       return;
     }
     
@@ -137,14 +139,15 @@ export function FamilyMembers({ familyId, children, inviteCode, onAddChild, rend
   };
 
   const handleToggleBlock = async (memberId: string, currentlyBlocked: boolean) => {
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('user_roles')
       .update({ blocked: !currentlyBlocked } as any)
       .eq('user_id', memberId)
-      .eq('family_id', familyId);
+      .eq('family_id', familyId)
+      .select('id');
 
-    if (error) {
-      toast.error('Kunde inte uppdatera');
+    if (error || !data?.length) {
+      toast.error(error ? 'Kunde inte uppdatera' : 'Inget ändrades – bara en förälder kan ändra andra konton');
       return;
     }
     toast.success(currentlyBlocked ? 'Användare avblockerad' : 'Användare blockerad');
@@ -152,14 +155,15 @@ export function FamilyMembers({ familyId, children, inviteCode, onAddChild, rend
   };
 
   const handleChildLink = async (memberId: string, childId: string | null) => {
-    const { error } = await supabase
+    const { data, error } = await supabase
       .from('user_roles')
       .update({ child_id: childId === 'none' ? null : childId } as any)
       .eq('user_id', memberId)
-      .eq('family_id', familyId);
+      .eq('family_id', familyId)
+      .select('id');
 
-    if (error) {
-      toast.error('Kunde inte länka barn');
+    if (error || !data?.length) {
+      toast.error(error ? 'Kunde inte länka barn' : 'Inget ändrades – bara en förälder kan ändra andra konton');
       return;
     }
     toast.success('Barnprofil uppdaterad');

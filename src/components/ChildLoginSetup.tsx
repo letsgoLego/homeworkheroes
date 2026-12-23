@@ -95,13 +95,15 @@ export function ChildLoginSetup({ child, onDone, onSkip, skipLabel = 'Hoppa öve
       return;
     }
     setLoading(true);
-    const { error } = await supabase
+    // An update the access rules filter out returns no error and no rows.
+    const { data, error } = await supabase
       .from('user_roles')
       .update({ role: 'child', child_id: child.id } as any)
       .eq('user_id', member.user_id)
-      .eq('family_id', child.family_id);
+      .eq('family_id', child.family_id)
+      .select('id');
     setLoading(false);
-    if (error) return toast.error('Kunde inte koppla kontot');
+    if (error || !data?.length) return toast.error('Kunde inte koppla kontot');
     toast.success(`${member.email} är nu kopplat till ${child.name}`);
     window.dispatchEvent(new Event(FAMILY_MEMBERS_CHANGED));
       triggerOnboardingEmail('child-login');
