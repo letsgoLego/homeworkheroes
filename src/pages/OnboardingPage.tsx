@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
@@ -34,7 +34,7 @@ export default function OnboardingPage() {
   const [inviteCode, setInviteCode] = useState('');
 
   const [childName, setChildName] = useState('');
-  const [childColor, setChildColor] = useState(colors[0]);
+  const [childColor, setChildColor] = useState<string>(colors[0] ?? '#20c4b6');
   const [addedChildren, setAddedChildren] = useState<{ name: string; color: string }[]>([]);
 
   // Safety timeout: if family-data takes too long (e.g. transient network issue
@@ -170,7 +170,7 @@ export default function OnboardingPage() {
       if (error) throw error;
       setAddedChildren([...addedChildren, { name: childName.trim(), color: childColor }]);
       setChildName('');
-      setChildColor(colors[(addedChildren.length + 1) % colors.length]);
+      setChildColor(colors[(addedChildren.length + 1) % colors.length] ?? '#20c4b6');
       toast.success(`${childName} tillagt! 🎉`);
     } catch (err: any) {
       console.error('Error adding child:', err);

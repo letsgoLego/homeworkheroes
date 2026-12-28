@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useSearchParams, Link } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link } from '@/lib/router-compat';
 import { Gift } from 'lucide-react';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
@@ -15,7 +15,12 @@ export default function PremiumOfferPage() {
   const [params] = useSearchParams();
   const { user, loading } = useAuth();
   const navigate = useNavigate();
-  const token = params.get('token') || localStorage.getItem(TOKEN_KEY) || '';
+  // Read the saved token after mount: there is no browser storage while the page is rendered on the server.
+  const [storedToken, setStoredToken] = useState('');
+  useEffect(() => {
+    try { setStoredToken(localStorage.getItem(TOKEN_KEY) || ''); } catch { /* storage blocked */ }
+  }, []);
+  const token = params.get('token') || storedToken;
   const [why, setWhy] = useState('');
   const [stuck, setStuck] = useState('');
   const [missing, setMissing] = useState('');

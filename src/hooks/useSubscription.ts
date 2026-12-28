@@ -59,8 +59,8 @@ export function useSubscription() {
         .eq('user_id', user.id)
         .limit(1);
 
-      if (roles && roles.length > 0 && roles[0].family_id) {
-        const familyId = roles[0].family_id;
+      const familyId = roles?.[0]?.family_id;
+      if (familyId) {
         const { data: familyData } = await supabase
           .from('families')
           .select('subscription_override, subscription_status, subscription_end, subscription_interval, subscription_checked_at, trial_ends_at')

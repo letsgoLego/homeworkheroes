@@ -17,7 +17,7 @@ import { StreakStats } from '@/components/StreakStats';
 import { SubjectBadge } from '@/components/ui/SubjectBadge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { CalendarClock, Sun, Backpack, Bell, Flame } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { Subject } from '@/types/homework';
 import { RecurringPackItems } from '@/components/RecurringPackItems';
 import { AddAdhocTask } from '@/components/AddAdhocTask';
@@ -264,11 +264,7 @@ export default function TodayPage() {
   return (
     <AppShell>
       <Helmet>
-        <title>Idag – Läxhjälp</title>
-        <meta name="description" content="Dagens läxor, prov och packlistor – samlat på ett ställe i Läxhjälp." />
         <link rel="canonical" href="https://laxhjalp.app/" />
-        <meta property="og:title" content="Idag – Läxhjälp" />
-        <meta property="og:url" content="https://laxhjalp.app/" />
       </Helmet>
       {/* Header */}
       <header className="sticky top-0 bg-background/95 backdrop-blur-lg z-40 safe-area-top border-b border-border">
@@ -714,7 +710,6 @@ export default function TodayPage() {
               packDate={bringToSchoolDate}
               items={itemsToBringData.homeworkItems.map(item => ({
                 homework: {
-                  ...item.homework,
                   id: item.homework.id,
                   title: item.homework.title,
                   subject: item.homework.subject as Subject,

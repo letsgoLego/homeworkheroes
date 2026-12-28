@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, BookOpen, Calendar, Brain, Clock, Heart, NotebookPen, Sparkles, Users, Home, GraduationCap, Languages, Calculator, Smartphone, Zap, BookText, Award, ClipboardList, Sunrise, Backpack } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
@@ -183,7 +183,7 @@ export default function TipsIndexPage() {
                     className="group block h-full p-6 rounded-2xl bg-card border border-border hover:border-primary/40 hover:shadow-elevated transition-all"
                   >
                     <div className="flex items-start gap-4">
-                      <div className={`w-12 h-12 rounded-xl ${article.color} flex items-center justify-center flex-shrink-0`}>
+                      <div className={`w-12 h-12 rounded-xl ${article.color} flex items-center justify-center shrink-0`}>
                         <article.icon className="w-6 h-6" />
                       </div>
                       <div className="flex-1 min-w-0">

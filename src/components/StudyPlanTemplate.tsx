@@ -35,7 +35,7 @@ const MOMENT_COLORS = [
   { dot: 'bg-sky-500', text: 'text-sky-600 dark:text-sky-400', ring: 'border-sky-500', softBg: 'bg-sky-500/10' },
 ] as const;
 
-const momentColor = (index: number) => MOMENT_COLORS[index % MOMENT_COLORS.length];
+const momentColor = (index: number) => MOMENT_COLORS[index % MOMENT_COLORS.length] ?? MOMENT_COLORS[0];
 
 const STUDY_PHASES: StudyPhase[] = ['understand', 'practice', 'review'];
 
@@ -118,7 +118,11 @@ export function StudyPlanTemplate({
     const target = index + direction;
     if (target < 0 || target >= rows.length) return;
     const next = [...rows];
-    [next[index], next[target]] = [next[target], next[index]];
+    const a = next[index];
+    const b = next[target];
+    if (!a || !b) return;
+    next[index] = b;
+    next[target] = a;
     onRowsChange(next);
     setActiveIndex(target);
   };
@@ -403,8 +407,8 @@ export function StudyPlanTemplate({
                               const isActive = index === activeIndex;
                               return (
                                 <span
-                                  key={rows[index].id}
-                                  title={rows[index].title}
+                                  key={rows[index]?.id ?? index}
+                                  title={rows[index]?.title ?? ''}
                                   className={cn(
                                     'flex items-center justify-center rounded-full text-[10px] font-bold',
                                     isActive ? cn('h-6 w-6 text-white ring-2 ring-offset-1', color.dot, color.ring.replace('border-', 'ring-')) : cn('h-5 w-5 border bg-background', color.ring, color.text),

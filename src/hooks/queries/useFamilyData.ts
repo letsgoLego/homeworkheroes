@@ -24,14 +24,15 @@ async function fetchFamilyData(userId: string): Promise<FamilyDataResult> {
     console.error('[useFamilyData] Failed to fetch user_roles:', rolesError);
     throw rolesError;
   }
-  if (!roles || roles.length === 0) {
+  const firstRole = roles?.[0];
+  if (!roles || !firstRole) {
     console.warn('[useFamilyData] No roles found for user', userId);
     return { role: null, family: null, children: [], childId: null, familyId: null };
   }
 
   // Prioritize child role if user has both (handles edge case of legacy/duplicate roles)
   const childRole = roles.find(r => r.role === 'child' && r.child_id);
-  let userRoleData = childRole || roles[0];
+  let userRoleData = childRole || firstRole;
 
   // Some accounts ended up with several parent families from repeated onboarding.
   // Pick the one that actually has children so they don't land in an empty family.

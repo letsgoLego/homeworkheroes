@@ -45,6 +45,7 @@ export function IntroTour() {
       const timer = setTimeout(() => setShow(true), 800);
       return () => clearTimeout(timer);
     }
+    return undefined;
   }, []);
 
   const dismiss = () => {
@@ -63,6 +64,7 @@ export function IntroTour() {
   if (!show) return null;
 
   const step = tourSteps[currentStep];
+  if (!step) return null;
 
   return (
     <AnimatePresence>

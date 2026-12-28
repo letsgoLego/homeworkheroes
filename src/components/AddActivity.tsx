@@ -17,9 +17,9 @@ export interface ActivityFormData {
   title: string;
   emoji: string;
   weekdays: number[];
-  specificDate?: string;
-  startTime?: string;
-  endTime?: string;
+  specificDate?: string | undefined;
+  startTime?: string | undefined;
+  endTime?: string | undefined;
   endDate?: string | null;
   excludedDates?: string[];
   packItems?: string[];

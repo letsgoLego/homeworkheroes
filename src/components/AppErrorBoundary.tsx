@@ -19,13 +19,13 @@ async function hardReload() {
 }
 
 export default class AppErrorBoundary extends Component<{ children: ReactNode }, State> {
-  state: State = { hasError: false };
+  override state: State = { hasError: false };
 
   static getDerivedStateFromError(): State {
     return { hasError: true };
   }
 
-  componentDidCatch(error: unknown) {
+  override componentDidCatch(error: unknown) {
     console.error('[AppErrorBoundary]', error);
     const msg = String((error as Error)?.message || error);
     // Stale cached app files after a new release: reload once automatically.
@@ -37,7 +37,7 @@ export default class AppErrorBoundary extends Component<{ children: ReactNode },
     }
   }
 
-  render() {
+  override render() {
     if (!this.state.hasError) return this.props.children;
     return (
       <div className="min-h-screen bg-background flex items-center justify-center p-6">

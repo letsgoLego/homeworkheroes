@@ -60,7 +60,7 @@ export function FamilyMembers({ familyId, children, inviteCode, onAddChild, rend
       return;
     }
     setResetting(true);
-    const body: Record<string, string> = { password: newPassword };
+    const body: { password: string; childId?: string; targetUserId?: string } = { password: newPassword };
     // Username-based child accounts are resolved via childId; email-linked
     // accounts are reset directly on their own auth user.
     if (resetTarget.role === 'child' && resetTarget.child_id && resetTarget.email.endsWith('@laxhjalpen.child')) {

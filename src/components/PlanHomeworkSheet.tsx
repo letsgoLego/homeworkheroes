@@ -150,8 +150,8 @@ export function PlanHomeworkSheet({ homework, onClose }: PlanHomeworkSheetProps)
       plan = Array.from({ length: steps }, (_, i) => {
         const row = rows[i % rows.length];
         return {
-          title: `${finalTitle} – ${row.title.trim() || finalTitle}`,
-          date: manualDays[i % manualDays.length],
+          title: `${finalTitle} – ${row?.title.trim() || finalTitle}`,
+          date: manualDays[i % manualDays.length] ?? dueDate,
         };
       });
     } else {

@@ -268,12 +268,15 @@ export function buildSuggestedPlan(
     const last = dates.length - 1;
     const position =
       fallback.length === 1 ? 0 : Math.round((index * last) / (fallback.length - 1));
-    const chosen = new Set<string>([dates[position]]);
+    const chosen = new Set<string>();
+    const first = dates[position];
+    if (first) chosen.add(first);
 
     // Spridd repetition: träningsmoment får en extra dag med minst en dags lucka.
     if (technique.phase === 'practice' && dates.length >= 4) {
       const spaced = Math.min(position + 2, last);
-      if (spaced !== position) chosen.add(dates[spaced]);
+      const extra = dates[spaced];
+      if (spaced !== position && extra) chosen.add(extra);
     }
 
     row.dates = [...chosen].sort();

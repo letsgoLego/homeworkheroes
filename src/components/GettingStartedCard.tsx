@@ -3,7 +3,7 @@ import { toast } from 'sonner';
 import { ManageChildAccount } from '@/components/ManageChildAccount';
 import type { Tables } from '@/integrations/supabase/types';
 import { motion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { CheckCircle2, Circle, ArrowRight, Rocket } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';

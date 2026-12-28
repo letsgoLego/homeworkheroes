@@ -12,8 +12,8 @@ interface ActivityCardProps {
     end_time?: string | null;
     pack_items?: string[] | null;
   };
-  onDelete?: (id: string) => void;
-  onEdit?: (id: string) => void;
+  onDelete?: ((id: string) => void) | undefined;
+  onEdit?: ((id: string) => void) | undefined;
   compact?: boolean;
   showSchedule?: boolean;
 }

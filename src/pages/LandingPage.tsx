@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
 import { 
@@ -28,14 +28,9 @@ const stagger = {
 export default function LandingPage() {
   return (
     <div className="min-h-screen bg-background overflow-x-hidden">
+      {/* Title, description and social tags for the start page are set in src/routes/__root.tsx. */}
       <Helmet>
-        <title>Läxhjälp – appen där familjen planerar läxor och prov</title>
-        <meta name="description" content="Läxhjälp är en app för familjen: prata in eller fota läxan så läggs korta pluggpass ut över veckan. Påminnelser och full insyn för föräldrar. Gratis att börja." />
         <link rel="canonical" href="https://laxhjalp.app/" />
-        <meta property="og:title" content="Läxhjälp – appen där familjen planerar läxor och prov" />
-        <meta property="og:description" content="Prata in eller fota läxan så läggs korta pluggpass ut över veckan. Barnet ser vad som ska göras i dag, du som förälder ser hur det går." />
-        <meta property="og:type" content="website" />
-        <meta property="og:url" content="https://laxhjalp.app/" />
       </Helmet>
       {/* Navigation bar */}
       <nav className="sticky top-0 z-50 bg-background/90 backdrop-blur-lg border-b border-border">
@@ -222,7 +217,7 @@ export default function LandingPage() {
             className="rounded-3xl border border-primary/20 bg-card p-6 sm:p-8 shadow-card"
           >
             <div className="flex items-start gap-4">
-              <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-primary/10">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-primary/10">
                 <Calendar className="h-6 w-6 text-primary" />
               </div>
               <div>
@@ -340,7 +335,7 @@ export default function LandingPage() {
                   { icon: Shield, text: 'Kontrollera roller – bestäm vem som är förälder eller barn' },
                 ].map((item) => (
                   <motion.div key={item.text} variants={fadeUp} className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
                       <item.icon className="w-5 h-5 text-primary" />
                     </div>
                     <p className="text-foreground font-medium pt-2">{item.text}</p>
@@ -633,12 +628,12 @@ export default function LandingPage() {
               <ul className="space-y-3 flex-1 mb-6">
                 {['Max 3 aktiva läxor/barn', 'Alla ämnen & läxtyper', 'Packlistor', 'Streaks & konfetti', 'Familjemedlemmar (max 6)'].map(f => (
                   <li key={f} className="flex items-center gap-2 text-sm">
-                    <CheckCircle2 className="w-4 h-4 text-success flex-shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
                     {f}
                   </li>
                 ))}
                 <li className="flex items-center gap-2 text-sm text-muted-foreground">
-                  <Eye className="w-4 h-4 text-muted-foreground flex-shrink-0" />
+                  <Eye className="w-4 h-4 text-muted-foreground shrink-0" />
                   Innehåller annonser
                 </li>
               </ul>
@@ -657,12 +652,12 @@ export default function LandingPage() {
               <ul className="space-y-3 flex-1 mb-6">
                 {['Obegränsat antal läxor', 'Alla ämnen & läxtyper', 'Packlistor & påminnelser', 'Streaks & konfetti', 'Familjemedlemmar (max 6)'].map(f => (
                   <li key={f} className="flex items-center gap-2 text-sm">
-                    <CheckCircle2 className="w-4 h-4 text-success flex-shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-success shrink-0" />
                     {f}
                   </li>
                 ))}
                 <li className="flex items-center gap-2 text-sm font-medium">
-                  <Shield className="w-4 h-4 text-success flex-shrink-0" />
+                  <Shield className="w-4 h-4 text-success shrink-0" />
                   Inga annonser
                 </li>
               </ul>
@@ -685,16 +680,16 @@ export default function LandingPage() {
               <ul className="space-y-3 flex-1 mb-6">
                 {['Obegränsat antal läxor', 'Alla ämnen & läxtyper', 'Packlistor & påminnelser', 'Streaks & konfetti', 'Familjemedlemmar (max 6)'].map(f => (
                   <li key={f} className="flex items-center gap-2 text-sm">
-                    <CheckCircle2 className="w-4 h-4 text-primary flex-shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
                     {f}
                   </li>
                 ))}
                 <li className="flex items-center gap-2 text-sm font-medium">
-                  <Shield className="w-4 h-4 text-primary flex-shrink-0" />
+                  <Shield className="w-4 h-4 text-primary shrink-0" />
                   Inga annonser
                 </li>
                 <li className="flex items-center gap-2 text-sm font-bold text-primary">
-                  <CheckCircle2 className="w-4 h-4 text-primary flex-shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
                   Bäst pris – spara 69 kr
                 </li>
               </ul>
@@ -856,7 +851,7 @@ function HowToStep({ stepNumber, title, description, items, image, imageAlt, rev
         <motion.div variants={stagger} className="space-y-4">
           {items.map((item) => (
             <motion.div key={item.title} variants={fadeUp} className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-muted flex items-center justify-center flex-shrink-0">
+              <div className="w-9 h-9 rounded-xl bg-muted flex items-center justify-center shrink-0">
                 <item.icon className="w-4 h-4 text-primary" />
               </div>
               <div>

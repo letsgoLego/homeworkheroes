@@ -29,7 +29,7 @@ export function getLevel(totalCompleted: number): { level: number; xp: number; x
 
   let level = 0;
   for (let i = thresholds.length - 1; i >= 0; i--) {
-    if (totalCompleted >= thresholds[i]) {
+    if (totalCompleted >= (thresholds[i] ?? 0)) {
       level = i;
       break;
     }
@@ -40,7 +40,7 @@ export function getLevel(totalCompleted: number): { level: number; xp: number; x
   const xp = totalCompleted - currentThreshold;
   const xpToNext = nextThreshold - currentThreshold;
 
-  return { level, xp, xpToNext, title: titles[Math.min(level, titles.length - 1)] };
+  return { level, xp, xpToNext, title: titles[Math.min(level, titles.length - 1)] ?? '' };
 }
 
 function getEncouragingMessage(completionRate: number, streak: number): string {
@@ -133,11 +133,11 @@ export function StreakStats({ homework, childId, adhocTasks = [] }: StreakStatsP
     for (const t of [...allStudyTasks.filter(t => t.completed), ...childAdhocTasks.filter(t => t.completed)]) {
       const d = parseISO(t.task_date || t.created_at);
       const dayIdx = (d.getDay() + 6) % 7; // Convert to Mon=0
-      dayCompletions[dayIdx]++;
+      dayCompletions[dayIdx] = (dayCompletions[dayIdx] ?? 0) + 1;
     }
     const bestDayIdx = dayCompletions.indexOf(Math.max(...dayCompletions));
     const dayNames = ['Måndag', 'Tisdag', 'Onsdag', 'Torsdag', 'Fredag', 'Lördag', 'Söndag'];
-    const bestDay = dayCompletions[bestDayIdx] > 0 ? dayNames[bestDayIdx] : null;
+    const bestDay = (dayCompletions[bestDayIdx] ?? 0) > 0 ? (dayNames[bestDayIdx] ?? null) : null;
 
     // --- Homework completed this week ---
     const weekHomeworkCompleted = homework.filter(hw => {

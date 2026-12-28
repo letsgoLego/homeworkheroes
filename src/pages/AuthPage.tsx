@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { motion } from 'framer-motion';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -11,7 +11,7 @@ import {
   BookOpen, Mail, Lock, ArrowRight, Users, User, Info,
   Eye, EyeOff, CheckCircle2, ShieldCheck, Sparkles,
 } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { lovable } from '@/integrations/lovable/index';
 import {
   AlertDialog,

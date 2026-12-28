@@ -1,4 +1,9 @@
-import "@testing-library/jest-dom";
+import "@testing-library/jest-dom/vitest";
+
+Object.defineProperty(window, "scrollTo", {
+  writable: true,
+  value: () => {},
+});
 
 Object.defineProperty(window, "matchMedia", {
   writable: true,
@@ -14,13 +19,17 @@ Object.defineProperty(window, "matchMedia", {
   }),
 });
 
-// Silence framer-motion AnimatePresence warnings in jsdom
+// jsdom has no IntersectionObserver; framer-motion's viewport features expect one.
 if (!("IntersectionObserver" in window)) {
-  // @ts-expect-error - test stub
-  window.IntersectionObserver = class {
-    observe() {}
-    unobserve() {}
-    disconnect() {}
-    takeRecords() { return []; }
-  };
+  Object.defineProperty(window, "IntersectionObserver", {
+    writable: true,
+    value: class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+      takeRecords() {
+        return [];
+      }
+    },
+  });
 }

@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { useLocation, Link } from 'react-router-dom';
+import { useLocation, Link } from '@/lib/router-compat';
 import { Home, Calendar, Plus, Users, User } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useFamily } from '@/hooks/useFamily';

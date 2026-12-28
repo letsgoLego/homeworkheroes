@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { motion } from 'framer-motion';
 import { ArrowLeft, ArrowRight, Mail, Heart, Shield, Users, BookOpen, Sparkles } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
@@ -133,7 +133,7 @@ export default function AboutPage() {
           </div>
 
           <div className="mt-4 p-6 rounded-2xl bg-card border border-border flex items-start gap-4">
-            <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+            <div className="w-12 h-12 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
               <Mail className="w-6 h-6 text-primary" />
             </div>
             <div>

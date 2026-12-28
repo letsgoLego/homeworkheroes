@@ -5,7 +5,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { format, addDays, getDay, subDays } from 'date-fns';
-import type { Tables } from '@/integrations/supabase/types';
+import type { Tables, TablesUpdate } from '@/integrations/supabase/types';
 import { useFamilyData } from './queries/useFamilyData';
 import { useHomeworkData, type HomeworkWithTasks, type Activity, type InboxHomework } from './queries/useHomeworkData';
 
@@ -63,7 +63,8 @@ export function useFamily() {
       const storedId = localStorage.getItem(ACTIVE_CHILD_KEY);
       const validChild = storedId && familyData.children.some(c => c.id === storedId);
       if (!validChild) {
-        setActiveChildId(familyData.children[0].id);
+        const firstChild = familyData.children[0];
+        if (firstChild) setActiveChildId(firstChild.id);
       } else if (storedId && activeChildId !== storedId) {
         setActiveChildIdState(storedId);
       }
@@ -106,8 +107,10 @@ export function useFamily() {
   // Realtime subscription
   useEffect(() => {
     if (!family?.id) return;
+    // Several components use this hook at once, and the client hands back the same
+    // channel for the same name — so every subscription needs a name of its own.
     const channel = supabase
-      .channel('homework-changes')
+      .channel(`homework-changes-${Math.random().toString(36).slice(2)}`)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'homework' }, () => debouncedRefetch())
       .on('postgres_changes', { event: '*', schema: 'public', table: 'study_tasks' }, () => debouncedRefetch())
       .subscribe();
@@ -162,15 +165,15 @@ export function useFamily() {
   const addHomework = async (homeworkData: {
     title: string;
     subject: string;
-    description?: string;
+    description?: string | undefined;
     dueDate: string;
-    bringToSchool?: string[];
+    bringToSchool?: string[] | undefined;
     childId: string;
-    reminderDate?: string;
-    isRecurring?: boolean;
-    recurrenceDays?: number[];
-    recurrenceEndDate?: string;
-    submissionDay?: number;
+    reminderDate?: string | undefined;
+    isRecurring?: boolean | undefined;
+    recurrenceDays?: number[] | undefined;
+    recurrenceEndDate?: string | undefined;
+    submissionDay?: number | undefined;
     homeworkType?: 'inlamning' | 'forhor';
   }) => {
     const { data, error } = await supabase
@@ -178,15 +181,15 @@ export function useFamily() {
       .insert({
         title: homeworkData.title,
         subject: homeworkData.subject,
-        description: homeworkData.description,
+        description: homeworkData.description ?? null,
         due_date: homeworkData.dueDate,
-        bring_to_school: homeworkData.bringToSchool,
+        bring_to_school: homeworkData.bringToSchool ?? null,
         child_id: homeworkData.childId,
-        reminder_date: homeworkData.reminderDate,
+        reminder_date: homeworkData.reminderDate ?? null,
         is_recurring: homeworkData.isRecurring || false,
-        recurrence_days: homeworkData.recurrenceDays,
-        recurrence_end_date: homeworkData.recurrenceEndDate,
-        submission_day: homeworkData.submissionDay,
+        recurrence_days: homeworkData.recurrenceDays ?? null,
+        recurrence_end_date: homeworkData.recurrenceEndDate ?? null,
+        submission_day: homeworkData.submissionDay ?? null,
         homework_type: homeworkData.homeworkType || 'inlamning',
       })
       .select()
@@ -212,19 +215,19 @@ export function useFamily() {
   const sendHomeworkToChild = async (input: {
     title: string;
     subject: string;
-    description?: string;
+    description?: string | undefined;
     dueDate: string;
     childId: string;
     homeworkType?: 'inlamning' | 'forhor';
-    items?: string[];
-    dueDateConfirmed?: boolean;
+    items?: string[] | undefined;
+    dueDateConfirmed?: boolean | undefined;
   }) => {
     const { data, error } = await supabase
       .from('homework')
       .insert({
         title: input.title,
         subject: input.subject,
-        description: input.description,
+        description: input.description ?? null,
         due_date: input.dueDate,
         child_id: input.childId,
         homework_type: input.homeworkType || 'inlamning',
@@ -291,20 +294,20 @@ export function useFamily() {
 
   // Update homework
   const updateHomework = async (homeworkId: string, updates: {
-    title?: string;
-    subject?: string;
-    description?: string;
-    dueDate?: string;
-    bringToSchool?: string[];
-    reminderDate?: string | null;
-    isRecurring?: boolean;
-    recurrenceDays?: number[];
-    recurrenceEndDate?: string;
-    submissionDay?: number | null;
-    homeworkType?: string;
-    dueDateConfirmed?: boolean;
+    title?: string | undefined;
+    subject?: string | undefined;
+    description?: string | undefined;
+    dueDate?: string | undefined;
+    bringToSchool?: string[] | undefined;
+    reminderDate?: string | null | undefined;
+    isRecurring?: boolean | undefined;
+    recurrenceDays?: number[] | undefined;
+    recurrenceEndDate?: string | undefined;
+    submissionDay?: number | null | undefined;
+    homeworkType?: string | undefined;
+    dueDateConfirmed?: boolean | undefined;
   }, options?: { silent?: boolean }) => {
-    const updateData: Record<string, unknown> = {};
+    const updateData: TablesUpdate<'homework'> = {};
     if (updates.title !== undefined) updateData.title = updates.title;
     if (updates.subject !== undefined) updateData.subject = updates.subject;
     if (updates.description !== undefined) updateData.description = updates.description;
@@ -601,9 +604,9 @@ export function useFamily() {
     title: string;
     emoji: string;
     weekdays: number[];
-    specificDate?: string;
-    startTime?: string;
-    endTime?: string;
+    specificDate?: string | undefined;
+    startTime?: string | undefined;
+    endTime?: string | undefined;
     packItems?: string[];
   }) => {
     const { error } = await supabase
@@ -631,9 +634,9 @@ export function useFamily() {
     title: string;
     emoji: string;
     weekdays: number[];
-    specificDate?: string;
-    startTime?: string;
-    endTime?: string;
+    specificDate?: string | undefined;
+    startTime?: string | undefined;
+    endTime?: string | undefined;
     endDate?: string | null;
     excludedDates?: string[];
     packItems?: string[];

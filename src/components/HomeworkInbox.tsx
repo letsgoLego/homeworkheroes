@@ -15,7 +15,7 @@ interface HomeworkInboxProps {
   readOnly?: boolean;
   childNameById?: Record<string, string>;
   /** Parents can delete homework they sent before the child has planned it */
-  onDelete?: (id: string) => Promise<boolean> | void;
+  onDelete?: ((id: string) => Promise<boolean> | void) | undefined;
 }
 
 export function HomeworkInbox({ items, readOnly, childNameById, onDelete }: HomeworkInboxProps) {

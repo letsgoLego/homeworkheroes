@@ -31,13 +31,15 @@ export function HolidayHeatmap({ childId }: Props) {
     });
   }, [goals, mode, getEntryValue]);
 
-  if (cells.length === 0) return null;
+  const firstCell = cells[0];
+  const lastCell = cells[cells.length - 1];
+  if (!firstCell || !lastCell) return null;
 
   // Group into weeks starting Monday
-  const firstMonday = startOfWeek(cells[0].date, { weekStartsOn: 1 });
-  const weeks: (typeof cells[0] | null)[][] = [];
+  const firstMonday = startOfWeek(firstCell.date, { weekStartsOn: 1 });
+  const weeks: (typeof firstCell | null)[][] = [];
   const cellMap = new Map(cells.map(c => [c.dateStr, c]));
-  const lastDate = cells[cells.length - 1].date;
+  const lastDate = lastCell.date;
   let cursor = firstMonday;
   while (cursor <= lastDate) {
     const week: (typeof cells[0] | null)[] = [];
@@ -65,7 +67,7 @@ export function HolidayHeatmap({ childId }: Props) {
       <div className="flex items-center justify-between mb-3">
         <h3 className="font-bold text-sm">Din lov-karta</h3>
         <span className="text-[10px] text-muted-foreground">
-          {format(cells[0].date, 'd MMM', { locale: sv })} – idag
+          {format(firstCell.date, 'd MMM', { locale: sv })} – idag
         </span>
       </div>
       <div className="flex gap-2">

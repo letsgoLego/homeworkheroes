@@ -1,9 +1,9 @@
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { Mic, Sparkles } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 /** First-run nudge: shows the Pluggcoach instead of an empty day. */
-export function PluggcoachStartCard({ childName }: { childName?: string }) {
+export function PluggcoachStartCard({ childName }: { childName?: string | undefined }) {
   const navigate = useNavigate();
   const go = () => navigate('/add?ny=1');
   return (

@@ -1,4 +1,4 @@
-import { Navigate } from 'react-router-dom';
+import RedirectTo from '@/components/RedirectTo';
 import { useFamily } from '@/hooks/useFamily';
 
 export default function ParentRouteGuard({ children }: { children: React.ReactNode }) {
@@ -13,7 +13,7 @@ export default function ParentRouteGuard({ children }: { children: React.ReactNo
   }
   
   if (userRole === 'child') {
-    return <Navigate to="/" replace />;
+    return <RedirectTo to="/" />;
   }
   
   return <>{children}</>;

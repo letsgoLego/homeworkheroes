@@ -1,0 +1,124 @@
+{
+ "functions": [
+  {
+   "name": "auth-email-hook",
+   "classification": "webhook receiver",
+   "signal": "verifies x-lovable-signature; no src call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "handle-email-events",
+   "classification": "webhook receiver",
+   "signal": "email event receiver, verify_jwt=false; no src call sites",
+   "outcome": "left"
+  },
+  {
+   "name": "preview-transactional-email",
+   "classification": "unknown",
+   "signal": "no src call sites; used by platform email preview tooling",
+   "outcome": "left"
+  },
+  {
+   "name": "cleanup-old-homework",
+   "classification": "cron target",
+   "signal": "checks x-cron-secret / CRON_SECRET; schedule lives in the database",
+   "outcome": "left"
+  },
+  {
+   "name": "send-notifications",
+   "classification": "cron target",
+   "signal": "checks CRON_SECRET; scheduled every 30 min in the database",
+   "outcome": "left"
+  },
+  {
+   "name": "send-weekly-digest",
+   "classification": "cron target",
+   "signal": "verify_jwt=false; weekly schedule lives in the database (AGENTS.md rule)",
+   "outcome": "left"
+  },
+  {
+   "name": "send-onboarding-catchup",
+   "classification": "unknown",
+   "signal": "no src call sites; run manually by the owner",
+   "outcome": "left"
+  },
+  {
+   "name": "send-welcome-email",
+   "classification": "Deno-only dependency",
+   "signal": "called from 1 src file; imports the shared Deno email template module (npm: specifiers + deno.json) used by auth-email-hook",
+   "outcome": "left"
+  },
+  {
+   "name": "send-onboarding-email",
+   "classification": "Deno-only dependency",
+   "signal": "called from 1 src file; imports the shared Deno email template module",
+   "outcome": "left"
+  },
+  {
+   "name": "send-help-question",
+   "classification": "Deno-only dependency",
+   "signal": "called from 2 src files; imports the shared Deno email template module",
+   "outcome": "left"
+  },
+  {
+   "name": "check-subscription",
+   "classification": "internal-only",
+   "signal": "called from 1 src file; kept at its fixed address: the iPhone app requested in this conversation must call it too, and a web-only server function is not reachable from a phone app",
+   "outcome": "left"
+  },
+  {
+   "name": "create-checkout",
+   "classification": "internal-only",
+   "signal": "called from 1 src file; kept at its fixed address: the iPhone app requested in this conversation must call it too, and a web-only server function is not reachable from a phone app",
+   "outcome": "left"
+  },
+  {
+   "name": "customer-portal",
+   "classification": "internal-only",
+   "signal": "called from 1 src file; kept at its fixed address: the iPhone app requested in this conversation must call it too, and a web-only server function is not reachable from a phone app",
+   "outcome": "left"
+  },
+  {
+   "name": "child-login-link",
+   "classification": "internal-only",
+   "signal": "called from 2 src files; AGENTS.md pins child sign-in to this edge function; kept at its fixed address: the iPhone app requested in this conversation must call it too, and a web-only server function is not reachable from a phone app",
+   "outcome": "left"
+  },
+  {
+   "name": "create-child-account",
+   "classification": "internal-only",
+   "signal": "called from 2 src files; kept at its fixed address: the iPhone app requested in this conversation must call it too, and a web-only server function is not reachable from a phone app",
+   "outcome": "left"
+  },
+  {
+   "name": "reset-child-password",
+   "classification": "internal-only",
+   "signal": "called from 2 src files; kept at its fixed address: the iPhone app requested in this conversation must call it too, and a web-only server function is not reachable from a phone app",
+   "outcome": "left"
+  },
+  {
+   "name": "get-push-config",
+   "classification": "internal-only",
+   "signal": "called from 1 src file; kept at its fixed address: the iPhone app requested in this conversation must call it too, and a web-only server function is not reachable from a phone app",
+   "outcome": "left"
+  },
+  {
+   "name": "homework-assistant",
+   "classification": "internal-only",
+   "signal": "called from 1 src file; AGENTS.md pins AI homework entry to this edge function; kept at its fixed address: the iPhone app requested in this conversation must call it too, and a web-only server function is not reachable from a phone app",
+   "outcome": "left"
+  },
+  {
+   "name": "nudge-child",
+   "classification": "internal-only",
+   "signal": "called from 1 src file; kept at its fixed address: the iPhone app requested in this conversation must call it too, and a web-only server function is not reachable from a phone app",
+   "outcome": "left"
+  },
+  {
+   "name": "send-premium-offer",
+   "classification": "internal-only",
+   "signal": "called from 1 src file (admin only); kept at its fixed address: the iPhone app requested in this conversation must call it too, and a web-only server function is not reachable from a phone app",
+   "outcome": "left"
+  }
+ ]
+}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 
 import { motion } from 'framer-motion';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams } from '@/lib/router-compat';
 import { AppShell } from '@/components/AppShell';
 import { AddChild } from '@/components/AddChild';
 import { ManageChildAccount } from '@/components/ManageChildAccount';

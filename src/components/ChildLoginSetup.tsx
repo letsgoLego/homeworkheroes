@@ -59,8 +59,14 @@ export function ChildLoginSetup({ child, onDone, onSkip, skipLabel = 'Hoppa öve
       toast.error('Användarnamn måste vara 3-20 tecken (bokstäver, siffror, understreck)');
       return;
     }
-    if (password.length < 6) return toast.error('Lösenordet måste vara minst 6 tecken');
-    if (password !== confirm) return toast.error('Lösenorden matchar inte');
+    if (password.length < 6) {
+      toast.error('Lösenordet måste vara minst 6 tecken');
+      return;
+    }
+    if (password !== confirm) {
+      toast.error('Lösenorden matchar inte');
+      return;
+    }
     setLoading(true);
     try {
       const { data, error } = await supabase.functions.invoke('create-child-account', {
@@ -103,7 +109,10 @@ export function ChildLoginSetup({ child, onDone, onSkip, skipLabel = 'Hoppa öve
       .eq('family_id', child.family_id)
       .select('id');
     setLoading(false);
-    if (error || !data?.length) return toast.error('Kunde inte koppla kontot');
+    if (error || !data?.length) {
+      toast.error('Kunde inte koppla kontot');
+      return;
+    }
     toast.success(`${member.email} är nu kopplat till ${child.name}`);
     window.dispatchEvent(new Event(FAMILY_MEMBERS_CHANGED));
       triggerOnboardingEmail('child-login');

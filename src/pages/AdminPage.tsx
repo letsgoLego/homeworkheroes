@@ -17,6 +17,14 @@ import {
   YAxis,
 } from 'recharts';
 
+interface MonthCounts {
+  users: number;
+  families: number;
+  children: number;
+  homework: number;
+  completed_tasks: number;
+}
+
 interface AdminStats {
   totals: {
     users: number;
@@ -26,8 +34,8 @@ interface AdminStats {
     homework: number;
     completed_tasks: number;
   };
-  this_month: Record<string, number>;
-  prev_month: Record<string, number>;
+  this_month: MonthCounts;
+  prev_month: MonthCounts;
   active: {
     users_7d: number;
     users_30d: number;
@@ -81,9 +89,9 @@ function StatCard({
 }: {
   label: string;
   value: number;
-  sub?: string;
-  now?: number;
-  prev?: number;
+  sub?: string | undefined;
+  now?: number | undefined;
+  prev?: number | undefined;
 }) {
   return (
     <Card>

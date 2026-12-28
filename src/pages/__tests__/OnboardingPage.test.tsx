@@ -1,14 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
+import { renderInRouter } from "@/test/TestRouter";
 
 // --- Mocks ---------------------------------------------------------------
 
 const navigateMock = vi.fn();
-vi.mock("react-router-dom", async () => {
-  const actual = await vi.importActual<typeof import("react-router-dom")>(
-    "react-router-dom"
+vi.mock("@/lib/router-compat", async () => {
+  const actual = await vi.importActual<typeof import("@/lib/router-compat")>(
+    "@/lib/router-compat"
   );
   return { ...actual, useNavigate: () => navigateMock };
 });
@@ -36,12 +36,7 @@ vi.mock("sonner", () => ({
 
 import OnboardingPage from "@/pages/OnboardingPage";
 
-const renderPage = () =>
-  render(
-    <MemoryRouter>
-      <OnboardingPage />
-    </MemoryRouter>
-  );
+const renderPage = () => renderInRouter(<OnboardingPage />);
 
 beforeEach(() => {
   navigateMock.mockReset();
@@ -60,7 +55,7 @@ describe("OnboardingPage guards", () => {
       loading: false,
       familyError: null,
     });
-    renderPage();
+    await renderPage();
     await waitFor(() => {
       expect(navigateMock).toHaveBeenCalledWith("/", { replace: true });
     });
@@ -72,7 +67,7 @@ describe("OnboardingPage guards", () => {
       loading: false,
       familyError: null,
     });
-    renderPage();
+    await renderPage();
     await waitFor(() => {
       expect(navigateMock).toHaveBeenCalledWith("/", { replace: true });
     });
@@ -84,7 +79,7 @@ describe("OnboardingPage guards", () => {
       loading: false,
       familyError: null,
     });
-    renderPage();
+    await renderPage();
     expect(
       await screen.findByText(/Välkommen till Läxhjälp!/i)
     ).toBeInTheDocument();
@@ -96,7 +91,7 @@ describe("OnboardingPage guards", () => {
       loading: true, // still loading...
       familyError: new Error("network down"),
     });
-    renderPage();
+    await renderPage();
     // Should bypass the spinner immediately because of the error.
     expect(
       await screen.findByText(/Välkommen till Läxhjälp!/i)
@@ -120,7 +115,7 @@ describe("OnboardingPage step sequence", () => {
     getUserMock.mockResolvedValue({ data: { user: { id: "u1" } } });
     rpcMock.mockResolvedValue({ data: "fam-123", error: null });
 
-    renderPage();
+    await renderPage();
 
     await user.click(screen.getByRole("button", { name: /Kom igång/i }));
     expect(
@@ -163,7 +158,7 @@ describe("OnboardingPage step sequence", () => {
       insert: () => Promise.resolve({ error: null }),
     });
 
-    renderPage();
+    await renderPage();
 
     await user.click(screen.getByRole("button", { name: /Kom igång/i }));
     await user.click(
@@ -193,7 +188,7 @@ describe("OnboardingPage step sequence", () => {
 
   it("back button from create returns to choice step", async () => {
     const user = userEvent.setup();
-    renderPage();
+    await renderPage();
     await user.click(screen.getByRole("button", { name: /Kom igång/i }));
     await user.click(
       await screen.findByRole("button", { name: /Skapa ny familj/i })

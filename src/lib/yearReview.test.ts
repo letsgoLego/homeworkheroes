@@ -10,7 +10,7 @@ import {
 } from './yearReview';
 
 const at = (date: string, hour: number) => {
-  const [y, m, d] = date.split('-').map(Number);
+  const [y = 0, m = 1, d = 1] = date.split('-').map(Number);
   return new Date(y, m - 1, d, hour).toISOString();
 };
 const done = (date: string, hour = 16, doneOn = date): ReviewTask => ({

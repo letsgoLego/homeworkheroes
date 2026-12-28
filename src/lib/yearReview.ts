@@ -127,7 +127,10 @@ export function computeStudentReview(
 
   // Weekday with the most ticked-off tasks
   const perWeekday = [0, 0, 0, 0, 0, 0, 0];
-  for (const t of done) perWeekday[(parseISO(t.task_date).getDay() + 6) % 7]++;
+  for (const t of done) {
+    const wd = (parseISO(t.task_date).getDay() + 6) % 7;
+    perWeekday[wd] = (perWeekday[wd] ?? 0) + 1;
+  }
   const maxWeekday = Math.max(...perWeekday);
   const bestWeekday = maxWeekday > 0 ? perWeekday.indexOf(maxWeekday) : null;
 

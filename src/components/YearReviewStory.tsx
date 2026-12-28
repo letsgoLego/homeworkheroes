@@ -272,8 +272,8 @@ interface YearReviewStoryProps {
   year: number;
   loading: boolean;
   failed?: boolean;
-  student?: StudentReview;
-  parent?: ParentReview;
+  student?: StudentReview | undefined;
+  parent?: ParentReview | undefined;
 }
 
 export function YearReviewStory({ open, onClose, edition, name, year, loading, failed, student, parent }: YearReviewStoryProps) {

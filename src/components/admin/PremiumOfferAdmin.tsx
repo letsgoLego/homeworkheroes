@@ -93,7 +93,7 @@ export function PremiumOfferAdmin() {
           <h3 className="text-sm font-semibold">Feedback</h3>
           {!feedback?.length && <p className="text-sm text-muted-foreground">Inga svar än.</p>}
           {feedback?.map((f) => {
-            const a = (f.answers ?? {}) as Record<string, string>;
+            const a = (f.answers ?? {}) as { why?: string; stuck?: string; missing?: string; text?: string };
             return (
               <div key={f.id} className="rounded-lg border border-border p-3 text-sm space-y-1">
                 <div className="flex justify-between text-xs text-muted-foreground">

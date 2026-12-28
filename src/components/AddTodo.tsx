@@ -179,7 +179,7 @@ export function AddTodo({ open, onClose, childId, onAdd }: AddTodoProps) {
                     selected={date}
                     onSelect={(d) => d && setDate(d)}
                     disabled={(d) => d < today}
-                    initialFocus
+                    autoFocus
                     className={cn('p-3 pointer-events-auto')}
                     locale={sv}
                     weekStartsOn={1}

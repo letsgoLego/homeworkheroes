@@ -1,4 +1,4 @@
-import { Navigate } from 'react-router-dom';
+import RedirectTo from '@/components/RedirectTo';
 import { useIsAdmin } from '@/hooks/useIsAdmin';
 
 export default function AdminRouteGuard({ children }: { children: React.ReactNode }) {
@@ -13,7 +13,7 @@ export default function AdminRouteGuard({ children }: { children: React.ReactNod
   }
 
   if (!isAdmin) {
-    return <Navigate to="/" replace />;
+    return <RedirectTo to="/" />;
   }
 
   return <>{children}</>;

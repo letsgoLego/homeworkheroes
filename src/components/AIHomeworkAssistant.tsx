@@ -25,7 +25,7 @@ export interface AIHomeworkCard {
   ready: boolean;
 }
 
-type Msg = { role: 'user' | 'assistant'; text: string; image?: string };
+type Msg = { role: 'user' | 'assistant'; text: string; image?: string | undefined };
 
 interface Props {
   dayLoad: { date: string; summary: string }[];

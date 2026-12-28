@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { ArrowLeft, FileText } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
@@ -12,6 +12,7 @@ export default function TermsPage() {
         <link rel="canonical" href="https://laxhjalp.app/terms" />
         <meta property="og:title" content="Användarvillkor – Läxhjälp" />
         <meta property="og:description" content="Villkoren som gäller när din familj använder Läxhjälp." />
+        <meta property="og:type" content="website" />
         <meta property="og:url" content="https://laxhjalp.app/terms" />
       </Helmet>
       <nav className="sticky top-0 z-50 bg-background/90 backdrop-blur-lg border-b border-border">

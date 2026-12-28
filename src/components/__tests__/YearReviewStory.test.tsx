@@ -96,7 +96,7 @@ describe('YearReviewStory', () => {
     fireEvent.click(button);
     // Called synchronously: no image generation after the tap.
     expect(share).toHaveBeenCalledTimes(1);
-    const payload = share.mock.calls[0][0];
+    const payload = share.mock.calls[0]![0];
     expect(payload.files[0].name).toBe('arsaterblick-2026.png');
     expect(payload.files[0].size).toBeGreaterThan(0);
     expect(payload.text).toContain('Vårt läxår 2026');
@@ -113,7 +113,7 @@ describe('YearReviewStory', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Visa mitt delningskort' }));
     fireEvent.click(await screen.findByRole('button', { name: /^Dela$/ }));
     await waitFor(() => expect(click).toHaveBeenCalledTimes(1));
-    expect(create.mock.calls[0][0]).toBeInstanceOf(File);
+    expect(create.mock.calls[0]![0]).toBeInstanceOf(File);
     click.mockRestore();
   });
 

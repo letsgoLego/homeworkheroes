@@ -24,7 +24,7 @@ const TONES: { id: NudgeTone; label: string; emoji: string; preset: string }[] =
 export function NudgeButton({ childId, childName, hasAccount, disabled, className }: NudgeButtonProps) {
   const [open, setOpen] = useState(false);
   const [tone, setTone] = useState<NudgeTone>('peppig');
-  const [message, setMessage] = useState(TONES[1].preset);
+  const [message, setMessage] = useState(TONES[1]?.preset ?? '');
   const { sendNudge, remaining, sending } = useNudge(childId);
 
   const noAccount = !hasAccount;

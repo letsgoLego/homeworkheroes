@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { ArrowLeft, Shield } from 'lucide-react';
 import { Helmet } from 'react-helmet-async';
 import { Button } from '@/components/ui/button';
@@ -12,6 +12,7 @@ export default function PrivacyPage() {
         <link rel="canonical" href="https://laxhjalp.app/privacy" />
         <meta property="og:title" content="Integritetspolicy – Läxhjälp" />
         <meta property="og:description" content="Så hanterar Läxhjälp personuppgifter enligt GDPR." />
+        <meta property="og:type" content="website" />
         <meta property="og:url" content="https://laxhjalp.app/privacy" />
       </Helmet>
       <nav className="sticky top-0 z-50 bg-background/90 backdrop-blur-lg border-b border-border">

@@ -53,7 +53,7 @@ export function UpgradeModal({ open, onClose }: UpgradeModalProps) {
           <div className="space-y-2">
             {features.map((f) => (
               <div key={f} className="flex items-center gap-2 text-sm">
-                <Check className="w-4 h-4 text-success flex-shrink-0" />
+                <Check className="w-4 h-4 text-success shrink-0" />
                 <span>{f}</span>
               </div>
             ))}

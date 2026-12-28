@@ -130,7 +130,7 @@ export function useHolidayMode(childId: string | null) {
     type: HolidayGoalType;
     daily_target?: number | null;
     total_target?: number | null;
-    color?: string;
+    color?: string | undefined;
   }) => {
     if (!childId) return false;
     if (goals.length >= 3) {
@@ -144,7 +144,7 @@ export function useHolidayMode(childId: string | null) {
       type: input.type,
       daily_target: input.daily_target ?? null,
       total_target: input.total_target ?? null,
-      color: input.color ?? GOAL_COLORS[goals.length % GOAL_COLORS.length],
+      color: input.color ?? GOAL_COLORS[goals.length % GOAL_COLORS.length] ?? '#2eb8a6',
       sort_order: goals.length,
     });
     if (error) {
@@ -293,11 +293,11 @@ export function useHolidayMode(childId: string | null) {
     ];
     let level = 0;
     for (let i = thresholds.length - 1; i >= 0; i--) {
-      if (xp >= thresholds[i]) { level = i; break; }
+      if (xp >= (thresholds[i] ?? 0)) { level = i; break; }
     }
-    const curr = thresholds[level];
+    const curr = thresholds[level] ?? 0;
     const next = thresholds[level + 1] ?? curr + 1000;
-    return { xp, level, title: titles[Math.min(level, titles.length - 1)], xpToNext: next - curr, xpInLevel: xp - curr };
+    return { xp, level, title: titles[Math.min(level, titles.length - 1)] ?? '', xpToNext: next - curr, xpInLevel: xp - curr };
   };
 
   return {

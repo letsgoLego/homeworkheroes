@@ -96,7 +96,7 @@ export function HolidayToggle({ childId }: { childId: string }) {
                     selected={endDate}
                     onSelect={setEndDate}
                     disabled={(d) => d < new Date(new Date().setHours(0, 0, 0, 0))}
-                    initialFocus
+                    autoFocus
                     locale={sv}
                     className={cn('p-3 pointer-events-auto')}
                   />

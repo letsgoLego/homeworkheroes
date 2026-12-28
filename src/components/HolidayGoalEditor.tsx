@@ -82,7 +82,7 @@ export function HolidayGoalEditor({ childId, disabled, goal, open: controlledOpe
       type,
       daily_target: isCheckbox ? 1 : isTotal ? null : safeTarget,
       total_target: isTotal ? safeTarget : null,
-      color,
+      ...(color !== undefined ? { color } : {}),
     };
 
     const ok = isEdit

@@ -44,7 +44,7 @@ export function AdhocTaskCard({ task, onToggle, onDelete }: AdhocTaskCardProps) 
             }
           }}
           className={cn(
-            'w-8 h-8 rounded-full flex items-center justify-center transition-all flex-shrink-0',
+            'w-8 h-8 rounded-full flex items-center justify-center transition-all shrink-0',
             task.completed
               ? 'bg-muted text-muted-foreground'
               : 'bg-celebration/20 text-celebration hover:bg-celebration/30'

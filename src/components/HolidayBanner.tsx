@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from '@/lib/router-compat';
 import { format } from 'date-fns';
 import { sv } from 'date-fns/locale';
 import { Palmtree } from 'lucide-react';

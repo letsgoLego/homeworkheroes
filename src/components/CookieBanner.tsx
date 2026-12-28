@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Cookie, Shield } from 'lucide-react';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation } from '@/lib/router-compat';
 
 const CONSENT_KEY = 'cookie-consent';
 
@@ -24,6 +24,7 @@ export default function CookieBanner() {
       const timer = setTimeout(() => setVisible(true), 1000);
       return () => clearTimeout(timer);
     }
+    return undefined;
   }, []);
 
   const accept = (level: 'all' | 'essential') => {
@@ -43,7 +44,7 @@ export default function CookieBanner() {
         >
           <div className="max-w-lg mx-auto bg-card border border-border rounded-2xl shadow-elevated p-5 sm:p-6">
             <div className="flex items-start gap-3 mb-4">
-              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center flex-shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center shrink-0">
                 <Cookie className="w-5 h-5 text-primary" />
               </div>
               <div>

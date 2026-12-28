@@ -1,12 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, waitFor } from "@testing-library/react";
+import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { MemoryRouter } from "react-router-dom";
+import { renderInRouter } from "@/test/TestRouter";
 
 const navigateMock = vi.fn();
-vi.mock("react-router-dom", async () => {
-  const actual = await vi.importActual<typeof import("react-router-dom")>(
-    "react-router-dom"
+vi.mock("@/lib/router-compat", async () => {
+  const actual = await vi.importActual<typeof import("@/lib/router-compat")>(
+    "@/lib/router-compat"
   );
   return { ...actual, useNavigate: () => navigateMock };
 });
@@ -33,19 +33,9 @@ vi.mock("sonner", () => ({
 import AuthPage from "@/pages/AuthPage";
 import ChildLoginPage from "@/pages/ChildLoginPage";
 
-const renderAuth = () =>
-  render(
-    <MemoryRouter>
-      <AuthPage />
-    </MemoryRouter>
-  );
+const renderAuth = () => renderInRouter(<AuthPage />);
 
-const renderChild = () =>
-  render(
-    <MemoryRouter>
-      <ChildLoginPage />
-    </MemoryRouter>
-  );
+const renderChild = () => renderInRouter(<ChildLoginPage />);
 
 beforeEach(() => {
   navigateMock.mockReset();
@@ -61,7 +51,7 @@ describe("AuthPage", () => {
   it("signs in existing user and navigates to /", async () => {
     const user = userEvent.setup();
     signInMock.mockResolvedValue({ data: { user: { id: "u1" } }, error: null });
-    renderAuth();
+    await renderAuth();
     // default view is signup — switch to login first
     await user.click(screen.getByRole("button", { name: /^Logga in$/i }));
     await user.type(screen.getByPlaceholderText(/du@exempel/i), "p@x.se");
@@ -82,7 +72,7 @@ describe("AuthPage", () => {
       data: { user: { id: "u2" }, session: { access_token: "t" } },
       error: null,
     });
-    renderAuth();
+    await renderAuth();
     // signup is the default view
     await user.type(screen.getByPlaceholderText(/du@exempel/i), "n@x.se");
     await user.type(screen.getByPlaceholderText(/••••••••/i), "secret123");
@@ -99,7 +89,7 @@ describe("AuthPage", () => {
       data: { user: { id: "u3" }, session: null },
       error: null,
     });
-    renderAuth();
+    await renderAuth();
     await user.type(screen.getByPlaceholderText(/du@exempel/i), "v@x.se");
     await user.type(screen.getByPlaceholderText(/••••••••/i), "secret123");
     await user.click(submitButton());
@@ -112,7 +102,7 @@ describe("AuthPage", () => {
 
   it("rejects too-short password", async () => {
     const user = userEvent.setup();
-    renderAuth();
+    await renderAuth();
     await user.type(screen.getByPlaceholderText(/du@exempel/i), "a@b.se");
     await user.type(screen.getByPlaceholderText(/••••••••/i), "123");
     await user.click(submitButton());
@@ -129,7 +119,7 @@ describe("AuthPage", () => {
       data: { user: { id: "u4" }, session: { access_token: "t" } },
       error: null,
     });
-    renderAuth();
+    await renderAuth();
     await user.click(screen.getByRole("button", { name: /^Logga in$/i }));
     await user.type(screen.getByPlaceholderText(/du@exempel/i), "new@x.se");
     await user.type(screen.getByPlaceholderText(/••••••••/i), "secret123");
@@ -154,7 +144,7 @@ describe("AuthPage", () => {
       data: { user: { id: "u5" }, session: null },
       error: null,
     });
-    renderAuth();
+    await renderAuth();
     await user.click(screen.getByRole("button", { name: /^Logga in$/i }));
     await user.type(screen.getByPlaceholderText(/du@exempel/i), "new2@x.se");
     await user.type(screen.getByPlaceholderText(/••••••••/i), "secret123");
@@ -172,7 +162,7 @@ describe("ChildLoginPage", () => {
   it("logs in child using username@laxhjalpen.child and navigates to /", async () => {
     const user = userEvent.setup();
     signInMock.mockResolvedValue({ data: { user: { id: "c1" } }, error: null });
-    renderChild();
+    await renderChild();
     await user.type(screen.getByPlaceholderText(/ditt_användarnamn/i), "tuva");
     await user.type(screen.getByPlaceholderText(/••••••••/i), "secret123");
     await user.click(screen.getByRole("button", { name: /^Logga in$/i }));

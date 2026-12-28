@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from '@/lib/router-compat';
 import { motion } from 'framer-motion';
 import { ArrowLeft, BarChart3, TrendingUp, Clock, Sparkles, AlertTriangle, Calendar as CalendarIcon, Flag, FileCheck, ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -132,8 +132,11 @@ export default function InsightsPage() {
     allPlanned.forEach((t) => {
       try {
         const wd = getDay(parseISO(t.date));
-        byWeekday[wd].planned += 1;
-        if (t.completed) byWeekday[wd].done += 1;
+        const slot = byWeekday[wd];
+        if (slot) {
+          slot.planned += 1;
+          if (t.completed) slot.done += 1;
+        }
       } catch {}
     });
 
@@ -144,8 +147,10 @@ export default function InsightsPage() {
       if (t.completed && t.completed_at) {
         try {
           const d = parseISO(t.completed_at);
-          completionsByWeekday[getDay(d)] += 1;
-          completionsByHour[getHours(d)] += 1;
+          const wdIdx = getDay(d);
+          const hourIdx = getHours(d);
+          completionsByWeekday[wdIdx] = (completionsByWeekday[wdIdx] ?? 0) + 1;
+          completionsByHour[hourIdx] = (completionsByHour[hourIdx] ?? 0) + 1;
         } catch {}
       }
     });
@@ -521,7 +526,7 @@ export default function InsightsPage() {
               </h3>
               <div className="space-y-2">
                 {[1, 2, 3, 4, 5, 6, 0].map((wd) => {
-                  const d = stats.byWeekday[wd];
+                  const d = stats.byWeekday[wd] ?? { wd, planned: 0, done: 0 };
                   const rate = d.planned ? Math.round((d.done / d.planned) * 100) : 0;
                   const widthPct = (d.planned / maxWeekdayPlanned) * 100;
                   const donePct = d.planned ? (d.done / d.planned) * 100 : 0;

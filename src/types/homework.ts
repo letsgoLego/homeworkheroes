@@ -16,8 +16,8 @@ export interface StudyTask {
   title: string;
   date: string; // ISO date string
   completed: boolean;
-  completedAt?: string;
-  snoozedUntil?: string; // ISO date string - task is snoozed until this date
+  completedAt?: string | undefined;
+  snoozedUntil?: string | undefined; // ISO date string - task is snoozed until this date
 }
 
 export interface Homework {

@@ -22,13 +22,13 @@ const colors = [
 export function AddChild({ open, onClose }: AddChildProps) {
   const { addChild } = useFamily();
   const [name, setName] = useState('');
-  const [color, setColor] = useState(colors[0]);
+  const [color, setColor] = useState<string>(colors[0] ?? '#20c4b6');
   const [loading, setLoading] = useState(false);
   const [created, setCreated] = useState<Tables<'children'> | null>(null);
 
   const handleClose = () => {
     setName('');
-    setColor(colors[0]);
+    setColor(colors[0] ?? '#20c4b6');
     setCreated(null);
     onClose();
   };

@@ -3,6 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { isNative, nativePlatform } from '@/lib/platform';
+import { getPushRegistration } from '@/lib/pushWorker';
 import {
   requestLocalPermission,
   scheduleLocalReminders,
@@ -200,7 +201,7 @@ export function useNotifications() {
       }
 
       // Subscribe to push
-      const registration = await navigator.serviceWorker.ready;
+      const registration = await getPushRegistration();
       const subscription = await (registration as any).pushManager.subscribe({
         userVisibleOnly: true,
         applicationServerKey: urlBase64ToUint8Array(config.publicKey),
@@ -252,7 +253,7 @@ export function useNotifications() {
         await unregisterPushDevice();
       } else {
         // Unsubscribe from browser push
-        const registration = await navigator.serviceWorker.ready;
+        const registration = await getPushRegistration();
         const subscription = await (registration as any).pushManager.getSubscription();
         if (subscription) {
           await subscription.unsubscribe();
