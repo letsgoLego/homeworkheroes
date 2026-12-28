@@ -1,0 +1,307 @@
+// lovable-skill: expo-backend-api@14. Generated from src/routes/api/public/ by `bun run gen:api`; do not edit.
+import { api, setTokenProvider } from "./lovable-api";
+import { getAccessToken } from "./api-auth";
+
+export { ApiError } from "./lovable-api";
+
+setTokenProvider(getAccessToken);
+
+// An enum value in a response that this build was not generated with reaches screens as this literal.
+export const UNKNOWN_ENUM_VALUE = "__unknown__";
+
+interface EnumShape {
+  enum?: unknown[];
+  props?: Record<string, EnumShape>;
+  items?: EnumShape;
+  anyOf?: Record<string, EnumShape>;
+}
+
+function _knownEnums(value: unknown, shape: EnumShape): unknown {
+  if (shape.enum) return shape.enum.includes(value) ? value : UNKNOWN_ENUM_VALUE;
+  if (shape.anyOf) {
+    const branch = shape.anyOf[value === null ? "null" : Array.isArray(value) ? "array" : typeof value];
+    return branch ? _knownEnums(value, branch) : value;
+  }
+  if (Array.isArray(value)) {
+    const items = shape.items;
+    return items ? value.map((item) => _knownEnums(item, items)) : value;
+  }
+  if (value !== null && typeof value === "object" && shape.props) {
+    const record = value as Record<string, unknown>;
+    for (const [key, prop] of Object.entries(shape.props)) {
+      if (Object.prototype.hasOwnProperty.call(record, key)) record[key] = _knownEnums(record[key], prop);
+    }
+  }
+  return value;
+}
+
+export interface CreateChildInput {
+  name: string;
+  color?: string;
+}
+export interface CreateChildOutput {
+  id: string;
+  name: string;
+  color: string;
+  hasAccount: boolean;
+}
+export function createChild(input: CreateChildInput): Promise<CreateChildOutput> {
+  return api.post<CreateChildOutput>(`/api/public/family`, input);
+}
+
+export interface CreateHomeworkInput {
+  childId: string;
+  title: string;
+  subject: string;
+  homeworkType?: "homework" | "exam" | "submission";
+  description?: string;
+  dueDate: string;
+  /**
+   * @minItems 1
+   * @maxItems 10
+   */
+  studyDates: string[];
+}
+export interface CreateHomeworkOutput {
+  id: string;
+  childId: string;
+  title: string;
+  subject: string;
+  homeworkType: string;
+  description: string | null;
+  dueDate: string;
+  completed: boolean;
+  bringToSchool: string[];
+}
+export function createHomework(input: CreateHomeworkInput): Promise<CreateHomeworkOutput> {
+  return api.post<CreateHomeworkOutput>(`/api/public/homeworks`, input);
+}
+
+export interface DeleteHomeworkInput {
+  id: string;
+}
+export interface DeleteHomeworkOutput {
+  deleted: boolean;
+}
+export function deleteHomework(input: DeleteHomeworkInput): Promise<DeleteHomeworkOutput> {
+  const { id, ...rest } = input;
+  return api.delete<DeleteHomeworkOutput>(`/api/public/homeworks/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface DeleteMyAccountOutput {
+  deleted: boolean;
+}
+export function deleteMyAccount(): Promise<DeleteMyAccountOutput> {
+  return api.delete<DeleteMyAccountOutput>(`/api/public/account`);
+}
+
+export interface GetHomeworkInput {
+  id: string;
+}
+export interface GetHomeworkOutput {
+  homework: {
+    id: string;
+    childId: string;
+    title: string;
+    subject: string;
+    homeworkType: string;
+    description: string | null;
+    dueDate: string;
+    completed: boolean;
+    bringToSchool: string[];
+  };
+  tasks: {
+    id: string;
+    title: string;
+    taskDate: string;
+    snoozedUntil: string | null;
+    completed: boolean;
+  }[];
+}
+export function getHomework(input: GetHomeworkInput): Promise<GetHomeworkOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetHomeworkOutput>(`/api/public/homeworks/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface GetMeOutput {
+  userId: string;
+  role: "parent" | "child" | "admin" | "__unknown__";
+  familyId: string | null;
+  familyName: string | null;
+  inviteCode: string | null;
+  isPremium: boolean;
+  children: {
+    id: string;
+    name: string;
+    color: string;
+    hasAccount: boolean;
+  }[];
+  links: {
+    siteUrl: string;
+    privacyUrl: string;
+    termsUrl: string;
+  };
+}
+export function getMe(): Promise<GetMeOutput> {
+  return api.get<GetMeOutput>(`/api/public/me`).then((data) => _knownEnums(data, {"props":{"role":{"enum":["parent","child","admin"]}}}) as GetMeOutput);
+}
+
+export interface GetTodayInput {
+  date?: string;
+}
+export interface GetTodayOutput {
+  date: string;
+  tasks: {
+    id: string;
+    homeworkId: string;
+    homeworkTitle: string;
+    subject: string;
+    homeworkType: string;
+    dueDate: string;
+    childId: string;
+    childName: string;
+    childColor: string;
+    title: string;
+    taskDate: string;
+    snoozedUntil: string | null;
+    completed: boolean;
+  }[];
+  overdueTasks: {
+    id: string;
+    homeworkId: string;
+    homeworkTitle: string;
+    subject: string;
+    homeworkType: string;
+    dueDate: string;
+    childId: string;
+    childName: string;
+    childColor: string;
+    title: string;
+    taskDate: string;
+    snoozedUntil: string | null;
+    completed: boolean;
+  }[];
+  upcomingHomeworks: {
+    id: string;
+    childId: string;
+    title: string;
+    subject: string;
+    homeworkType: string;
+    description: string | null;
+    dueDate: string;
+    completed: boolean;
+    bringToSchool: string[];
+  }[];
+  activities: {
+    id: string;
+    childId: string;
+    title: string;
+    emoji: string | null;
+    startTime: string | null;
+    endTime: string | null;
+    weekdays: number[];
+    specificDate: string | null;
+    packItems: string[];
+  }[];
+  packItems: {
+    id: string;
+    childId: string;
+    childName: string;
+    label: string;
+    source: "homework" | "activity" | "recurring" | "__unknown__";
+  }[];
+}
+export function getToday(input: GetTodayInput = {}): Promise<GetTodayOutput> {
+  return api.get<GetTodayOutput>(`/api/public/today` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"packItems":{"items":{"props":{"source":{"enum":["homework","activity","recurring"]}}}}}}) as GetTodayOutput);
+}
+
+export interface GetWeekInput {
+  startDate: string;
+}
+export interface GetWeekOutput {
+  startDate: string;
+  endDate: string;
+  tasks: {
+    id: string;
+    homeworkId: string;
+    homeworkTitle: string;
+    subject: string;
+    homeworkType: string;
+    dueDate: string;
+    childId: string;
+    childName: string;
+    childColor: string;
+    title: string;
+    taskDate: string;
+    snoozedUntil: string | null;
+    completed: boolean;
+  }[];
+  homeworks: {
+    id: string;
+    childId: string;
+    title: string;
+    subject: string;
+    homeworkType: string;
+    description: string | null;
+    dueDate: string;
+    completed: boolean;
+    bringToSchool: string[];
+  }[];
+}
+export function getWeek(input: GetWeekInput): Promise<GetWeekOutput> {
+  return api.get<GetWeekOutput>(`/api/public/week` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
+export interface ListHomeworksOutput {
+  homeworks: {
+    id: string;
+    childId: string;
+    title: string;
+    subject: string;
+    homeworkType: string;
+    description: string | null;
+    dueDate: string;
+    completed: boolean;
+    bringToSchool: string[];
+  }[];
+}
+export function listHomeworks(): Promise<ListHomeworksOutput> {
+  return api.get<ListHomeworksOutput>(`/api/public/homeworks`);
+}
+
+export interface UpdateHomeworkInput {
+  id: string;
+  completed?: boolean;
+  title?: string;
+  dueDate?: string;
+}
+export interface UpdateHomeworkOutput {
+  id: string;
+  childId: string;
+  title: string;
+  subject: string;
+  homeworkType: string;
+  description: string | null;
+  dueDate: string;
+  completed: boolean;
+  bringToSchool: string[];
+}
+export function updateHomework(input: UpdateHomeworkInput): Promise<UpdateHomeworkOutput> {
+  const { id, ...rest } = input;
+  return api.patch<UpdateHomeworkOutput>(`/api/public/homeworks/${encodeURIComponent(String(id))}`, rest);
+}
+
+export interface UpdateStudyTaskInput {
+  id: string;
+  completed?: boolean;
+  snoozedUntil?: string | null;
+}
+export interface UpdateStudyTaskOutput {
+  id: string;
+  completed: boolean;
+  snoozedUntil: string | null;
+}
+export function updateStudyTask(input: UpdateStudyTaskInput): Promise<UpdateStudyTaskOutput> {
+  const { id, ...rest } = input;
+  return api.patch<UpdateStudyTaskOutput>(`/api/public/tasks/${encodeURIComponent(String(id))}`, rest);
+}

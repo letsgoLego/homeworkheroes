@@ -1,0 +1,91 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { z } from "zod/v4";
+
+import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
+import { HomeworkSchema } from "@/lib/api-schemas/mobile";
+
+export const Route = createFileRoute("/api/public/homeworks")({
+  server: {
+    handlers: apiHandlers(
+      apiGet({
+        name: "listHomeworks",
+        output: z.object({ homeworks: z.array(HomeworkSchema) }),
+        handler: async ({ supabase }) => {
+          const { data, error } = await supabase
+            .from("homework")
+            .select("id, child_id, title, subject, homework_type, description, due_date, completed, bring_to_school")
+            .order("due_date", { ascending: true });
+          if (error) throw error;
+          return {
+            homeworks: (data ?? []).map((h) => ({
+              id: h.id,
+              childId: h.child_id,
+              title: h.title,
+              subject: h.subject,
+              homeworkType: h.homework_type,
+              description: h.description,
+              dueDate: h.due_date,
+              completed: h.completed,
+              bringToSchool: h.bring_to_school ?? [],
+            })),
+          };
+        },
+      }),
+      apiPost({
+        name: "createHomework",
+        input: z.object({
+          childId: z.uuid(),
+          title: z.string().trim().min(1).max(160),
+          subject: z.string().trim().min(1).max(60),
+          homeworkType: z.enum(["homework", "exam", "submission"]).default("homework"),
+          description: z.string().trim().max(1000).optional(),
+          dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+          studyDates: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).min(1).max(10),
+        }),
+        output: HomeworkSchema,
+        handler: async ({ input, supabase, userId }) => {
+          const { data: hw, error } = await supabase
+            .from("homework")
+            .insert({
+              child_id: input.childId,
+              title: input.title,
+              subject: input.subject,
+              homework_type: input.homeworkType,
+              description: input.description ?? null,
+              due_date: input.dueDate,
+              created_by: userId,
+              planning_status: "planned",
+            })
+            .select("id, child_id, title, subject, homework_type, description, due_date, completed, bring_to_school")
+            .single();
+          if (error || !hw) {
+            if (error?.message?.includes("FREE_LIMIT")) {
+              throw apiError(402, "Gratisgränsen på 3 aktiva läxor per barn är nådd.");
+            }
+            throw error ?? apiError(500, "Kunde inte skapa läxan.");
+          }
+
+          const taskRows = input.studyDates.map((d, idx) => ({
+            homework_id: hw.id,
+            title: input.studyDates.length > 1 ? `Pass ${idx + 1}: ${input.title}` : input.title,
+            task_date: d,
+          }));
+          const { error: taskErr } = await supabase.from("study_tasks").insert(taskRows);
+          if (taskErr) throw taskErr;
+
+          return {
+            id: hw.id,
+            childId: hw.child_id,
+            title: hw.title,
+            subject: hw.subject,
+            homeworkType: hw.homework_type,
+            description: hw.description,
+            dueDate: hw.due_date,
+            completed: hw.completed,
+            bringToSchool: hw.bring_to_school ?? [],
+          };
+        },
+      }),
+    ),
+  },
+});

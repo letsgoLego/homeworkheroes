@@ -63,6 +63,15 @@ import { Route as TipsTonaringarLaxorRouteImport } from './routes/tips/tonaringa
 import { Route as TipsUtvecklingssamtalRouteImport } from './routes/tips/utvecklingssamtal'
 import { Route as TipsVeckoplaneringFamiljRouteImport } from './routes/tips/veckoplanering-familj'
 import { Route as VeckobrevAvregistreraRouteImport } from './routes/veckobrev/avregistrera'
+import { Route as ApiPublicAccountRouteImport } from './routes/api/public/account'
+import { Route as ApiPublicFamilyRouteImport } from './routes/api/public/family'
+import { Route as ApiPublicHomeworksRouteImport } from './routes/api/public/homeworks'
+import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
+import { Route as ApiPublicTodayRouteImport } from './routes/api/public/today'
+import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as ApiPublicWeekRouteImport } from './routes/api/public/week'
+import { Route as ApiPublicHomeworksIdRouteImport } from './routes/api/public/homeworks.$id'
+import { Route as ApiPublicTasksIdRouteImport } from './routes/api/public/tasks.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -340,6 +349,51 @@ const VeckobrevAvregistreraRoute = VeckobrevAvregistreraRouteImport.update({
   path: '/veckobrev/avregistrera',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicAccountRoute = ApiPublicAccountRouteImport.update({
+  id: '/api/public/account',
+  path: '/api/public/account',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicFamilyRoute = ApiPublicFamilyRouteImport.update({
+  id: '/api/public/family',
+  path: '/api/public/family',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicHomeworksRoute = ApiPublicHomeworksRouteImport.update({
+  id: '/api/public/homeworks',
+  path: '/api/public/homeworks',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicMeRoute = ApiPublicMeRouteImport.update({
+  id: '/api/public/me',
+  path: '/api/public/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicTodayRoute = ApiPublicTodayRouteImport.update({
+  id: '/api/public/today',
+  path: '/api/public/today',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
+  id: '/api/public/version',
+  path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicWeekRoute = ApiPublicWeekRouteImport.update({
+  id: '/api/public/week',
+  path: '/api/public/week',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicHomeworksIdRoute = ApiPublicHomeworksIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicHomeworksRoute,
+} as any)
+const ApiPublicTasksIdRoute = ApiPublicTasksIdRouteImport.update({
+  id: '/api/public/tasks/$id',
+  path: '/api/public/tasks/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -396,6 +450,15 @@ export interface FileRoutesByFullPath {
   '/veckobrev/avregistrera': typeof VeckobrevAvregistreraRoute
   '/erbjudande/': typeof ErbjudandeIndexRoute
   '/tips/': typeof TipsIndexRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/family': typeof ApiPublicFamilyRoute
+  '/api/public/homeworks': typeof ApiPublicHomeworksRouteWithChildren
+  '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/today': typeof ApiPublicTodayRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/week': typeof ApiPublicWeekRoute
+  '/api/public/homeworks/$id': typeof ApiPublicHomeworksIdRoute
+  '/api/public/tasks/$id': typeof ApiPublicTasksIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -452,6 +515,15 @@ export interface FileRoutesByTo {
   '/veckobrev/avregistrera': typeof VeckobrevAvregistreraRoute
   '/erbjudande': typeof ErbjudandeIndexRoute
   '/tips': typeof TipsIndexRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/family': typeof ApiPublicFamilyRoute
+  '/api/public/homeworks': typeof ApiPublicHomeworksRouteWithChildren
+  '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/today': typeof ApiPublicTodayRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/week': typeof ApiPublicWeekRoute
+  '/api/public/homeworks/$id': typeof ApiPublicHomeworksIdRoute
+  '/api/public/tasks/$id': typeof ApiPublicTasksIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -509,6 +581,15 @@ export interface FileRoutesById {
   '/veckobrev/avregistrera': typeof VeckobrevAvregistreraRoute
   '/erbjudande/': typeof ErbjudandeIndexRoute
   '/tips/': typeof TipsIndexRoute
+  '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/family': typeof ApiPublicFamilyRoute
+  '/api/public/homeworks': typeof ApiPublicHomeworksRouteWithChildren
+  '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/today': typeof ApiPublicTodayRoute
+  '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/week': typeof ApiPublicWeekRoute
+  '/api/public/homeworks/$id': typeof ApiPublicHomeworksIdRoute
+  '/api/public/tasks/$id': typeof ApiPublicTasksIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -567,6 +648,15 @@ export interface FileRouteTypes {
     | '/veckobrev/avregistrera'
     | '/erbjudande/'
     | '/tips/'
+    | '/api/public/account'
+    | '/api/public/family'
+    | '/api/public/homeworks'
+    | '/api/public/me'
+    | '/api/public/today'
+    | '/api/public/version'
+    | '/api/public/week'
+    | '/api/public/homeworks/$id'
+    | '/api/public/tasks/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -623,6 +713,15 @@ export interface FileRouteTypes {
     | '/veckobrev/avregistrera'
     | '/erbjudande'
     | '/tips'
+    | '/api/public/account'
+    | '/api/public/family'
+    | '/api/public/homeworks'
+    | '/api/public/me'
+    | '/api/public/today'
+    | '/api/public/version'
+    | '/api/public/week'
+    | '/api/public/homeworks/$id'
+    | '/api/public/tasks/$id'
   id:
     | '__root__'
     | '/'
@@ -679,6 +778,15 @@ export interface FileRouteTypes {
     | '/veckobrev/avregistrera'
     | '/erbjudande/'
     | '/tips/'
+    | '/api/public/account'
+    | '/api/public/family'
+    | '/api/public/homeworks'
+    | '/api/public/me'
+    | '/api/public/today'
+    | '/api/public/version'
+    | '/api/public/week'
+    | '/api/public/homeworks/$id'
+    | '/api/public/tasks/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -736,6 +844,14 @@ export interface RootRouteChildren {
   VeckobrevAvregistreraRoute: typeof VeckobrevAvregistreraRoute
   ErbjudandeIndexRoute: typeof ErbjudandeIndexRoute
   TipsIndexRoute: typeof TipsIndexRoute
+  ApiPublicAccountRoute: typeof ApiPublicAccountRoute
+  ApiPublicFamilyRoute: typeof ApiPublicFamilyRoute
+  ApiPublicHomeworksRoute: typeof ApiPublicHomeworksRouteWithChildren
+  ApiPublicMeRoute: typeof ApiPublicMeRoute
+  ApiPublicTodayRoute: typeof ApiPublicTodayRoute
+  ApiPublicVersionRoute: typeof ApiPublicVersionRoute
+  ApiPublicWeekRoute: typeof ApiPublicWeekRoute
+  ApiPublicTasksIdRoute: typeof ApiPublicTasksIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1118,8 +1234,82 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof VeckobrevAvregistreraRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/account': {
+      id: '/api/public/account'
+      path: '/api/public/account'
+      fullPath: '/api/public/account'
+      preLoaderRoute: typeof ApiPublicAccountRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/family': {
+      id: '/api/public/family'
+      path: '/api/public/family'
+      fullPath: '/api/public/family'
+      preLoaderRoute: typeof ApiPublicFamilyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/homeworks': {
+      id: '/api/public/homeworks'
+      path: '/api/public/homeworks'
+      fullPath: '/api/public/homeworks'
+      preLoaderRoute: typeof ApiPublicHomeworksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/me': {
+      id: '/api/public/me'
+      path: '/api/public/me'
+      fullPath: '/api/public/me'
+      preLoaderRoute: typeof ApiPublicMeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/today': {
+      id: '/api/public/today'
+      path: '/api/public/today'
+      fullPath: '/api/public/today'
+      preLoaderRoute: typeof ApiPublicTodayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/version': {
+      id: '/api/public/version'
+      path: '/api/public/version'
+      fullPath: '/api/public/version'
+      preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/week': {
+      id: '/api/public/week'
+      path: '/api/public/week'
+      fullPath: '/api/public/week'
+      preLoaderRoute: typeof ApiPublicWeekRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/homeworks/$id': {
+      id: '/api/public/homeworks/$id'
+      path: '/$id'
+      fullPath: '/api/public/homeworks/$id'
+      preLoaderRoute: typeof ApiPublicHomeworksIdRouteImport
+      parentRoute: typeof ApiPublicHomeworksRoute
+    }
+    '/api/public/tasks/$id': {
+      id: '/api/public/tasks/$id'
+      path: '/api/public/tasks/$id'
+      fullPath: '/api/public/tasks/$id'
+      preLoaderRoute: typeof ApiPublicTasksIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
+
+interface ApiPublicHomeworksRouteChildren {
+  ApiPublicHomeworksIdRoute: typeof ApiPublicHomeworksIdRoute
+}
+
+const ApiPublicHomeworksRouteChildren: ApiPublicHomeworksRouteChildren = {
+  ApiPublicHomeworksIdRoute: ApiPublicHomeworksIdRoute,
+}
+
+const ApiPublicHomeworksRouteWithChildren =
+  ApiPublicHomeworksRoute._addFileChildren(ApiPublicHomeworksRouteChildren)
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
@@ -1176,6 +1366,14 @@ const rootRouteChildren: RootRouteChildren = {
   VeckobrevAvregistreraRoute: VeckobrevAvregistreraRoute,
   ErbjudandeIndexRoute: ErbjudandeIndexRoute,
   TipsIndexRoute: TipsIndexRoute,
+  ApiPublicAccountRoute: ApiPublicAccountRoute,
+  ApiPublicFamilyRoute: ApiPublicFamilyRoute,
+  ApiPublicHomeworksRoute: ApiPublicHomeworksRouteWithChildren,
+  ApiPublicMeRoute: ApiPublicMeRoute,
+  ApiPublicTodayRoute: ApiPublicTodayRoute,
+  ApiPublicVersionRoute: ApiPublicVersionRoute,
+  ApiPublicWeekRoute: ApiPublicWeekRoute,
+  ApiPublicTasksIdRoute: ApiPublicTasksIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

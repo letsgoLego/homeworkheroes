@@ -1,0 +1,271 @@
+import * as Haptics from "expo-haptics";
+import { Link, router } from "expo-router";
+import { SymbolView } from "expo-symbols";
+import { useCallback, useMemo, useState } from "react";
+import { FlatList, Pressable, RefreshControl, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { ProgressRing } from "@/components/native";
+import { Button } from "@/components/ui/Button";
+import { Text } from "@/components/ui/Text";
+import { useToast } from "@/components/ui/Toast";
+import { readable } from "@/lib/layout";
+import { useAppStore, type TaskItem } from "@/lib/store";
+import { symbolProps } from "@/lib/symbols";
+import { useThemeColors } from "@/lib/theme";
+
+function formatSwedishDate(): string {
+  return new Intl.DateTimeFormat("sv-SE", { weekday: "long", day: "numeric", month: "long" }).format(new Date());
+}
+
+export default function TodayScreen() {
+  const c = useThemeColors();
+  const insets = useSafeAreaInsets();
+  const toast = useToast();
+  const {
+    loading,
+    error,
+    isDemo,
+    childrenList,
+    selectedChildId,
+    setSelectedChildId,
+    tasks,
+    overdueTasks,
+    activities,
+    refresh,
+    toggleTask,
+    snoozeTask,
+    clearDemo,
+  } = useAppStore();
+  const [refreshing, setRefreshing] = useState(false);
+
+  const filteredTasks = useMemo(
+    () => (selectedChildId ? tasks.filter((t) => t.childId === selectedChildId) : tasks),
+    [selectedChildId, tasks],
+  );
+  const filteredOverdue = useMemo(
+    () => (selectedChildId ? overdueTasks.filter((t) => t.childId === selectedChildId) : overdueTasks),
+    [overdueTasks, selectedChildId],
+  );
+  const filteredActivities = useMemo(
+    () => (selectedChildId ? activities.filter((a) => a.childId === selectedChildId) : activities),
+    [activities, selectedChildId],
+  );
+
+  const allToday = useMemo(() => [...filteredOverdue, ...filteredTasks], [filteredOverdue, filteredTasks]);
+  const completedCount = useMemo(() => filteredTasks.filter((t) => t.completed).length, [filteredTasks]);
+  const progress = filteredTasks.length > 0 ? completedCount / filteredTasks.length : 0;
+
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    await refresh();
+    setRefreshing(false);
+  }, [refresh]);
+
+  const handleToggle = useCallback(
+    async (item: TaskItem) => {
+      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      await toggleTask(item.id);
+    },
+    [toggleTask],
+  );
+
+  const handleSnooze = useCallback(
+    async (item: TaskItem) => {
+      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      await snoozeTask(item.id);
+      toast.show({ message: `Flyttade "${item.homeworkTitle}" till i morgon` });
+    },
+    [snoozeTask, toast],
+  );
+
+  const header = (
+    <View className="gap-item pb-inset">
+      {isDemo ? (
+        <View className="flex-row items-center justify-between rounded-card bg-secondary px-inset py-item">
+          <Text className="flex-1 text-sm text-foreground">Exempelfamilj · Logga in för dina riktiga läxor</Text>
+          <View className="flex-row items-center gap-stack">
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push("/login")}
+              className="min-h-[44px] justify-center px-3"
+            >
+              <Text className="text-sm font-semibold text-primary">Logga in</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              onPress={clearDemo}
+              className="min-h-[44px] justify-center px-2"
+            >
+              <Text className="text-sm text-muted-foreground">Rensa</Text>
+            </Pressable>
+          </View>
+        </View>
+      ) : null}
+
+      <View className="flex-row items-center justify-between pt-stack">
+        <View className="flex-1 pr-item">
+          <Text className="text-sm capitalize text-muted-foreground">{formatSwedishDate()}</Text>
+          <Text className="text-2xl font-bold text-foreground">
+            {filteredTasks.length === 0
+              ? "Lugn dag idag"
+              : completedCount === filteredTasks.length
+                ? "Allt klart för idag!"
+                : `${completedCount} av ${filteredTasks.length} pass klara`}
+          </Text>
+        </View>
+        <ProgressRing progress={progress} size={60} label={`${completedCount}/${filteredTasks.length}`} />
+      </View>
+
+      {childrenList.length > 1 ? (
+        <View className="flex-row flex-wrap gap-stack">
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setSelectedChildId(null)}
+            className={`min-h-[44px] items-center justify-center rounded-full px-4 ${
+              selectedChildId === null ? "bg-primary" : "bg-secondary"
+            }`}
+          >
+            <Text className={`text-sm font-semibold ${selectedChildId === null ? "text-primary-foreground" : "text-foreground"}`}>
+              Alla barn
+            </Text>
+          </Pressable>
+          {childrenList.map((child) => {
+            const active = selectedChildId === child.id;
+            return (
+              <Pressable
+                key={child.id}
+                accessibilityRole="button"
+                onPress={() => setSelectedChildId(active ? null : child.id)}
+                className={`min-h-[44px] flex-row items-center gap-stack rounded-full px-4 ${
+                  active ? "bg-primary" : "bg-secondary"
+                }`}
+              >
+                <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: child.color }} />
+                <Text className={`text-sm font-semibold ${active ? "text-primary-foreground" : "text-foreground"}`}>
+                  {child.name}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      ) : null}
+
+      {error ? (
+        <View className="rounded-card bg-card p-inset">
+          <Text className="text-sm text-destructive">{error}</Text>
+          <Button variant="tinted" className="mt-stack" onPress={() => void refresh()}>
+            Försök igen
+          </Button>
+        </View>
+      ) : null}
+
+      {filteredActivities.length > 0 ? (
+        <View className="gap-stack">
+          <Text className="text-xs font-semibold uppercase text-muted-foreground">Aktiviteter idag</Text>
+          {filteredActivities.map((act) => (
+            <View key={act.id} className="flex-row items-center gap-item rounded-card bg-card px-inset py-item">
+              <Text className="text-xl">{act.emoji ?? "📅"}</Text>
+              <View className="flex-1">
+                <Text className="text-base font-semibold text-foreground">{act.title}</Text>
+                {act.startTime ? (
+                  <Text className="text-sm text-muted-foreground">
+                    {act.startTime}
+                    {act.endTime ? `–${act.endTime}` : ""}
+                  </Text>
+                ) : null}
+              </View>
+            </View>
+          ))}
+        </View>
+      ) : null}
+
+      <View className="flex-row items-center justify-between pt-stack">
+        <Text className="text-xs font-semibold uppercase text-muted-foreground">Dagens pluggpass</Text>
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push("/add")}
+          className="min-h-[44px] flex-row items-center gap-inline px-2"
+        >
+          <SymbolView {...symbolProps("plus.circle")} size={18} tintColor={c.primary} />
+          <Text className="text-sm font-semibold text-primary">Ny läxa</Text>
+        </Pressable>
+      </View>
+    </View>
+  );
+
+  return (
+    <View className="flex-1 bg-background">
+      <FlatList
+        data={allToday}
+        keyExtractor={(item) => item.id}
+        refreshControl={<RefreshControl refreshing={refreshing || loading} onRefresh={onRefresh} tintColor={c.primary} />}
+        contentContainerStyle={{
+          ...readable,
+          paddingHorizontal: 20,
+          paddingTop: 12,
+          paddingBottom: insets.bottom + 32,
+          gap: 12,
+        }}
+        ListHeaderComponent={header}
+        ListEmptyComponent={
+          <View className="items-center gap-item rounded-card bg-card p-group">
+            <SymbolView {...symbolProps("checkmark.circle")} size={40} tintColor={c.primary} />
+            <Text className="text-center text-base font-semibold text-foreground">Inga pluggpass planerade idag</Text>
+            <Text className="text-center text-sm text-muted-foreground">
+              Lägg till en läxa eller ett prov så delas det upp i lagom korta pass.
+            </Text>
+            <Button onPress={() => router.push("/add")}>Lägg till läxa</Button>
+          </View>
+        }
+        renderItem={({ item }) => {
+          const isOverdue = !item.completed && filteredOverdue.some((o) => o.id === item.id);
+          return (
+            <View className="flex-row items-center gap-item rounded-card bg-card px-inset py-item">
+              <Pressable
+                accessibilityRole="checkbox"
+                accessibilityState={{ checked: item.completed }}
+                accessibilityLabel={`Markera ${item.title} som klar`}
+                onPress={() => void handleToggle(item)}
+                className="min-h-[44px] min-w-[44px] items-center justify-center"
+              >
+                <SymbolView
+                  {...symbolProps(item.completed ? "checkmark.circle" : "circle" as never)}
+                  size={28}
+                  tintColor={item.completed ? c.primary : c.mutedForeground}
+                />
+              </Pressable>
+
+              <Link href={`/homework/${item.homeworkId}`} asChild>
+                <Pressable className="min-h-[44px] flex-1 justify-center">
+                  <Text
+                    className={`text-base font-semibold ${
+                      item.completed ? "text-muted-foreground line-through" : "text-foreground"
+                    }`}
+                  >
+                    {item.homeworkTitle}
+                  </Text>
+                  <Text className="text-sm text-muted-foreground">
+                    {item.childName} · {item.subject}
+                    {isOverdue ? " · Försenad" : ""}
+                  </Text>
+                </Pressable>
+              </Link>
+
+              {!item.completed ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Skjut upp till i morgon"
+                  onPress={() => void handleSnooze(item)}
+                  className="min-h-[44px] min-w-[44px] items-center justify-center rounded-control bg-secondary px-2"
+                >
+                  <Text className="text-xs font-semibold text-foreground">I morgon</Text>
+                </Pressable>
+              ) : null}
+            </View>
+          );
+        }}
+      />
+    </View>
+  );
+}

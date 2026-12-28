@@ -1,0 +1,95 @@
+import * as Haptics from "expo-haptics";
+import { SymbolView } from "expo-symbols";
+import { useMemo } from "react";
+import { FlatList, Pressable, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { Text } from "@/components/ui/Text";
+import { UNKNOWN_ENUM_VALUE } from "@/lib/api.gen";
+import { readable } from "@/lib/layout";
+import { useAppStore } from "@/lib/store";
+import { symbolProps } from "@/lib/symbols";
+import { useThemeColors } from "@/lib/theme";
+
+const SOURCE_LABEL: Record<string, string> = {
+  homework: "Till läxa",
+  activity: "Aktivitet",
+  recurring: "Skolschema",
+  [UNKNOWN_ENUM_VALUE]: "Övrigt",
+};
+
+export default function PackScreen() {
+  const c = useThemeColors();
+  const insets = useSafeAreaInsets();
+  const { packItems, packedIds, togglePacked, selectedChildId } = useAppStore();
+
+  const items = useMemo(
+    () => (selectedChildId ? packItems.filter((p) => p.childId === selectedChildId) : packItems),
+    [packItems, selectedChildId],
+  );
+  const doneCount = items.filter((i) => packedIds.includes(i.id)).length;
+
+  return (
+    <View className="flex-1 bg-background">
+      <FlatList
+        data={items}
+        keyExtractor={(item) => item.id}
+        contentContainerStyle={{
+          ...readable,
+          paddingHorizontal: 20,
+          paddingTop: 12,
+          paddingBottom: insets.bottom + 32,
+          gap: 12,
+        }}
+        ListHeaderComponent={
+          <View className="gap-stack pb-item">
+            <Text className="text-2xl font-bold text-foreground">
+              {items.length === 0
+                ? "Väskan är redo"
+                : doneCount === items.length
+                  ? "Allt är packat!"
+                  : `${doneCount} av ${items.length} packade`}
+            </Text>
+            <Text className="text-sm text-muted-foreground">
+              Saker från dagens aktiviteter, läxor och återkommande skolschema.
+            </Text>
+          </View>
+        }
+        ListEmptyComponent={
+          <View className="items-center gap-item rounded-card bg-card p-group">
+            <SymbolView {...symbolProps("checklist")} size={40} tintColor={c.primary} />
+            <Text className="text-center text-base font-semibold text-foreground">Inget extra att packa idag</Text>
+          </View>
+        }
+        renderItem={({ item }) => {
+          const packed = packedIds.includes(item.id);
+          return (
+            <Pressable
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: packed }}
+              onPress={() => {
+                void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                togglePacked(item.id);
+              }}
+              className="min-h-[56px] flex-row items-center gap-item rounded-card bg-card px-inset py-item active:opacity-80"
+            >
+              <SymbolView
+                {...symbolProps(packed ? "checkmark.circle" : ("circle" as never))}
+                size={26}
+                tintColor={packed ? c.primary : c.mutedForeground}
+              />
+              <View className="flex-1">
+                <Text className={`text-base font-semibold ${packed ? "text-muted-foreground line-through" : "text-foreground"}`}>
+                  {item.label}
+                </Text>
+                <Text className="text-sm text-muted-foreground">
+                  {item.childName} · {SOURCE_LABEL[item.source] ?? "Övrigt"}
+                </Text>
+              </View>
+            </Pressable>
+          );
+        }}
+      />
+    </View>
+  );
+}

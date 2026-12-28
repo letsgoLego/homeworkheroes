@@ -1,0 +1,438 @@
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+
+import {
+  ApiError,
+  createChild as apiCreateChild,
+  createHomework as apiCreateHomework,
+  deleteHomework as apiDeleteHomework,
+  getMe,
+  getToday,
+  updateStudyTask,
+  type GetMeOutput,
+  type GetTodayOutput,
+} from "./api.gen";
+import { getAccessToken } from "./api-auth";
+import { isBackendAvailable } from "./lovable-api";
+import { reminders } from "./notifications";
+
+export type ChildItem = GetMeOutput["children"][number];
+export type TaskItem = GetTodayOutput["tasks"][number];
+export type HomeworkItem = GetTodayOutput["upcomingHomeworks"][number];
+export type ActivityItem = GetTodayOutput["activities"][number];
+export type PackItem = GetTodayOutput["packItems"][number];
+
+const STORAGE_KEY = "laxhjalp_mobile_local_v1";
+
+export function isoDate(offsetDays = 0): string {
+  const d = new Date();
+  d.setDate(d.getDate() + offsetDays);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${y}-${m}-${day}`;
+}
+
+function buildSampleData() {
+  const today = isoDate(0);
+  const in2 = isoDate(2);
+  const in4 = isoDate(4);
+  const c1 = "11111111-1111-4111-8111-111111111111";
+  const c2 = "22222222-2222-4222-8222-222222222222";
+  const hw1 = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+  const hw2 = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+  const hw3 = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
+
+  const children: ChildItem[] = [
+    { id: c1, name: "Alva", color: "#159a8e", hasAccount: true },
+    { id: c2, name: "Leo", color: "#e07a38", hasAccount: false },
+  ];
+
+  const homeworks: HomeworkItem[] = [
+    {
+      id: hw1,
+      childId: c1,
+      title: "Engelska glosor kapitel 4",
+      subject: "Engelska",
+      homeworkType: "homework",
+      description: "Öva glosorna högt och skriv 5 meningar.",
+      dueDate: in2,
+      completed: false,
+      bringToSchool: ["Engelskbok", "Glosbok"],
+    },
+    {
+      id: hw2,
+      childId: c1,
+      title: "Matteprov bråk & procent",
+      subject: "Matematik",
+      homeworkType: "exam",
+      description: "Repetera kapitel 3, sidorna 42–55.",
+      dueDate: in4,
+      completed: false,
+      bringToSchool: ["Miniräknare", "Linjal"],
+    },
+    {
+      id: hw3,
+      childId: c2,
+      title: "Läsläxa kapitel 7",
+      subject: "Svenska",
+      homeworkType: "homework",
+      description: "Läs högt i 15 minuter med en vuxen.",
+      dueDate: in2,
+      completed: false,
+      bringToSchool: ["Läsbok"],
+    },
+  ];
+
+  const tasks: TaskItem[] = [
+    {
+      id: "t1111111-1111-4111-8111-111111111111",
+      homeworkId: hw1,
+      homeworkTitle: "Engelska glosor kapitel 4",
+      subject: "Engelska",
+      homeworkType: "homework",
+      dueDate: in2,
+      childId: c1,
+      childName: "Alva",
+      childColor: "#159a8e",
+      title: "Träna: förhör glosorna 20 min",
+      taskDate: today,
+      snoozedUntil: null,
+      completed: true,
+    },
+    {
+      id: "t2222222-2222-4222-8222-222222222222",
+      homeworkId: hw2,
+      homeworkTitle: "Matteprov bråk & procent",
+      subject: "Matematik",
+      homeworkType: "exam",
+      dueDate: in4,
+      childId: c1,
+      childName: "Alva",
+      childColor: "#159a8e",
+      title: "Förstå: räkna 6 uppgifter på s. 46",
+      taskDate: today,
+      snoozedUntil: null,
+      completed: false,
+    },
+    {
+      id: "t3333333-3333-4333-8333-333333333333",
+      homeworkId: hw3,
+      homeworkTitle: "Läsläxa kapitel 7",
+      subject: "Svenska",
+      homeworkType: "homework",
+      dueDate: in2,
+      childId: c2,
+      childName: "Leo",
+      childColor: "#e07a38",
+      title: "Läs högt i 15 minuter",
+      taskDate: today,
+      snoozedUntil: null,
+      completed: false,
+    },
+  ];
+
+  const activities: ActivityItem[] = [
+    {
+      id: "a1111111-1111-4111-8111-111111111111",
+      childId: c1,
+      title: "Fotbollsträning",
+      emoji: "⚽",
+      startTime: "17:30",
+      endTime: "18:45",
+      weekdays: [1, 3],
+      specificDate: today,
+      packItems: ["Fotbollsskor", "Vattenflaska"],
+    },
+  ];
+
+  const packItems: PackItem[] = [
+    { id: "p1", childId: c1, childName: "Alva", label: "Engelskbok", source: "homework" },
+    { id: "p2", childId: c1, childName: "Alva", label: "Fotbollsskor", source: "activity" },
+    { id: "p3", childId: c1, childName: "Alva", label: "Vattenflaska", source: "activity" },
+    { id: "p4", childId: c2, childName: "Leo", label: "Gympakläder", source: "recurring" },
+  ];
+
+  return { children, homeworks, tasks, activities, packItems };
+}
+
+interface AppContextValue {
+  loading: boolean;
+  error: string | null;
+  isSignedIn: boolean;
+  isDemo: boolean;
+  familyName: string;
+  inviteCode: string | null;
+  isPremium: boolean;
+  childrenList: ChildItem[];
+  selectedChildId: string | null;
+  setSelectedChildId: (id: string | null) => void;
+  tasks: TaskItem[];
+  overdueTasks: TaskItem[];
+  homeworks: HomeworkItem[];
+  activities: ActivityItem[];
+  packItems: PackItem[];
+  packedIds: string[];
+  remindersEnabled: boolean;
+  setRemindersEnabled: (on: boolean) => void;
+  refresh: () => Promise<void>;
+  toggleTask: (taskId: string) => Promise<void>;
+  snoozeTask: (taskId: string) => Promise<void>;
+  togglePacked: (packId: string) => void;
+  addHomework: (input: {
+    childId: string;
+    title: string;
+    subject: string;
+    homeworkType: "homework" | "exam" | "submission";
+    dueDate: string;
+    studyDates: string[];
+  }) => Promise<void>;
+  removeHomework: (id: string) => Promise<void>;
+  addChild: (name: string, color: string) => Promise<void>;
+  clearDemo: () => void;
+}
+
+const AppContext = createContext<AppContextValue | null>(null);
+
+export function AppProvider({ children }: { children: ReactNode }) {
+  const sample = useMemo(() => buildSampleData(), []);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [isSignedIn, setIsSignedIn] = useState(false);
+  const [isDemo, setIsDemo] = useState(true);
+  const [familyName, setFamilyName] = useState("Exempelfamilj");
+  const [inviteCode, setInviteCode] = useState<string | null>(null);
+  const [isPremium, setIsPremium] = useState(false);
+  const [childrenList, setChildrenList] = useState<ChildItem[]>(sample.children);
+  const [selectedChildId, setSelectedChildId] = useState<string | null>(null);
+  const [tasks, setTasks] = useState<TaskItem[]>(sample.tasks);
+  const [overdueTasks, setOverdueTasks] = useState<TaskItem[]>([]);
+  const [homeworks, setHomeworks] = useState<HomeworkItem[]>(sample.homeworks);
+  const [activities, setActivities] = useState<ActivityItem[]>(sample.activities);
+  const [packItems, setPackItems] = useState<PackItem[]>(sample.packItems);
+  const [packedIds, setPackedIds] = useState<string[]>([]);
+  const [remindersEnabled, setRemindersEnabledState] = useState(false);
+
+  // Keep OS daily reminders synced with user toggle.
+  const plannedReminders = useMemo(() => {
+    if (!remindersEnabled) return [];
+    return [
+      { id: "daily-pack", kind: "pack" as const, title: "Dags att packa skolväskan", body: "Kolla packlistan inför i morgon.", at: { daily: { hour: 14, minute: 30 } } },
+      { id: "daily-study", kind: "study" as const, title: "Dagens pluggpass", body: "20 minuter nu ger en lugnare kväll.", at: { daily: { hour: 15, minute: 30 } } },
+      { id: "daily-evening", kind: "evening" as const, title: "Kvällskoll", body: "Se om allt är avbockat för dagen.", at: { daily: { hour: 18, minute: 30 } } },
+    ];
+  }, [remindersEnabled]);
+  reminders.useSchedule(plannedReminders);
+
+  useEffect(() => {
+    AsyncStorage.getItem(STORAGE_KEY)
+      .then((raw) => {
+        if (!raw) return;
+        const parsed = JSON.parse(raw) as { packedIds?: string[]; remindersEnabled?: boolean };
+        if (Array.isArray(parsed.packedIds)) setPackedIds(parsed.packedIds);
+        if (typeof parsed.remindersEnabled === "boolean") setRemindersEnabledState(parsed.remindersEnabled);
+      })
+      .catch(() => {});
+  }, []);
+
+  const persistPrefs = useCallback((nextPacked: string[], nextRem: boolean) => {
+    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify({ packedIds: nextPacked, remindersEnabled: nextRem })).catch(() => {});
+  }, []);
+
+  const setRemindersEnabled = useCallback(
+    (on: boolean) => {
+      setRemindersEnabledState(on);
+      persistPrefs(packedIds, on);
+    },
+    [packedIds, persistPrefs],
+  );
+
+  const togglePacked = useCallback(
+    (packId: string) => {
+      setPackedIds((prev) => {
+        const next = prev.includes(packId) ? prev.filter((x) => x !== packId) : [...prev, packId];
+        persistPrefs(next, remindersEnabled);
+        return next;
+      });
+    },
+    [persistPrefs, remindersEnabled],
+  );
+
+  const refresh = useCallback(async () => {
+    const token = await getAccessToken();
+    if (!token || !isBackendAvailable()) {
+      setIsSignedIn(false);
+      return;
+    }
+    setLoading(true);
+    setError(null);
+    try {
+      const [me, today] = await Promise.all([getMe(), getToday({ date: isoDate(0) })]);
+      setIsSignedIn(true);
+      setIsDemo(false);
+      setFamilyName(me.familyName ?? "Min familj");
+      setInviteCode(me.inviteCode);
+      setIsPremium(me.isPremium);
+      setChildrenList(me.children);
+      setTasks(today.tasks);
+      setOverdueTasks(today.overdueTasks);
+      setHomeworks(today.upcomingHomeworks);
+      setActivities(today.activities);
+      setPackItems(today.packItems);
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 401) {
+        setIsSignedIn(false);
+      } else {
+        setError("Kunde inte hämta dagens läxor just nu.");
+      }
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
+
+  const toggleTask = useCallback(
+    async (taskId: string) => {
+      const target = [...tasks, ...overdueTasks].find((t) => t.id === taskId);
+      if (!target) return;
+      const nextCompleted = !target.completed;
+      const apply = (list: TaskItem[]) => list.map((t) => (t.id === taskId ? { ...t, completed: nextCompleted } : t));
+      setTasks(apply);
+      setOverdueTasks(apply);
+      if (isSignedIn) {
+        await updateStudyTask({ id: taskId, completed: nextCompleted });
+      }
+    },
+    [isSignedIn, overdueTasks, tasks],
+  );
+
+  const snoozeTask = useCallback(
+    async (taskId: string) => {
+      const tomorrow = isoDate(1);
+      setTasks((prev) => prev.filter((t) => t.id !== taskId));
+      setOverdueTasks((prev) => prev.filter((t) => t.id !== taskId));
+      if (isSignedIn) {
+        await updateStudyTask({ id: taskId, snoozedUntil: tomorrow });
+      }
+    },
+    [isSignedIn],
+  );
+
+  const addHomework: AppContextValue["addHomework"] = useCallback(
+    async (input) => {
+      if (isSignedIn) {
+        await apiCreateHomework(input);
+        await refresh();
+        return;
+      }
+      const child = childrenList.find((c) => c.id === input.childId) ?? childrenList[0];
+      const newId = `local-hw-${Date.now()}`;
+      const newHw: HomeworkItem = {
+        id: newId,
+        childId: child?.id ?? input.childId,
+        title: input.title,
+        subject: input.subject,
+        homeworkType: input.homeworkType,
+        description: null,
+        dueDate: input.dueDate,
+        completed: false,
+        bringToSchool: [],
+      };
+      setHomeworks((prev) => [newHw, ...prev]);
+      const todayStr = isoDate(0);
+      if (input.studyDates.includes(todayStr) && child) {
+        setTasks((prev) => [
+          {
+            id: `local-task-${Date.now()}`,
+            homeworkId: newId,
+            homeworkTitle: input.title,
+            subject: input.subject,
+            homeworkType: input.homeworkType,
+            dueDate: input.dueDate,
+            childId: child.id,
+            childName: child.name,
+            childColor: child.color,
+            title: `Pluggpass: ${input.title}`,
+            taskDate: todayStr,
+            snoozedUntil: null,
+            completed: false,
+          },
+          ...prev,
+        ]);
+      }
+    },
+    [childrenList, isSignedIn, refresh],
+  );
+
+  const removeHomework = useCallback(
+    async (id: string) => {
+      setHomeworks((prev) => prev.filter((h) => h.id !== id));
+      setTasks((prev) => prev.filter((t) => t.homeworkId !== id));
+      if (isSignedIn) {
+        await apiDeleteHomework({ id });
+      }
+    },
+    [isSignedIn],
+  );
+
+  const addChild = useCallback(
+    async (name: string, color: string) => {
+      if (isSignedIn) {
+        const created = await apiCreateChild({ name, color });
+        setChildrenList((prev) => [...prev, created]);
+        return;
+      }
+      setChildrenList((prev) => [...prev, { id: `local-child-${Date.now()}`, name, color, hasAccount: false }]);
+    },
+    [isSignedIn],
+  );
+
+  const clearDemo = useCallback(() => {
+    setIsDemo(false);
+    setTasks([]);
+    setOverdueTasks([]);
+    setHomeworks([]);
+    setActivities([]);
+    setPackItems([]);
+  }, []);
+
+  const value: AppContextValue = {
+    loading,
+    error,
+    isSignedIn,
+    isDemo,
+    familyName,
+    inviteCode,
+    isPremium,
+    childrenList,
+    selectedChildId,
+    setSelectedChildId,
+    tasks,
+    overdueTasks,
+    homeworks,
+    activities,
+    packItems,
+    packedIds,
+    remindersEnabled,
+    setRemindersEnabled,
+    refresh,
+    toggleTask,
+    snoozeTask,
+    togglePacked,
+    addHomework,
+    removeHomework,
+    addChild,
+    clearDemo,
+  };
+
+  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+}
+
+export function useAppStore() {
+  const ctx = useContext(AppContext);
+  if (!ctx) throw new Error("useAppStore must be used inside AppProvider");
+  return ctx;
+}

@@ -1,13 +1,17 @@
 {
   "expo": {
-    "name": "Homework Helper",
+    "name": "Läxhjälp",
     "slug": "p35a2792688ca43f9806912710e01c9f1",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "scheme": "p35a2792688ca43f9806912710e01c9f1",
-    "platforms": ["ios", "android", "web"],
+    "platforms": [
+      "ios",
+      "android",
+      "web"
+    ],
     "ios": {
       "supportsTablet": false,
       "requireFullScreen": true,
@@ -24,7 +28,8 @@
       "expo-status-bar",
       "expo-web-browser",
       "expo-image",
-      "expo-font"
+      "expo-font",
+      "expo-secure-store"
     ],
     "android": {
       "package": "app.homeworkhelper.dwvpw3"
