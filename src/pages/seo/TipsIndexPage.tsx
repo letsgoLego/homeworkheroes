@@ -18,16 +18,19 @@ const ARTICLES: Article[] = [
   { path: '/tips/planera-laxor-foraldrar', title: 'Vikten av att planera läxor — och hur du som förälder hjälper', description: 'Varför planering minskar läxstress, vad forskningen säger och fem konkreta steg per ålder.', icon: Calendar, color: 'bg-primary/10 text-primary', category: 'Planering' },
   { path: '/tips/laxplanering', title: 'Läxplanering: 7 tips för en strukturerad vecka', description: 'Lär dig hur du planerar veckans läxor smart så att stressen minskar och inget glöms bort.', icon: Calendar, color: 'bg-primary/10 text-primary', category: 'Planering' },
   { path: '/tips/laxloggen', title: 'Läxloggen — så skapar ni en som funkar', description: 'Papper eller digital läxlogg? Vad ni ska logga, hur ofta ni går igenom den och hur barnet tar över.', icon: NotebookPen, color: 'bg-primary/10 text-primary', category: 'Planering' },
+  { path: '/tips/veckoplanering-familj', title: 'Veckoplanering för familjen', description: 'En kvart på söndagen: läxor, prov, träningar och packning på plats — med barnet i förarsätet.', icon: Users, color: 'bg-primary/10 text-primary', category: 'Planering' },
   { path: '/tips/laxrutin', title: 'Skapa en läxrutin som håller hela terminen', description: 'Steg-för-steg-guide för att bygga en hållbar läxrutin som passar familjens vardag.', icon: BookOpen, color: 'bg-success/10 text-success', category: 'Rutiner' },
 
   // Terminsstart
   { path: '/tips/terminsstart-checklista', title: 'Terminsstart: checklista för föräldrar', description: 'Steg-för-steg inför skolstart — sovtider, material, scheman, läxrutin och en lugn första vecka.', icon: ClipboardList, color: 'bg-primary/10 text-primary', category: 'Terminsstart' },
+  { path: '/tips/mal-for-terminen', title: 'Sätt mål för terminen med ditt barn', description: 'Ett till tre mål, en vana per mål, exempel per stadium och en enkel uppföljning.', icon: Sparkles, color: 'bg-celebration/15 text-celebration-foreground', category: 'Terminsstart' },
   { path: '/tips/skolstart-rutiner', title: 'Morgon- och sovrutiner efter lovet', description: 'Dag-för-dag-plan för att ställa om sovtiderna och bygga morgonrutiner som håller.', icon: Sunrise, color: 'bg-amber-500/10 text-amber-600', category: 'Terminsstart' },
   { path: '/tips/skolmaterial-packlista', title: 'Skolmaterial & packlista inför terminsstarten', description: 'Vad barnet faktiskt behöver, vad skolan står för och så packar barnet själv.', icon: Backpack, color: 'bg-sky-500/10 text-sky-600', category: 'Terminsstart' },
 
   // Studieteknik
   { path: '/tips/studieteknik-barn', title: 'Studieteknik för barn – metoder som faktiskt fungerar', description: 'Beprövade studietekniker anpassade för barn i grundskolan, från lågstadiet till högstadiet.', icon: Brain, color: 'bg-accent/10 text-accent', category: 'Studieteknik' },
   { path: '/tips/hogstadiet-studieteknik', title: 'Studieteknik för högstadiet (åk 7–9)', description: 'Active recall, spaced repetition och planering inför nationella prov.', icon: Award, color: 'bg-indigo-500/10 text-indigo-500', category: 'Studieteknik' },
+  { path: '/tips/hoja-betygen', title: 'Höja betygen på vårterminen', description: 'Sex steg för föräldrar: ta reda på läget, välj rätt ämnen, plugga i korta pass och följ upp.', icon: GraduationCap, color: 'bg-blue-500/10 text-blue-500', category: 'Studieteknik' },
 
   // Per ämne
   { path: '/tips/lara-sig-klockan', title: 'Lära barnet klockan — steg-för-steg-guide', description: 'När barn lär sig klockan, om analog eller digital först, konkreta övningar per steg och vanliga hinder.', icon: Clock, color: 'bg-violet-500/10 text-violet-600', category: 'Per ämne' },
@@ -50,9 +53,11 @@ const ARTICLES: Article[] = [
   { path: '/tips/motivation-laxor', title: 'Motivera barn till läxor – utan tjat', description: 'Praktiska strategier för att skapa inre motivation och göra läxorna positiva.', icon: Sparkles, color: 'bg-celebration/15 text-celebration-foreground', category: 'Motivation' },
   { path: '/tips/adhd-laxor', title: 'Läxor med ADHD — strategier som fungerar', description: 'Anpassningar, rutiner och samarbete med skolan för barn med koncentrationssvårigheter.', icon: Zap, color: 'bg-yellow-500/10 text-yellow-600', category: 'Välmående' },
   { path: '/tips/skarmtid-och-laxor', title: 'Skärmtid och läxor — hitta en hållbar balans', description: 'Riktlinjer per ålder, praktiska överenskommelser och appar som hjälper.', icon: Smartphone, color: 'bg-teal-500/10 text-teal-600', category: 'Välmående' },
+  { path: '/tips/somn-och-skolarbete', title: 'Sömn, mat och rörelse — orka med skolan', description: 'Så mycket sömn behövs per ålder, och så lägger ni upp eftermiddag och kväll.', icon: Heart, color: 'bg-rose-500/10 text-rose-500', category: 'Välmående' },
 
   // Föräldraroll
   { path: '/tips/laxhjalp-hemma', title: 'Läxhjälp hemma – så blir du den bästa läxcoachen', description: 'Konkreta tips för hur du som förälder kan vägleda utan att ta över ansvaret.', icon: Home, color: 'bg-amber-500/10 text-amber-600', category: 'Föräldraroll' },
+  { path: '/tips/utvecklingssamtal', title: 'Utvecklingssamtalet — förbered och följ upp', description: 'Tolv bra frågor till läraren och hur ni gör om samtalet till en plan hemma.', icon: Users, color: 'bg-amber-500/10 text-amber-600', category: 'Föräldraroll' },
 ];
 
 const CATEGORIES = ['Terminsstart', 'Planering', 'Rutiner', 'Studieteknik', 'Per ämne', 'Per åldersgrupp', 'Välmående', 'Motivation', 'Föräldraroll'];
@@ -73,7 +78,7 @@ export default function TipsIndexPage() {
   return (
     <div className="min-h-screen bg-background">
       <Helmet>
-        <title>Hjälp med läxor 2026 — 26 gratis guider för föräldrar</title>
+        <title>Hjälp med läxor 2026 — 31 gratis guider för föräldrar</title>
         <meta name="description" content="Gratis hjälp med läxor: guider per årskurs, läxförhör, glosor, klockan, matte, ADHD och studieteknik. Konkreta tips du kan använda redan i kväll." />
         <link rel="canonical" href="https://laxhjalp.app/tips" />
         <meta property="og:title" content="Tips & guider om läxor och studieteknik" />
@@ -121,7 +126,7 @@ export default function TipsIndexPage() {
             Hjälp med läxor — gratis guider för föräldrar
           </h1>
           <p className="text-lg text-muted-foreground max-w-2xl mx-auto">
-            26 fördjupande guider för svenska familjer — från lågstadiets första läsläxor till
+            31 fördjupande guider för svenska familjer — från lågstadiets första läsläxor till
             högstadiets nationella prov.
           </p>
           <div className="max-w-2xl mx-auto mt-6 text-left bg-card border border-border rounded-2xl p-5">

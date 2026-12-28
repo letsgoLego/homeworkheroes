@@ -1,10 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://laxhjalp.app/landing</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
-  <url><loc>https://laxhjalp.app/tips</loc><changefreq>weekly</changefreq><priority>0.9</priority></url>
+  <url><loc>https://laxhjalp.app/tips</loc><lastmod>2026-12-28</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
   <url><loc>https://laxhjalp.app/om-oss</loc><changefreq>monthly</changefreq><priority>0.7</priority></url>
   <url><loc>https://laxhjalp.app/tips/laxplanering</loc><lastmod>2026-10-05</lastmod><priority>0.8</priority></url>
   <url><loc>https://laxhjalp.app/tips/laxloggen</loc><lastmod>2026-10-05</lastmod><priority>0.8</priority></url>
+  <url><loc>https://laxhjalp.app/tips/hoja-betygen</loc><lastmod>2026-12-28</lastmod><priority>0.8</priority></url>
+  <url><loc>https://laxhjalp.app/tips/mal-for-terminen</loc><lastmod>2026-12-28</lastmod><priority>0.8</priority></url>
+  <url><loc>https://laxhjalp.app/tips/utvecklingssamtal</loc><lastmod>2026-12-28</lastmod><priority>0.8</priority></url>
+  <url><loc>https://laxhjalp.app/tips/veckoplanering-familj</loc><lastmod>2026-12-28</lastmod><priority>0.8</priority></url>
+  <url><loc>https://laxhjalp.app/tips/somn-och-skolarbete</loc><lastmod>2026-12-28</lastmod><priority>0.8</priority></url>
   <url><loc>https://laxhjalp.app/tips/nationella-prov</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
   <url><loc>https://laxhjalp.app/tips/multiplikationstabellen</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>
   <url><loc>https://laxhjalp.app/tips/lasning-jullovet</loc><lastmod>2026-12-15</lastmod><priority>0.8</priority></url>

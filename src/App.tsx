@@ -43,6 +43,11 @@ import NationellaProvPage from "./pages/seo/NationellaProvPage";
 import MultiplikationstabellenPage from "./pages/seo/MultiplikationstabellenPage";
 import LaslaxaPage from "./pages/seo/LaslaxaPage";
 import LasningJullovetPage from "./pages/seo/LasningJullovetPage";
+import HojaBetygenPage from "./pages/seo/HojaBetygenPage";
+import MalForTerminenPage from "./pages/seo/MalForTerminenPage";
+import UtvecklingssamtalPage from "./pages/seo/UtvecklingssamtalPage";
+import VeckoplaneringFamiljPage from "./pages/seo/VeckoplaneringFamiljPage";
+import SomnOchSkolarbetePage from "./pages/seo/SomnOchSkolarbetePage";
 import LasforstaelseBarnPage from "./pages/seo/LasforstaelseBarnPage";
 import MatematikHjalpBarnPage from "./pages/seo/MatematikHjalpBarnPage";
 import EngelskaGlosorPage from "./pages/seo/EngelskaGlosorPage";
@@ -145,6 +150,11 @@ function AppRoutes() {
       <Route path="/tips/multiplikationstabellen" element={<MultiplikationstabellenPage />} />
       <Route path="/tips/laslaxa" element={<LaslaxaPage />} />
       <Route path="/tips/lasning-jullovet" element={<LasningJullovetPage />} />
+      <Route path="/tips/hoja-betygen" element={<HojaBetygenPage />} />
+      <Route path="/tips/mal-for-terminen" element={<MalForTerminenPage />} />
+      <Route path="/tips/utvecklingssamtal" element={<UtvecklingssamtalPage />} />
+      <Route path="/tips/veckoplanering-familj" element={<VeckoplaneringFamiljPage />} />
+      <Route path="/tips/somn-och-skolarbete" element={<SomnOchSkolarbetePage />} />
       <Route path="/tips/lasforstaelse-barn" element={<LasforstaelseBarnPage />} />
       <Route path="/tips/matematik-hjalp-barn" element={<MatematikHjalpBarnPage />} />
       <Route path="/tips/engelska-glosor" element={<EngelskaGlosorPage />} />
