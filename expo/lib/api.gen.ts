@@ -476,6 +476,64 @@ export function getHomework(input: GetHomeworkInput): Promise<GetHomeworkOutput>
   return api.get<GetHomeworkOutput>(`/api/public/homeworks/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
+export interface GetInsightsInput {
+  today: string;
+  days?: 30 | 60 | 90;
+  childId?: string;
+  weekOffset?: number;
+}
+export interface GetInsightsOutput {
+  totalPlanned: number;
+  totalDone: number;
+  overallRate: number;
+  byWeekday: {
+    wd: number;
+    planned: number;
+    done: number;
+  }[];
+  bestWeekday: {
+    wd: number;
+    rate: number;
+  } | null;
+  worstWeekday: {
+    wd: number;
+    rate: number;
+  } | null;
+  bestHour: {
+    hour: number;
+    count: number;
+  } | null;
+  subjects: {
+    subject: string;
+    planned: number;
+    done: number;
+    snoozed: number;
+  }[];
+  topSnoozed: {
+    subject: string;
+    count: number;
+  }[];
+  topOverdue: {
+    subject: string;
+    count: number;
+  }[];
+  weekStart: string;
+  weekEnd: string;
+  week: {
+    id: string;
+    title: string;
+    subject: string;
+    homeworkType: string;
+    dueDate: string;
+    total: number;
+    done: number;
+    status: "done" | "ontrack" | "behind" | "open" | "__unknown__";
+  }[];
+}
+export function getInsights(input: GetInsightsInput): Promise<GetInsightsOutput> {
+  return api.get<GetInsightsOutput>(`/api/public/insights` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"week":{"items":{"props":{"status":{"enum":["done","ontrack","behind","open"]}}}}}}) as GetInsightsOutput);
+}
+
 export interface GetMeOutput {
   userId: string;
   role: "parent" | "child" | "admin" | "__unknown__";
@@ -609,6 +667,20 @@ export interface GetTodayOutput {
 }
 export function getToday(input: GetTodayInput = {}): Promise<GetTodayOutput> {
   return api.get<GetTodayOutput>(`/api/public/today` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"packItems":{"items":{"props":{"source":{"enum":["homework","activity","recurring"]}}}}}}) as GetTodayOutput);
+}
+
+export interface GetWeatherInput {
+  date: string;
+  latitude?: number;
+  longitude?: number;
+}
+export interface GetWeatherOutput {
+  temperature: number;
+  icon: string;
+  tip: string;
+}
+export function getWeather(input: GetWeatherInput): Promise<GetWeatherOutput> {
+  return api.get<GetWeatherOutput>(`/api/public/weather` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface GetWeekInput {
@@ -795,6 +867,16 @@ export interface ResetChildPasswordOutput {
 }
 export function resetChildPassword(input: ResetChildPasswordInput): Promise<ResetChildPasswordOutput> {
   return api.put<ResetChildPasswordOutput>(`/api/public/child-accounts`, input);
+}
+
+export interface SendHelpQuestionInput {
+  message: string;
+}
+export interface SendHelpQuestionOutput {
+  sent: boolean;
+}
+export function sendHelpQuestion(input: SendHelpQuestionInput): Promise<SendHelpQuestionOutput> {
+  return api.post<SendHelpQuestionOutput>(`/api/public/help-questions`, input);
 }
 
 export interface SendHomeworkToChildInput {

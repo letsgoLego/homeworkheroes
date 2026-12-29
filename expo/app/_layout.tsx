@@ -144,6 +144,17 @@ export default function RootLayout() {
                         <Stack.Screen name="onboarding" options={{ headerShown: true, title: "Kom igång" }} />
                         <Stack.Screen name="members" options={{ headerShown: true, title: "Konton i familjen" }} />
                         <Stack.Screen name="child-account" options={{ headerShown: true, title: "Barnets inloggning" }} />
+                        <Stack.Screen name="insights" options={{ headerShown: true, title: "Insikter" }} />
+                        <Stack.Screen
+                          name="help"
+                          options={{
+                            headerShown: true,
+                            title: "Har du frågor?",
+                            presentation: "formSheet",
+                            sheetAllowedDetents: "fitToContents",
+                            sheetGrabberVisible: true,
+                          }}
+                        />
                         <Stack.Screen name="progress" options={{ headerShown: true, title: "Min progress" }} />
                         <Stack.Screen name="holiday" options={{ headerShown: true, title: "Lov-läge" }} />
                         <Stack.Screen name="year-review" options={{ headerShown: false, presentation: "fullScreenModal" }} />

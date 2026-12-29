@@ -72,9 +72,11 @@ import { Route as ApiPublicExtrasRouteImport } from './routes/api/public/extras'
 import { Route as ApiPublicFamilyRouteImport } from './routes/api/public/family'
 import { Route as ApiPublicFamilyMembersRouteImport } from './routes/api/public/family-members'
 import { Route as ApiPublicFamilySetupRouteImport } from './routes/api/public/family-setup'
+import { Route as ApiPublicHelpQuestionsRouteImport } from './routes/api/public/help-questions'
 import { Route as ApiPublicHolidayRouteImport } from './routes/api/public/holiday'
 import { Route as ApiPublicHomeworksRouteImport } from './routes/api/public/homeworks'
 import { Route as ApiPublicInboxRouteImport } from './routes/api/public/inbox'
+import { Route as ApiPublicInsightsRouteImport } from './routes/api/public/insights'
 import { Route as ApiPublicLinksRouteImport } from './routes/api/public/links'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
 import { Route as ApiPublicNudgesRouteImport } from './routes/api/public/nudges'
@@ -83,6 +85,7 @@ import { Route as ApiPublicProgressRouteImport } from './routes/api/public/progr
 import { Route as ApiPublicTasksRouteImport } from './routes/api/public/tasks'
 import { Route as ApiPublicTodayRouteImport } from './routes/api/public/today'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
+import { Route as ApiPublicWeatherRouteImport } from './routes/api/public/weather'
 import { Route as ApiPublicWeekRouteImport } from './routes/api/public/week'
 import { Route as ApiPublicYearReviewRouteImport } from './routes/api/public/year-review'
 import { Route as ApiPublicActivitiesIdRouteImport } from './routes/api/public/activities.$id'
@@ -414,6 +417,11 @@ const ApiPublicFamilySetupRoute = ApiPublicFamilySetupRouteImport.update({
   path: '/api/public/family-setup',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHelpQuestionsRoute = ApiPublicHelpQuestionsRouteImport.update({
+  id: '/api/public/help-questions',
+  path: '/api/public/help-questions',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHolidayRoute = ApiPublicHolidayRouteImport.update({
   id: '/api/public/holiday',
   path: '/api/public/holiday',
@@ -427,6 +435,11 @@ const ApiPublicHomeworksRoute = ApiPublicHomeworksRouteImport.update({
 const ApiPublicInboxRoute = ApiPublicInboxRouteImport.update({
   id: '/api/public/inbox',
   path: '/api/public/inbox',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicInsightsRoute = ApiPublicInsightsRouteImport.update({
+  id: '/api/public/insights',
+  path: '/api/public/insights',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicLinksRoute = ApiPublicLinksRouteImport.update({
@@ -467,6 +480,11 @@ const ApiPublicTodayRoute = ApiPublicTodayRouteImport.update({
 const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
   id: '/api/public/version',
   path: '/api/public/version',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicWeatherRoute = ApiPublicWeatherRouteImport.update({
+  id: '/api/public/weather',
+  path: '/api/public/weather',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicWeekRoute = ApiPublicWeekRouteImport.update({
@@ -574,9 +592,11 @@ export interface FileRoutesByFullPath {
   '/api/public/family': typeof ApiPublicFamilyRoute
   '/api/public/family-members': typeof ApiPublicFamilyMembersRoute
   '/api/public/family-setup': typeof ApiPublicFamilySetupRoute
+  '/api/public/help-questions': typeof ApiPublicHelpQuestionsRoute
   '/api/public/holiday': typeof ApiPublicHolidayRoute
   '/api/public/homeworks': typeof ApiPublicHomeworksRouteWithChildren
   '/api/public/inbox': typeof ApiPublicInboxRouteWithChildren
+  '/api/public/insights': typeof ApiPublicInsightsRoute
   '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/nudges': typeof ApiPublicNudgesRoute
@@ -585,6 +605,7 @@ export interface FileRoutesByFullPath {
   '/api/public/tasks': typeof ApiPublicTasksRouteWithChildren
   '/api/public/today': typeof ApiPublicTodayRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/weather': typeof ApiPublicWeatherRoute
   '/api/public/week': typeof ApiPublicWeekRoute
   '/api/public/year-review': typeof ApiPublicYearReviewRoute
   '/api/public/activities/$id': typeof ApiPublicActivitiesIdRoute
@@ -658,9 +679,11 @@ export interface FileRoutesByTo {
   '/api/public/family': typeof ApiPublicFamilyRoute
   '/api/public/family-members': typeof ApiPublicFamilyMembersRoute
   '/api/public/family-setup': typeof ApiPublicFamilySetupRoute
+  '/api/public/help-questions': typeof ApiPublicHelpQuestionsRoute
   '/api/public/holiday': typeof ApiPublicHolidayRoute
   '/api/public/homeworks': typeof ApiPublicHomeworksRouteWithChildren
   '/api/public/inbox': typeof ApiPublicInboxRouteWithChildren
+  '/api/public/insights': typeof ApiPublicInsightsRoute
   '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/nudges': typeof ApiPublicNudgesRoute
@@ -669,6 +692,7 @@ export interface FileRoutesByTo {
   '/api/public/tasks': typeof ApiPublicTasksRouteWithChildren
   '/api/public/today': typeof ApiPublicTodayRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/weather': typeof ApiPublicWeatherRoute
   '/api/public/week': typeof ApiPublicWeekRoute
   '/api/public/year-review': typeof ApiPublicYearReviewRoute
   '/api/public/activities/$id': typeof ApiPublicActivitiesIdRoute
@@ -743,9 +767,11 @@ export interface FileRoutesById {
   '/api/public/family': typeof ApiPublicFamilyRoute
   '/api/public/family-members': typeof ApiPublicFamilyMembersRoute
   '/api/public/family-setup': typeof ApiPublicFamilySetupRoute
+  '/api/public/help-questions': typeof ApiPublicHelpQuestionsRoute
   '/api/public/holiday': typeof ApiPublicHolidayRoute
   '/api/public/homeworks': typeof ApiPublicHomeworksRouteWithChildren
   '/api/public/inbox': typeof ApiPublicInboxRouteWithChildren
+  '/api/public/insights': typeof ApiPublicInsightsRoute
   '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/nudges': typeof ApiPublicNudgesRoute
@@ -754,6 +780,7 @@ export interface FileRoutesById {
   '/api/public/tasks': typeof ApiPublicTasksRouteWithChildren
   '/api/public/today': typeof ApiPublicTodayRoute
   '/api/public/version': typeof ApiPublicVersionRoute
+  '/api/public/weather': typeof ApiPublicWeatherRoute
   '/api/public/week': typeof ApiPublicWeekRoute
   '/api/public/year-review': typeof ApiPublicYearReviewRoute
   '/api/public/activities/$id': typeof ApiPublicActivitiesIdRoute
@@ -829,9 +856,11 @@ export interface FileRouteTypes {
     | '/api/public/family'
     | '/api/public/family-members'
     | '/api/public/family-setup'
+    | '/api/public/help-questions'
     | '/api/public/holiday'
     | '/api/public/homeworks'
     | '/api/public/inbox'
+    | '/api/public/insights'
     | '/api/public/links'
     | '/api/public/me'
     | '/api/public/nudges'
@@ -840,6 +869,7 @@ export interface FileRouteTypes {
     | '/api/public/tasks'
     | '/api/public/today'
     | '/api/public/version'
+    | '/api/public/weather'
     | '/api/public/week'
     | '/api/public/year-review'
     | '/api/public/activities/$id'
@@ -913,9 +943,11 @@ export interface FileRouteTypes {
     | '/api/public/family'
     | '/api/public/family-members'
     | '/api/public/family-setup'
+    | '/api/public/help-questions'
     | '/api/public/holiday'
     | '/api/public/homeworks'
     | '/api/public/inbox'
+    | '/api/public/insights'
     | '/api/public/links'
     | '/api/public/me'
     | '/api/public/nudges'
@@ -924,6 +956,7 @@ export interface FileRouteTypes {
     | '/api/public/tasks'
     | '/api/public/today'
     | '/api/public/version'
+    | '/api/public/weather'
     | '/api/public/week'
     | '/api/public/year-review'
     | '/api/public/activities/$id'
@@ -997,9 +1030,11 @@ export interface FileRouteTypes {
     | '/api/public/family'
     | '/api/public/family-members'
     | '/api/public/family-setup'
+    | '/api/public/help-questions'
     | '/api/public/holiday'
     | '/api/public/homeworks'
     | '/api/public/inbox'
+    | '/api/public/insights'
     | '/api/public/links'
     | '/api/public/me'
     | '/api/public/nudges'
@@ -1008,6 +1043,7 @@ export interface FileRouteTypes {
     | '/api/public/tasks'
     | '/api/public/today'
     | '/api/public/version'
+    | '/api/public/weather'
     | '/api/public/week'
     | '/api/public/year-review'
     | '/api/public/activities/$id'
@@ -1082,9 +1118,11 @@ export interface RootRouteChildren {
   ApiPublicFamilyRoute: typeof ApiPublicFamilyRoute
   ApiPublicFamilyMembersRoute: typeof ApiPublicFamilyMembersRoute
   ApiPublicFamilySetupRoute: typeof ApiPublicFamilySetupRoute
+  ApiPublicHelpQuestionsRoute: typeof ApiPublicHelpQuestionsRoute
   ApiPublicHolidayRoute: typeof ApiPublicHolidayRoute
   ApiPublicHomeworksRoute: typeof ApiPublicHomeworksRouteWithChildren
   ApiPublicInboxRoute: typeof ApiPublicInboxRouteWithChildren
+  ApiPublicInsightsRoute: typeof ApiPublicInsightsRoute
   ApiPublicLinksRoute: typeof ApiPublicLinksRoute
   ApiPublicMeRoute: typeof ApiPublicMeRoute
   ApiPublicNudgesRoute: typeof ApiPublicNudgesRoute
@@ -1093,6 +1131,7 @@ export interface RootRouteChildren {
   ApiPublicTasksRoute: typeof ApiPublicTasksRouteWithChildren
   ApiPublicTodayRoute: typeof ApiPublicTodayRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
+  ApiPublicWeatherRoute: typeof ApiPublicWeatherRoute
   ApiPublicWeekRoute: typeof ApiPublicWeekRoute
   ApiPublicYearReviewRoute: typeof ApiPublicYearReviewRoute
 }
@@ -1540,6 +1579,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicFamilySetupRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/help-questions': {
+      id: '/api/public/help-questions'
+      path: '/api/public/help-questions'
+      fullPath: '/api/public/help-questions'
+      preLoaderRoute: typeof ApiPublicHelpQuestionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/holiday': {
       id: '/api/public/holiday'
       path: '/api/public/holiday'
@@ -1559,6 +1605,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/inbox'
       fullPath: '/api/public/inbox'
       preLoaderRoute: typeof ApiPublicInboxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/insights': {
+      id: '/api/public/insights'
+      path: '/api/public/insights'
+      fullPath: '/api/public/insights'
+      preLoaderRoute: typeof ApiPublicInsightsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/links': {
@@ -1615,6 +1668,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/version'
       fullPath: '/api/public/version'
       preLoaderRoute: typeof ApiPublicVersionRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/weather': {
+      id: '/api/public/weather'
+      path: '/api/public/weather'
+      fullPath: '/api/public/weather'
+      preLoaderRoute: typeof ApiPublicWeatherRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/week': {
@@ -1809,9 +1869,11 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicFamilyRoute: ApiPublicFamilyRoute,
   ApiPublicFamilyMembersRoute: ApiPublicFamilyMembersRoute,
   ApiPublicFamilySetupRoute: ApiPublicFamilySetupRoute,
+  ApiPublicHelpQuestionsRoute: ApiPublicHelpQuestionsRoute,
   ApiPublicHolidayRoute: ApiPublicHolidayRoute,
   ApiPublicHomeworksRoute: ApiPublicHomeworksRouteWithChildren,
   ApiPublicInboxRoute: ApiPublicInboxRouteWithChildren,
+  ApiPublicInsightsRoute: ApiPublicInsightsRoute,
   ApiPublicLinksRoute: ApiPublicLinksRoute,
   ApiPublicMeRoute: ApiPublicMeRoute,
   ApiPublicNudgesRoute: ApiPublicNudgesRoute,
@@ -1820,6 +1882,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicTasksRoute: ApiPublicTasksRouteWithChildren,
   ApiPublicTodayRoute: ApiPublicTodayRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
+  ApiPublicWeatherRoute: ApiPublicWeatherRoute,
   ApiPublicWeekRoute: ApiPublicWeekRoute,
   ApiPublicYearReviewRoute: ApiPublicYearReviewRoute,
 }

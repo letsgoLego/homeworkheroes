@@ -135,6 +135,26 @@ export default function FamilyScreen() {
             <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.mutedForeground} />
           </Pressable>
         ) : null}
+        {canManage ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push("/insights")}
+            className="min-h-[52px] flex-row items-center justify-between rounded-card bg-card px-inset active:opacity-80"
+          >
+            <Text className="text-base font-medium text-foreground">Insikter</Text>
+            <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.mutedForeground} />
+          </Pressable>
+        ) : null}
+        {canManage ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push("/help")}
+            className="min-h-[52px] flex-row items-center justify-between rounded-card bg-card px-inset active:opacity-80"
+          >
+            <Text className="text-base font-medium text-foreground">Har du frågor? Kontakta oss</Text>
+            <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.mutedForeground} />
+          </Pressable>
+        ) : null}
 
         <View className="gap-item">
           <Text className="text-xs font-semibold uppercase text-muted-foreground">Barn i familjen</Text>

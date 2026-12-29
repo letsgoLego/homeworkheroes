@@ -1,12 +1,12 @@
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { FlatList, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Text } from "@/components/ui/Text";
-import { UNKNOWN_ENUM_VALUE } from "@/lib/api.gen";
+import { getWeather, UNKNOWN_ENUM_VALUE, type GetWeatherOutput } from "@/lib/api.gen";
 import { readable } from "@/lib/layout";
 import { useAppStore } from "@/lib/store";
 import { symbolProps } from "@/lib/symbols";
@@ -22,7 +22,22 @@ const SOURCE_LABEL: Record<string, string> = {
 export default function PackScreen() {
   const c = useThemeColors();
   const insets = useSafeAreaInsets();
-  const { packItems, packLabel, packedIds, togglePacked, selectedChildId } = useAppStore();
+  const { packItems, packLabel, packDate, packedIds, togglePacked, selectedChildId, isSignedIn } = useAppStore();
+
+  // The forecast for the school day, with what to bring; left out quietly when it cannot be fetched.
+  const [weather, setWeather] = useState<GetWeatherOutput | null>(null);
+  useEffect(() => {
+    if (!isSignedIn) return;
+    let alive = true;
+    getWeather({ date: packDate })
+      .then((w) => {
+        if (alive) setWeather(w);
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+    };
+  }, [isSignedIn, packDate]);
 
   const items = useMemo(
     () => (selectedChildId ? packItems.filter((p) => p.childId === selectedChildId) : packItems),
@@ -54,6 +69,15 @@ export default function PackScreen() {
             <Text className="text-sm text-muted-foreground">
               Till skolan {packLabel}: saker från aktiviteter, läxor och återkommande skolschema.
             </Text>
+            {weather ? (
+              <View className="flex-row items-center gap-item rounded-card bg-card px-inset py-item">
+                <Text className="text-2xl">{weather.icon}</Text>
+                <View className="flex-1">
+                  <Text className="text-base font-semibold text-foreground">{weather.temperature}° {packLabel}</Text>
+                  <Text className="text-sm text-muted-foreground">{weather.tip}</Text>
+                </View>
+              </View>
+            ) : null}
             <Pressable
               accessibilityRole="button"
               onPress={() => router.push("/pack-items")}

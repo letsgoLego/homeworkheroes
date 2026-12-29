@@ -211,6 +211,8 @@ interface AppContextValue {
   packItems: PackItem[];
   /** "idag" before 12:00, "i morgon" after: the school day the list is for. */
   packLabel: "idag" | "i morgon";
+  /** The school day the packing list is for, YYYY-MM-DD. */
+  packDate: string;
   packedIds: string[];
   remindersEnabled: boolean;
   setRemindersEnabled: (on: boolean) => void;
@@ -649,6 +651,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     removeExtraTask,
     packItems,
     packLabel: pack.label,
+    packDate: pack.date,
     packedIds,
     remindersEnabled,
     setRemindersEnabled,

@@ -1983,6 +1983,299 @@
       }
     },
     {
+      "name": "getInsights",
+      "method": "GET",
+      "path": "/api/public/insights",
+      "file": "src/routes/api/public/insights.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "today": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "days": {
+            "default": 60,
+            "anyOf": [
+              {
+                "type": "number",
+                "const": 30
+              },
+              {
+                "type": "number",
+                "const": 60
+              },
+              {
+                "type": "number",
+                "const": 90
+              }
+            ]
+          },
+          "childId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "weekOffset": {
+            "default": 0,
+            "type": "integer",
+            "minimum": -12,
+            "maximum": 12
+          }
+        },
+        "required": [
+          "today"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "totalPlanned": {
+            "type": "number"
+          },
+          "totalDone": {
+            "type": "number"
+          },
+          "overallRate": {
+            "type": "number"
+          },
+          "byWeekday": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "wd": {
+                  "type": "number"
+                },
+                "planned": {
+                  "type": "number"
+                },
+                "done": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "wd",
+                "planned",
+                "done"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "bestWeekday": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "wd": {
+                    "type": "number"
+                  },
+                  "rate": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "wd",
+                  "rate"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "worstWeekday": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "wd": {
+                    "type": "number"
+                  },
+                  "rate": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "wd",
+                  "rate"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "bestHour": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "hour": {
+                    "type": "number"
+                  },
+                  "count": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "hour",
+                  "count"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "subjects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "subject": {
+                  "type": "string"
+                },
+                "planned": {
+                  "type": "number"
+                },
+                "done": {
+                  "type": "number"
+                },
+                "snoozed": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "subject",
+                "planned",
+                "done",
+                "snoozed"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "topSnoozed": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "subject": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "subject",
+                "count"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "topOverdue": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "subject": {
+                  "type": "string"
+                },
+                "count": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "subject",
+                "count"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "weekStart": {
+            "type": "string"
+          },
+          "weekEnd": {
+            "type": "string"
+          },
+          "week": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "subject": {
+                  "type": "string"
+                },
+                "homeworkType": {
+                  "type": "string"
+                },
+                "dueDate": {
+                  "type": "string"
+                },
+                "total": {
+                  "type": "number"
+                },
+                "done": {
+                  "type": "number"
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "done",
+                    "ontrack",
+                    "behind",
+                    "open"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "subject",
+                "homeworkType",
+                "dueDate",
+                "total",
+                "done",
+                "status"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "totalPlanned",
+          "totalDone",
+          "overallRate",
+          "byWeekday",
+          "bestWeekday",
+          "worstWeekday",
+          "bestHour",
+          "subjects",
+          "topSnoozed",
+          "topOverdue",
+          "weekStart",
+          "weekEnd",
+          "week"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getMe",
       "method": "GET",
       "path": "/api/public/me",
@@ -2644,6 +2937,57 @@
           "activities",
           "packItems",
           "extraTasks"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getWeather",
+      "method": "GET",
+      "path": "/api/public/weather",
+      "file": "src/routes/api/public/weather.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "latitude": {
+            "type": "number",
+            "minimum": -90,
+            "maximum": 90
+          },
+          "longitude": {
+            "type": "number",
+            "minimum": -180,
+            "maximum": 180
+          }
+        },
+        "required": [
+          "date"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "temperature": {
+            "type": "number"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "tip": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "temperature",
+          "icon",
+          "tip"
         ],
         "additionalProperties": false
       }
@@ -3469,6 +3813,40 @@
         },
         "required": [
           "reset"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "sendHelpQuestion",
+      "method": "POST",
+      "path": "/api/public/help-questions",
+      "file": "src/routes/api/public/help-questions.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "message": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 2000
+          }
+        },
+        "required": [
+          "message"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "sent": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "sent"
         ],
         "additionalProperties": false
       }
@@ -4327,10 +4705,12 @@
     "src/lib/coach-day-load.ts": "sha256:05a9864b74e0d538273b84622c823c3ca3071d2effc48968cd7f4261b0569450",
     "src/lib/edge-forward.server.ts": "sha256:d9857976b95290faea308b31275ad42e05701c35ff30378e1ad06bfa3368fa5e",
     "src/lib/holiday.ts": "sha256:5d0eb0e3fc0d6d2596ca86a51a13529708e21fe24a1812bdaa3e69a9af083c52",
+    "src/lib/insights.ts": "sha256:4be0b4824a9e5a36ac0ce19f6893115afe0db5ea7c43dc11cf1d36c8b4987c16",
     "src/lib/level.ts": "sha256:5cd438719cfcc50d66dfd2fe2adcd879e6104e9884c1b085f338bfc5f8a4ef5d",
     "src/lib/progress.ts": "sha256:38d46a680627047fc1ec0ea56898e2808b0ba67a878f6b509486e2ada70bc5d0",
     "src/lib/recurring-dates.ts": "sha256:e9bd1edfcdf389896d24737f643fbe0d8e129fb89745f4a299d34bb0eb1656c4",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
+    "src/lib/weather.ts": "sha256:46020383d33230e806955cf1ed31eca3a005d319da84f2faa945426fe026b9c8",
     "src/lib/yearReview.ts": "sha256:37eaa0f216865987e5424615bc5cb83eac9dc305f02e98a1df7616f735b38036",
     "src/lib/yearReviewSlides.ts": "sha256:2e26107db542eb9a19ecf8111e32f5c397285492931a05a422edeea43f8b9a15",
     "src/routes/api/public/account.ts": "sha256:a3636892320904810397fa1c171a2b4bc6df3de8dcd8b087e16f264b159b9133",
@@ -4344,11 +4724,13 @@
     "src/routes/api/public/family-members.ts": "sha256:360c7fd9e058aac0cad0a9fe99dce110d445b040f67a959e7167042cf20775eb",
     "src/routes/api/public/family-setup.ts": "sha256:bfbaa96f84368142795f990d5eeb46801ba161c2298b52e63f9896e2368a6de0",
     "src/routes/api/public/family.ts": "sha256:e0aa5502a5862da4d8191d5393d2ee626974b3f25f1d2e6321488f48e4b6fbe9",
+    "src/routes/api/public/help-questions.ts": "sha256:77c65cb5e0e8e7925ab73a6a2e84f547403580d53eceabaf667e3a0ef84f684a",
     "src/routes/api/public/holiday.ts": "sha256:4bd6ce06c26d88150f1f811709f467c5f9028f87667da213726cbb44d26c6cd9",
     "src/routes/api/public/homeworks.$id.ts": "sha256:2be8fa9b8acfa8378bafcf8c6e91d90eeffc185d07ae0caf019dff69b24146d3",
     "src/routes/api/public/homeworks.ts": "sha256:b46d99dcaa59e936874556c653d6af86537f097dc9bab1da2dbbd1b215019177",
     "src/routes/api/public/inbox.$id.ts": "sha256:bede7652a44cd0de8923ff67c8c6f79f6d793b9e7f0e9e27dc77079294393699",
     "src/routes/api/public/inbox.ts": "sha256:73178f9db068ec6c0b351c40aeeb7a740adb2af7713c538d8f7b99662249cd91",
+    "src/routes/api/public/insights.ts": "sha256:0d539e2dc2d866e2b529ba8729d419fe4dad2a04fb10116b83c07df366cbae51",
     "src/routes/api/public/links.ts": "sha256:891c27e062fb98a3c57258b3c391e2682ff55691608837472c9ee995fbdf26f3",
     "src/routes/api/public/me.ts": "sha256:f3ecb9053d0fd8b1e5db891547ebf431a083f86b290a434a8d92298c382fdb24",
     "src/routes/api/public/nudges.ts": "sha256:70626b022956dd85552333c05cca771ead28e60e1d0815b843b29b2c0fd1dcfb",
@@ -4359,6 +4741,7 @@
     "src/routes/api/public/tasks.ts": "sha256:aae08222a5e0f483f053f9d1c05419f682c424a8684af261495bc9482fc9cc82",
     "src/routes/api/public/today.ts": "sha256:cbcfc12276710f087d4bb6b5f3eec91a74d6f34e3c1487075adeb28dffb5e209",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
+    "src/routes/api/public/weather.ts": "sha256:89bc63974725e5778ae584175af8a8be5fb5b288c7ff335ba5303eb12726cde6",
     "src/routes/api/public/week.ts": "sha256:203a644e31528ec83f402ff8821280cd4eeb8b5a179230408ea5c4f64d994eb6",
     "src/routes/api/public/year-review.ts": "sha256:6f578064fc9c5faae87d4934d9664d800270a2987db5f4b23860207c56e88b70",
     "src/types/homework.ts": "sha256:614f2cfbea70a613e58cfab3a44d361c83e7dfb3abf5cd1eb6b967f600869f5e"
