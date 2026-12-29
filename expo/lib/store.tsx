@@ -3,8 +3,10 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 
 import {
   ApiError,
+  createActivity as apiCreateActivity,
   createChild as apiCreateChild,
   createHomework as apiCreateHomework,
+  deleteActivity as apiDeleteActivity,
   deleteHomework as apiDeleteHomework,
   getMe,
   getToday,
@@ -202,6 +204,17 @@ interface AppContextValue {
     studyPlan?: { title: string; date: string }[];
   }) => Promise<void>;
   removeHomework: (id: string) => Promise<void>;
+  addActivity: (input: {
+    childId: string;
+    title: string;
+    emoji: string;
+    /** 0 = Sunday … 6 = Saturday. */
+    weekdays: number[];
+    specificDate?: string;
+    startTime?: string;
+  }) => Promise<void>;
+  /** Throws when the signed-in person may not remove it (a child). */
+  removeActivity: (id: string) => Promise<void>;
   addChild: (name: string, color: string) => Promise<void>;
   clearDemo: () => void;
 }
@@ -452,6 +465,43 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [isSignedIn],
   );
 
+  const addActivity: AppContextValue["addActivity"] = useCallback(
+    async (input) => {
+      if (isSignedIn) {
+        await apiCreateActivity(input);
+        await refresh();
+        return;
+      }
+      const todayStr = isoDate(0);
+      const onToday = input.specificDate ? input.specificDate === todayStr : input.weekdays.includes(new Date().getDay());
+      if (!onToday) return;
+      setActivities((prev) => [
+        ...prev,
+        {
+          id: `local-act-${Date.now()}`,
+          childId: input.childId,
+          title: input.title,
+          emoji: input.emoji,
+          startTime: input.startTime ?? null,
+          endTime: null,
+          weekdays: input.weekdays,
+          specificDate: input.specificDate ?? null,
+          packItems: [],
+        },
+      ]);
+    },
+    [isSignedIn, refresh],
+  );
+
+  const removeActivity = useCallback(
+    async (id: string) => {
+      if (isSignedIn) await apiDeleteActivity({ id });
+      setActivities((prev) => prev.filter((a) => a.id !== id));
+      setPackItems((prev) => prev.filter((p) => !p.id.includes(id)));
+    },
+    [isSignedIn],
+  );
+
   const addChild = useCallback(
     async (name: string, color: string) => {
       if (isSignedIn) {
@@ -503,6 +553,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     togglePacked,
     addHomework,
     removeHomework,
+    addActivity,
+    removeActivity,
     addChild,
     clearDemo,
   };

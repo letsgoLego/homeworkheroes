@@ -108,6 +108,16 @@ export default function RootLayout() {
                           }}
                         />
                         <Stack.Screen
+                          name="activity"
+                          options={{
+                            headerShown: true,
+                            title: "Ny aktivitet",
+                            presentation: "formSheet",
+                            sheetAllowedDetents: "fitToContents",
+                            sheetGrabberVisible: true,
+                          }}
+                        />
+                        <Stack.Screen
                           name="homework/[id]"
                           options={{ headerShown: true, title: "Läxa" }}
                         />

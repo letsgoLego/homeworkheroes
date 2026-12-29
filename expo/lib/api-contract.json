@@ -294,6 +294,151 @@
       }
     },
     {
+      "name": "createActivity",
+      "method": "POST",
+      "path": "/api/public/activities",
+      "file": "src/routes/api/public/activities.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "childId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "emoji": {
+            "type": "string",
+            "maxLength": 8
+          },
+          "weekdays": {
+            "default": [],
+            "maxItems": 7,
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 6
+            }
+          },
+          "specificDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "startTime": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "endTime": {
+            "type": "string",
+            "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$"
+          },
+          "packItems": {
+            "maxItems": 20,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 80
+            }
+          }
+        },
+        "required": [
+          "childId",
+          "title"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "childId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "title": {
+            "type": "string"
+          },
+          "emoji": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "startTime": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "endTime": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "weekdays": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "specificDate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "packItems": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "childId",
+          "title",
+          "emoji",
+          "startTime",
+          "endTime",
+          "weekdays",
+          "specificDate",
+          "packItems"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "createChild",
       "method": "POST",
       "path": "/api/public/family",
@@ -501,6 +646,40 @@
           "dueDate",
           "completed",
           "bringToSchool"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "deleteActivity",
+      "method": "DELETE",
+      "path": "/api/public/activities/$id",
+      "file": "src/routes/api/public/activities.$id.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "deleted"
         ],
         "additionalProperties": false
       }
@@ -1609,6 +1788,8 @@
     "src/lib/coach-day-load.ts": "sha256:05a9864b74e0d538273b84622c823c3ca3071d2effc48968cd7f4261b0569450",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/routes/api/public/account.ts": "sha256:a3636892320904810397fa1c171a2b4bc6df3de8dcd8b087e16f264b159b9133",
+    "src/routes/api/public/activities.$id.ts": "sha256:4a5b22f4d5aeab416207c09ecc9c442c61b2d0deeb504adbd2dae12d39da14f3",
+    "src/routes/api/public/activities.ts": "sha256:1e12949cbeaee776c9668585b86a8ce962c5659acf9f6d70928a7037c2f180d6",
     "src/routes/api/public/coach.ts": "sha256:cc2fbe6d376e4f45ccf9ca2efd10967049012bb415c7dbe7419c12daf5a8f464",
     "src/routes/api/public/family.ts": "sha256:e0aa5502a5862da4d8191d5393d2ee626974b3f25f1d2e6321488f48e4b6fbe9",
     "src/routes/api/public/homeworks.$id.ts": "sha256:16424642724ee2688d4ee89fc45426d165a68c44a49c9ec6e23acfca64868aee",

@@ -36,9 +36,12 @@ export default function TodayScreen() {
     refresh,
     toggleTask,
     snoozeTask,
+    removeActivity,
     clearDemo,
   } = useAppStore();
   const [refreshing, setRefreshing] = useState(false);
+  // The activity whose removal waits for a second tap.
+  const [confirmRemoveId, setConfirmRemoveId] = useState<string | null>(null);
 
   const filteredTasks = useMemo(
     () => (selectedChildId ? tasks.filter((t) => t.childId === selectedChildId) : tasks),
@@ -85,6 +88,21 @@ export default function TodayScreen() {
       toast.show({ message: `Flyttade "${item.homeworkTitle}" till i morgon` });
     },
     [snoozeTask, toast],
+  );
+
+  const handleRemoveActivity = useCallback(
+    async (id: string) => {
+      setConfirmRemoveId(null);
+      try {
+        await removeActivity(id);
+        void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+        toast.show({ message: "Aktiviteten togs bort" });
+      } catch {
+        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+        toast.show({ message: "Bara en förälder kan ta bort aktiviteten" });
+      }
+    },
+    [removeActivity, toast],
   );
 
   const header = (
@@ -168,25 +186,68 @@ export default function TodayScreen() {
         </View>
       ) : null}
 
-      {filteredActivities.length > 0 ? (
-        <View className="gap-stack">
+      <View className="gap-stack">
+        <View className="flex-row items-center justify-between">
           <Text className="text-xs font-semibold uppercase text-muted-foreground">Aktiviteter idag</Text>
-          {filteredActivities.map((act) => (
-            <View key={act.id} className="flex-row items-center gap-item rounded-card bg-card px-inset py-item">
-              <Text className="text-xl">{act.emoji ?? "📅"}</Text>
-              <View className="flex-1">
-                <Text className="text-base font-semibold text-foreground">{act.title}</Text>
-                {act.startTime ? (
-                  <Text className="text-sm text-muted-foreground">
-                    {act.startTime}
-                    {act.endTime ? `–${act.endTime}` : ""}
-                  </Text>
-                ) : null}
-              </View>
-            </View>
-          ))}
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push("/activity")}
+            className="min-h-[44px] flex-row items-center gap-inline px-2"
+          >
+            <SymbolView {...symbolProps("plus.circle")} size={18} tintColor={c.primary} />
+            <Text className="text-sm font-semibold text-primary">Ny aktivitet</Text>
+          </Pressable>
         </View>
-      ) : null}
+        {filteredActivities.length === 0 ? (
+          <Text className="text-sm text-muted-foreground">Inga aktiviteter idag.</Text>
+        ) : null}
+        {filteredActivities.map((act) => (
+          <View key={act.id} className="flex-row items-center gap-item rounded-card bg-card px-inset py-item">
+            <Text className="text-xl">{act.emoji ?? "📅"}</Text>
+            <View className="flex-1">
+              <Text className="text-base font-semibold text-foreground">{act.title}</Text>
+              {confirmRemoveId === act.id ? (
+                <Text className="text-sm text-muted-foreground">
+                  {act.specificDate ? "Ta bort aktiviteten?" : "Ta bort alla veckor?"}
+                </Text>
+              ) : act.startTime ? (
+                <Text className="text-sm text-muted-foreground">
+                  {act.startTime.slice(0, 5)}
+                  {act.endTime ? `–${act.endTime.slice(0, 5)}` : ""}
+                </Text>
+              ) : null}
+            </View>
+            {confirmRemoveId === act.id ? (
+              <View className="flex-row items-center gap-stack">
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => setConfirmRemoveId(null)}
+                  className="min-h-[44px] min-w-[44px] items-center justify-center rounded-control bg-secondary px-3"
+                >
+                  <Text className="text-sm font-semibold text-foreground">Avbryt</Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel={`Ja, ta bort ${act.title}`}
+                  onPress={() => void handleRemoveActivity(act.id)}
+                  className="min-h-[44px] min-w-[44px] items-center justify-center rounded-control bg-destructive px-3"
+                >
+                  <Text className="text-sm font-semibold text-destructive-foreground">Ta bort</Text>
+                </Pressable>
+              </View>
+            ) : (
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`Ta bort ${act.title}`}
+                onPress={() => setConfirmRemoveId(act.id)}
+                className="min-h-[44px] min-w-[44px] items-center justify-center px-2"
+              >
+                <Text className="text-sm text-muted-foreground">Ta bort</Text>
+              </Pressable>
+            )}
+          </View>
+        ))}
+      </View>
 
       <View className="flex-row items-center justify-between pt-stack">
         <Text className="text-xs font-semibold uppercase text-muted-foreground">Dagens pluggpass</Text>

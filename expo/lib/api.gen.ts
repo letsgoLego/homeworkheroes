@@ -83,6 +83,37 @@ export function askPluggcoach(input: AskPluggcoachInput): Promise<AskPluggcoachO
   return api.post<AskPluggcoachOutput>(`/api/public/coach`, input);
 }
 
+export interface CreateActivityInput {
+  childId: string;
+  title: string;
+  emoji?: string;
+  /**
+   * @maxItems 7
+   */
+  weekdays?: number[];
+  specificDate?: string;
+  startTime?: string;
+  endTime?: string;
+  /**
+   * @maxItems 20
+   */
+  packItems?: string[];
+}
+export interface CreateActivityOutput {
+  id: string;
+  childId: string;
+  title: string;
+  emoji: string | null;
+  startTime: string | null;
+  endTime: string | null;
+  weekdays: number[];
+  specificDate: string | null;
+  packItems: string[];
+}
+export function createActivity(input: CreateActivityInput): Promise<CreateActivityOutput> {
+  return api.post<CreateActivityOutput>(`/api/public/activities`, input);
+}
+
 export interface CreateChildInput {
   name: string;
   color?: string;
@@ -134,6 +165,17 @@ export interface CreateHomeworkOutput {
 }
 export function createHomework(input: CreateHomeworkInput): Promise<CreateHomeworkOutput> {
   return api.post<CreateHomeworkOutput>(`/api/public/homeworks`, input);
+}
+
+export interface DeleteActivityInput {
+  id: string;
+}
+export interface DeleteActivityOutput {
+  deleted: boolean;
+}
+export function deleteActivity(input: DeleteActivityInput): Promise<DeleteActivityOutput> {
+  const { id, ...rest } = input;
+  return api.delete<DeleteActivityOutput>(`/api/public/activities/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
 export interface DeleteHomeworkInput {

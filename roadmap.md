@@ -3,7 +3,7 @@
 ## Öppna uppgifter
 - [ ] **SEO-uppföljning (väntar på tid)** — Från ca 19 okt–2 nov 2026: mät i Search Console hur positioner/klick rört sig efter SEO-publiceringen (läxloggen-guiden, stärkta sidor, rubrikfix). Nyckelord: "läxhjälp", "läxloggen", "hjälp med läxor", läxor åk 1–3, läxplanering. Därefter steg 2: externa länkar från skolor, lokala medier och föräldranätverk. Blockerare: tiden (2–4 veckor sedan publicering 5 okt 2026).
 - [ ] **Mobilappen lik webben** — Ägarens krav: appen ska likna webben på alla sätt som går. Klart: Idag, Vecka, Packa, Familj, Ny läxa, Pluggcoachen (text), inloggning med e-post/användarnamn, kontoradering, samma regler som webben för avbockning, skjut upp, aktivitetsdagar och packlistans dag. Kvar, i den här ordningen:
-  1. Lägg till aktivitet, extra-uppgift, återkommande läxa och återkommande packsak; redigera läxa och pluggpass.
+  1. Extra-uppgift, återkommande läxa och återkommande packsak; redigera läxa, pluggpass och aktivitet (sluttid, packsaker, hoppa över en dag). Klart: lägg till och ta bort aktivitet.
   2. Poäng, sviter och "perfekt dag"; Lov-läge; årsåterblick.
   3. Inkorgen (förälder skickar läxa, barnet planerar) och puffar.
   4. Familjens konton (roller, blockera, lösenord), QR-koppling av barnets enhet, gå med i familj, skapa konto, glömt lösenord, onboarding.
@@ -11,5 +11,5 @@
   6. Insikter för föräldrar, Profil, väder på Packa, hjälpknappen.
   7. Pluggcoachen: fota läxan och spela in röst (kräver ny appversion).
   8. Notiser från servern (det som faktiskt är ogjort/nytt) i stället för fasta klockslag.
-- [ ] **Premium via Apple (väntar på ägaren)** — Krav: köp i appen via Apple; betalt på webben ger Premium i appen och tvärtom. Webb → app fungerar redan (samma familj). Kvar: köp i appen, som behöver Apple Developer-konto, prenumerationen upplagd i App Store Connect och en köptjänst (RevenueCat) vars nyckel läggs in; därefter servern som skriver Premium på familjen vid Apple-köp. Inga länkar till webbkassan i appen (Apples regel).
+- [ ] **Premium via Apple (väntar på ägaren)** — Ägaren har inget Apple Developer-konto än (svar 29 dec 2026). Krav: köp i appen via Apple; betalt på webben ger Premium i appen och tvärtom. Webb → app fungerar redan (samma familj). Kvar: köp i appen, som behöver Apple Developer-konto, prenumerationen upplagd i App Store Connect och en köptjänst (RevenueCat) vars nyckel läggs in; därefter servern som skriver Premium på familjen vid Apple-köp. Inga länkar till webbkassan i appen (Apples regel).
 - [ ] **Notiser på webben efter uppgraderingen** — Den som hade notiser påslagna i webbläsaren behöver slå på dem igen efter publicering; pröva på en riktig iPhone.
