@@ -28,6 +28,9 @@ export const Route = createFileRoute("/api/public/homeworks/$id")({
             .select("id, child_id, title, subject, homework_type, description, due_date, completed, bring_to_school")
             .eq("id", input.id)
             .maybeSingle();
+          if (error?.message?.includes("free_homework_limit")) {
+            throw apiError(402, "Gratisgränsen på 3 aktiva läxor per barn är nådd.");
+          }
           if (error) throw error;
           if (!hw) throw apiError(404, "Läxan hittades inte.");
 

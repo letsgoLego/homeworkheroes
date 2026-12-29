@@ -156,6 +156,7 @@ export default function RootLayout() {
                             sheetGrabberVisible: true,
                           }}
                         />
+                        <Stack.Screen name="premium" options={{ headerShown: true, title: "Premium" }} />
                         <Stack.Screen name="progress" options={{ headerShown: true, title: "Min progress" }} />
                         <Stack.Screen name="holiday" options={{ headerShown: true, title: "Lov-läge" }} />
                         <Stack.Screen name="year-review" options={{ headerShown: false, presentation: "fullScreenModal" }} />

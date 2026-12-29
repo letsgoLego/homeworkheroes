@@ -455,14 +455,26 @@ export function useFamily() {
       title: `Övningspass ${index + 1}`,
       task_date: format(addDays(today, d), 'yyyy-MM-dd'),
     }));
+    // Reopen the homework first: on the free plan it can be refused, and then no sessions should be added.
+    const { error: reopenError } = await supabase.from('homework')
+      .update({ needs_more_practice: true, completed: false, completed_at: null })
+      .eq('id', homeworkId);
+    if (reopenError?.message?.includes('free_homework_limit')) {
+      toast.error('Gratisplanen rymmer 3 aktiva läxor per barn', {
+        description: 'Bocka av en annan läxa först eller uppgradera till Premium.',
+        action: { label: 'Premium', onClick: () => window.location.assign('/family') },
+      });
+      return false;
+    }
+    if (reopenError) {
+      toast.error('Kunde inte schemalägga övning');
+      return false;
+    }
     const { error: tasksError } = await supabase.from('study_tasks').insert(tasks);
     if (tasksError) {
       toast.error('Kunde inte schemalägga övning');
       return false;
     }
-    await supabase.from('homework')
-      .update({ needs_more_practice: true, completed: false, completed_at: null })
-      .eq('id', homeworkId);
     toast.success('Övningspass schemalagda! 📖');
     invalidateHomework();
     return true;
@@ -590,7 +602,13 @@ export function useFamily() {
       .from('homework')
       .update({ completed, completed_at: completed ? new Date().toISOString() : null })
       .eq('id', homeworkId);
-    if (error) {
+    if (error?.message?.includes('free_homework_limit')) {
+      toast.error('Gratisplanen rymmer 3 aktiva läxor per barn', {
+        description: 'Bocka av en annan läxa först eller uppgradera till Premium.',
+        action: { label: 'Premium', onClick: () => window.location.assign('/family') },
+      });
+      invalidateHomework();
+    } else if (error) {
       toast.error('Kunde inte uppdatera läxa');
       invalidateHomework();
     }

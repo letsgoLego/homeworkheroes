@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SymbolView } from "expo-symbols";
 
 import { Chip } from "@/components/app/Chip";
+import { PremiumNudge } from "@/components/app/PremiumNudge";
 import { Toggle } from "@/components/native";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -14,6 +15,7 @@ import { useToast } from "@/components/ui/Toast";
 import { ApiError, sendHomeworkToChild } from "@/lib/api.gen";
 import { HOMEWORK_TYPE_OPTIONS, SUBJECT_OPTIONS, type HomeworkType, type SubjectKey } from "@/lib/homework-labels";
 import { AFTER_SHEET, celebrate } from "@/lib/celebrate";
+import { atFreeLimit } from "@/lib/premium";
 import { isoDate, useAppStore } from "@/lib/store";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
@@ -23,7 +25,7 @@ export default function AddHomeworkScreen() {
   const insets = useSafeAreaInsets();
   const c = useThemeColors();
   const toast = useToast();
-  const { childrenList, addHomework, isSignedIn, role, refresh } = useAppStore();
+  const { childrenList, addHomework, isSignedIn, isPremium, homeworks, inbox, role, refresh } = useAppStore();
   // A parent can send the homework to the child's inbox, where the child picks the days.
   const canSend = isSignedIn && role !== "child";
   const [sendToChild, setSendToChild] = useState(false);
@@ -39,6 +41,9 @@ export default function AddHomeworkScreen() {
   const [recWeeks, setRecWeeks] = useState(4);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
+  // The server said the free plan is full; the nudge also shows as soon as the app can tell.
+  const [limitHit, setLimitHit] = useState(false);
+  const showNudge = limitHit || (isSignedIn && atFreeLimit({ isPremium, childId, homeworks, inbox }));
 
   const handleSave = async () => {
     const trimmed = title.trim();
@@ -55,6 +60,7 @@ export default function AddHomeworkScreen() {
       return;
     }
     setFormError(null);
+    setLimitHit(false);
     setSaving(true);
     try {
       const dueDate = isoDate(recurring ? recWeeks * 7 : dueOffset);
@@ -84,11 +90,8 @@ export default function AddHomeworkScreen() {
       toast.show({ message: "Läxan sparades" });
       router.back();
     } catch (e) {
-      setFormError(
-        e instanceof ApiError && e.status === 402
-          ? "Gratisplanen rymmer 3 aktiva läxor per barn. Bocka av en läxa först."
-          : "Kunde inte spara läxan just nu.",
-      );
+      if (e instanceof ApiError && e.status === 402) setLimitHit(true);
+      else setFormError("Kunde inte spara läxan just nu.");
     } finally {
       setSaving(false);
     }
@@ -271,6 +274,7 @@ export default function AddHomeworkScreen() {
           </View>
         ) : null}
 
+        {showNudge ? <PremiumNudge childName={childrenList.find((ch) => ch.id === childId)?.name} /> : null}
         {formError ? <Text className="text-sm text-destructive">{formError}</Text> : null}
 
         <Button disabled={saving} onPress={() => void handleSave()} className="mt-stack min-h-[52px]">

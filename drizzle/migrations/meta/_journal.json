@@ -71,6 +71,13 @@
       "when": 1797936892627,
       "tag": "0009_security_hardening_roles_blocked_children",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1798579941647,
+      "tag": "0010_free_homework_limit_on_reopen",
+      "breakpoints": true
     }
   ]
 }

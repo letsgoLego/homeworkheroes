@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/Input";
 import { Owl } from "@/components/app/Owl";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
+import { PremiumNudge } from "@/components/app/PremiumNudge";
 import { ApiError, askPluggcoach, type AskPluggcoachOutput } from "@/lib/api.gen";
 import { ImagePicker } from "@/lib/camera";
 import { Speech, useSpeechRecognitionEvent } from "@/lib/speech";
@@ -46,6 +47,7 @@ export default function CoachScreen() {
   const [thinking, setThinking] = useState(false);
   const [saving, setSaving] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  const [limitHit, setLimitHit] = useState(false);
   const listRef = useRef<FlatListInstance>(null);
 
   const scrollToEnd = () => requestAnimationFrame(() => listRef.current?.scrollToEnd({ animated: true }));
@@ -163,11 +165,8 @@ export default function CoachScreen() {
       toast.show({ message: "Läxan sparades" });
       router.back();
     } catch (e) {
-      setProblem(
-        e instanceof ApiError && e.status === 402
-          ? "Gratisgränsen på 3 aktiva läxor per barn är nådd."
-          : "Kunde inte spara läxan just nu.",
-      );
+      if (e instanceof ApiError && e.status === 402) setLimitHit(true);
+      else setProblem("Kunde inte spara läxan just nu.");
     } finally {
       setSaving(false);
     }
@@ -275,6 +274,7 @@ export default function CoachScreen() {
         </View>
       ) : null}
 
+      {limitHit ? <PremiumNudge /> : null}
       {problem ? <Text className="text-sm text-destructive">{problem}</Text> : null}
     </View>
   );

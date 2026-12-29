@@ -5,6 +5,7 @@ import { useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { PushButton } from "@/components/app/PushButton";
 import { Toggle } from "@/components/native";
 import { NotificationPrimer } from "@/components/os/NotificationPrimer";
 import { Button } from "@/components/ui/Button";
@@ -107,6 +108,9 @@ export default function FamilyScreen() {
               <Text className="text-sm font-semibold text-primary">{isSignedIn ? "Konto" : "Logga in"}</Text>
             </Pressable>
           </View>
+          {isSignedIn && !isPremium && role !== "child" && !needsFamily ? (
+            <PushButton tone="primary" icon="crown" label="Bli Premium" onPress={() => router.push("/premium")} />
+          ) : null}
           {inviteCode ? (
             <Text className="text-xs text-muted-foreground">Inbjudningskod för partner: {inviteCode}</Text>
           ) : null}
