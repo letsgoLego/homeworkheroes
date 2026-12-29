@@ -1,0 +1,36 @@
+{
+  "configVersion": 0,
+  "apple": {
+    "info": {
+      "en-US": {
+        "title": "Läxhjälp: läxor & plugg",
+        "subtitle": "Planera pluggpass för hela fam",
+        "description": "Läxhjälp gör kvällarna lugnare. Samla barnens läxor, prov och aktiviteter på ett ställe och se direkt vad som ska göras och när.\n\nBeskriv läxan med egna ord så hjälper Pluggcoachen dig att fylla i uppgifterna och planera pluggpassen. Välj ämne, vad som ska tränas på och när det ska vara klart.\n\nSkapa en familj och bjud in dem du vill. Följ alla barn i veckovyn, se vad som är planerat idag och skicka en puff när en läxa behöver påminnas om.\n\nGör plugget roligare med poäng, sviter och Lov-läge för skollov. Barnen ser sin egen progress, och Föräldrakollen ger dig översikt.\n\nMed Insikter ser du vilka veckodagar och ämnen som fungerar bra och var det tar emot. Återkommande packsaker hjälper er att komma ihåg gympakläder och annat som ska med.\n\nNotiser på telefonen påminner i rätt tid. Logga in med Google och kom igång på några minuter.",
+        "keywords": [
+          "skola",
+          "barn",
+          "prov",
+          "påminnelse",
+          "förälder",
+          "schema",
+          "vecka",
+          "packlista",
+          "poäng",
+          "coach",
+          "studier",
+          "familj"
+        ],
+        "promoText": ""
+      }
+    }
+  },
+  "play": {
+    "info": {
+      "en-US": {
+        "title": "Läxhjälp: läxor och plugg",
+        "shortDescription": "Planera läxor, prov och pluggpass för barnen med hjälp av Pluggcoachen.",
+        "fullDescription": "Läxhjälp är appen som ger familjen koll på skolveckan. Här samlas barnens läxor, prov och aktiviteter, så att alla ser vad som ska göras och när.\n\nBeskriv uppgiften med egna ord, så fyller Pluggcoachen i detaljerna och föreslår hur arbetet kan delas upp i pluggpass. Du anger barn, ämne, vad som ska tränas på och när det ska vara klart. Passen kan du ändra eller ta bort när som helst.\n\nSkapa en familj eller gå med i en befintlig. Som förälder ser du alla barn i en gemensam översikt, kan hantera konton i familjen och skicka en puff när en läxa behöver uppmärksamhet. Veckovyn visar dagarna framåt, och du kan snabbt hoppa tillbaka till idag.\n\nFör att göra plugget mer motiverande finns poäng, sviter och en firande-känsla när en dag blir perfekt. Under skollov kan Lov-läget hålla rutinerna igång med egna mål. Barnen ser sin egen progress, medan Föräldrakollen ger vuxna en tydlig bild av läget.\n\nI Insikter får ni se vilka veckodagar och ämnen som fungerar bra och var det tar emot. Det gör det lättare att planera smartare inför nästa vecka och inför prov.\n\nMed återkommande packsaker glömmer ni inte gymkläder, instrument eller annat som ska med till skolan. Notiser på telefonen påminner i rätt tid.\n\nDu loggar in med Google och kommer igång direkt. Appen har en integritetspolicy och du kan nå supporten med frågor direkt i appen, så får du svar via e-post. Årsåterblicken sammanfattar läsåret och kan delas med vänner.\n\nLäxhjälp passar familjer som vill ha ordning, motivation och färre diskussioner vid köksbordet."
+      }
+    }
+  }
+}
