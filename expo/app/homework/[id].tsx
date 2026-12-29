@@ -1,4 +1,6 @@
 import * as Haptics from "expo-haptics";
+import { useEffect, useState } from "react";
+import { getHomework, type GetHomeworkOutput } from "@/lib/api.gen";
 import { subjectLabel, typeLabel } from "@/lib/homework-labels";
 import { router, useLocalSearchParams } from "expo-router";
 import { SymbolView } from "expo-symbols";
@@ -18,11 +20,41 @@ export default function HomeworkDetailScreen() {
   const c = useThemeColors();
   const insets = useSafeAreaInsets();
   const toast = useToast();
-  const { homeworks, tasks, childrenList, toggleTask, removeHomework } = useAppStore();
+  const { homeworks, tasks, childrenList, isSignedIn, toggleTask, removeHomework } = useAppStore();
 
-  const hw = homeworks.find((h) => h.id === id);
-  const hwTasks = tasks.filter((t) => t.homeworkId === id);
+  // The homework's own page reads the whole homework with every session, also
+  // sessions on later days and homework that is overdue or finished.
+  const [remote, setRemote] = useState<GetHomeworkOutput | null>(null);
+  const [missing, setMissing] = useState(false);
+  useEffect(() => {
+    if (!isSignedIn || !id) return;
+    let alive = true;
+    getHomework({ id })
+      .then((data) => {
+        if (alive) setRemote(data);
+      })
+      .catch(() => {
+        if (alive) setMissing(true);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [id, isSignedIn]);
+
+  const hw = remote?.homework ?? homeworks.find((h) => h.id === id);
+  const hwTasks = remote?.tasks ?? tasks.filter((t) => t.homeworkId === id);
+  const waiting = isSignedIn && !remote && !missing && !hw;
   const child = childrenList.find((ch) => ch.id === hw?.childId);
+
+  if (waiting) {
+    return (
+      <View className="flex-1 gap-item bg-background p-margin">
+        <View className="h-24 rounded-card bg-muted" />
+        <View className="h-14 rounded-card bg-muted" />
+        <View className="h-14 rounded-card bg-muted" />
+      </View>
+    );
+  }
 
   if (!hw) {
     return (
@@ -72,8 +104,14 @@ export default function HomeworkDetailScreen() {
               accessibilityRole="checkbox"
               accessibilityState={{ checked: t.completed }}
               onPress={() => {
-                void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                void toggleTask(t.id);
+                if (t.completed) void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                else void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                setRemote((prev) =>
+                  prev
+                    ? { ...prev, tasks: prev.tasks.map((x) => (x.id === t.id ? { ...x, completed: !t.completed } : x)) }
+                    : prev,
+                );
+                void toggleTask(t.id, !t.completed);
               }}
               className="min-h-[52px] flex-row items-center gap-item rounded-card bg-card px-inset py-item"
             >

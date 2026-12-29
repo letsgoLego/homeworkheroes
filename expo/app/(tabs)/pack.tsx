@@ -21,7 +21,7 @@ const SOURCE_LABEL: Record<string, string> = {
 export default function PackScreen() {
   const c = useThemeColors();
   const insets = useSafeAreaInsets();
-  const { packItems, packedIds, togglePacked, selectedChildId } = useAppStore();
+  const { packItems, packLabel, packedIds, togglePacked, selectedChildId } = useAppStore();
 
   const items = useMemo(
     () => (selectedChildId ? packItems.filter((p) => p.childId === selectedChildId) : packItems),
@@ -51,14 +51,14 @@ export default function PackScreen() {
                   : `${doneCount} av ${items.length} packade`}
             </Text>
             <Text className="text-sm text-muted-foreground">
-              Saker från dagens aktiviteter, läxor och återkommande skolschema.
+              Till skolan {packLabel}: saker från aktiviteter, läxor och återkommande skolschema.
             </Text>
           </View>
         }
         ListEmptyComponent={
           <View className="items-center gap-item rounded-card bg-card p-group">
             <SymbolView {...symbolProps("checklist")} size={40} tintColor={c.primary} />
-            <Text className="text-center text-base font-semibold text-foreground">Inget extra att packa idag</Text>
+            <Text className="text-center text-base font-semibold text-foreground">Inget extra att packa {packLabel}</Text>
           </View>
         }
         renderItem={({ item }) => {
@@ -68,7 +68,8 @@ export default function PackScreen() {
               accessibilityRole="checkbox"
               accessibilityState={{ checked: packed }}
               onPress={() => {
-                void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                if (packed) void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                else void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
                 togglePacked(item.id);
               }}
               className="min-h-[56px] flex-row items-center gap-item rounded-card bg-card px-inset py-item active:opacity-80"

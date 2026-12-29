@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { HOMEWORK_TYPE_OPTIONS, SUBJECT_OPTIONS, type HomeworkType, type SubjectKey } from "@/lib/homework-labels";
+import { success } from "@/lib/haptics";
 import { isoDate, useAppStore } from "@/lib/store";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
@@ -43,6 +44,7 @@ export default function AddHomeworkScreen() {
       const dueDate = isoDate(dueOffset);
       const studyDates = homeworkType === "forhor" && dueOffset >= 3 ? [isoDate(0), isoDate(1), isoDate(dueOffset - 1)] : [isoDate(0)];
       await addHomework({ childId, title: trimmed, subject, homeworkType, dueDate, studyDates });
+      success();
       toast.show({ message: "Läxan sparades" });
       router.back();
     } catch {

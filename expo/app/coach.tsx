@@ -10,6 +10,7 @@ import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { ApiError, askPluggcoach, type AskPluggcoachOutput } from "@/lib/api.gen";
 import { isSubjectKey, subjectLabel, typeLabel } from "@/lib/homework-labels";
+import { success } from "@/lib/haptics";
 import { isoDate, useAppStore } from "@/lib/store";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
@@ -104,6 +105,7 @@ export default function CoachScreen() {
         ...(card.description ? { description: card.description } : {}),
         ...(card.bringItems.length > 0 ? { bringToSchool: card.bringItems } : {}),
       });
+      success();
       toast.show({ message: "Läxan sparades" });
       router.back();
     } catch (e) {

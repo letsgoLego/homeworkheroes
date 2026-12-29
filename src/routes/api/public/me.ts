@@ -36,7 +36,7 @@ export const Route = createFileRoute("/api/public/me")({
           if (familyId) {
             const { data: fam } = await supabase
               .from("families")
-              .select("name, invite_code, subscription_status, subscription_override")
+              .select("name, invite_code, subscription_status, subscription_override, trial_ends_at")
               .eq("id", familyId)
               .maybeSingle();
             if (fam) {
@@ -46,7 +46,11 @@ export const Route = createFileRoute("/api/public/me")({
                 fam.subscription_status === "active" ||
                 fam.subscription_status === "trialing" ||
                 fam.subscription_override === "gifted" ||
-                fam.subscription_override === "premium";
+                fam.subscription_override === "premium" ||
+                // The free Premium months from the offer, same rule as the web app.
+                (fam.subscription_override === "trial" &&
+                  !!fam.trial_ends_at &&
+                  new Date(fam.trial_ends_at) > new Date());
             }
           }
 

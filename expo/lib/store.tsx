@@ -8,6 +8,7 @@ import {
   deleteHomework as apiDeleteHomework,
   getMe,
   getToday,
+  getWeek,
   updateStudyTask,
   type GetMeOutput,
   type GetTodayOutput,
@@ -16,6 +17,7 @@ import { getAccessToken } from "./api-auth";
 import type { HomeworkType, SubjectKey } from "./homework-labels";
 import { isBackendAvailable } from "./lovable-api";
 import { reminders } from "./notifications";
+import { packDay, ticksFor } from "./pack-day";
 import { useSession } from "./supabase-auth";
 
 export type ChildItem = GetMeOutput["children"][number];
@@ -173,13 +175,20 @@ interface AppContextValue {
   overdueTasks: TaskItem[];
   homeworks: HomeworkItem[];
   activities: ActivityItem[];
+  /** The coming seven days, for Vecka. */
+  weekTasks: TaskItem[];
+  weekHomeworks: HomeworkItem[];
   packItems: PackItem[];
+  /** "idag" before 12:00, "i morgon" after: the school day the list is for. */
+  packLabel: "idag" | "i morgon";
   packedIds: string[];
   remindersEnabled: boolean;
   setRemindersEnabled: (on: boolean) => void;
   refresh: () => Promise<void>;
-  toggleTask: (taskId: string) => Promise<void>;
-  snoozeTask: (taskId: string) => Promise<void>;
+  /** Pass `completed` for a session the Idag lists do not hold (the homework screen). */
+  toggleTask: (taskId: string, completed?: boolean) => Promise<void>;
+  /** False when tomorrow would be past the homework's date. */
+  snoozeTask: (taskId: string) => Promise<boolean>;
   togglePacked: (packId: string) => void;
   addHomework: (input: {
     childId: string;
@@ -216,6 +225,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [activities, setActivities] = useState<ActivityItem[]>(sample.activities);
   const [packItems, setPackItems] = useState<PackItem[]>(sample.packItems);
   const [packedIds, setPackedIds] = useState<string[]>([]);
+  const [weekTasks, setWeekTasks] = useState<TaskItem[]>(sample.tasks);
+  const [weekHomeworks, setWeekHomeworks] = useState<HomeworkItem[]>(sample.homeworks);
+  const [pack, setPack] = useState(() => packDay(new Date()));
+  const packDateRef = useRef(pack.date);
   const [remindersEnabled, setRemindersEnabledState] = useState(false);
 
   // Keep OS daily reminders synced with user toggle.
@@ -233,15 +246,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
     AsyncStorage.getItem(STORAGE_KEY)
       .then((raw) => {
         if (!raw) return;
-        const parsed = JSON.parse(raw) as { packedIds?: string[]; remindersEnabled?: boolean };
-        if (Array.isArray(parsed.packedIds)) setPackedIds(parsed.packedIds);
+        const parsed = JSON.parse(raw) as { packedDate?: string; packedIds?: string[]; remindersEnabled?: boolean };
+        setPackedIds(ticksFor({ ...(parsed.packedDate ? { date: parsed.packedDate } : {}), ...(parsed.packedIds ? { ids: parsed.packedIds } : {}) }, packDay(new Date()).date));
         if (typeof parsed.remindersEnabled === "boolean") setRemindersEnabledState(parsed.remindersEnabled);
       })
       .catch(() => {});
   }, []);
 
   const persistPrefs = useCallback((nextPacked: string[], nextRem: boolean) => {
-    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify({ packedIds: nextPacked, remindersEnabled: nextRem })).catch(() => {});
+    AsyncStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ packedDate: packDay(new Date()).date, packedIds: nextPacked, remindersEnabled: nextRem }),
+    ).catch(() => {});
   }, []);
 
   const setRemindersEnabled = useCallback(
@@ -272,7 +288,20 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setLoading(true);
     setError(null);
     try {
-      const [me, today] = await Promise.all([getMe(), getToday({ date: isoDate(0) })]);
+      const todayStr = isoDate(0);
+      const nextPack = packDay(new Date());
+      const [me, today, week, packDayData] = await Promise.all([
+        getMe(),
+        getToday({ date: todayStr }),
+        getWeek({ startDate: todayStr }),
+        nextPack.date === todayStr ? null : getToday({ date: nextPack.date }),
+      ]);
+      // A new packing day starts with nothing ticked.
+      if (packDateRef.current !== nextPack.date) setPackedIds([]);
+      packDateRef.current = nextPack.date;
+      setPack(nextPack);
+      setWeekTasks(week.tasks);
+      setWeekHomeworks(week.homeworks);
       setIsSignedIn(true);
       setIsDemo(false);
       setFamilyName(me.familyName ?? "Min familj");
@@ -283,7 +312,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setOverdueTasks(today.overdueTasks);
       setHomeworks(today.upcomingHomeworks);
       setActivities(today.activities);
-      setPackItems(today.packItems);
+      setPackItems((packDayData ?? today).packItems);
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) {
         setIsSignedIn(false);
@@ -318,35 +347,48 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setTasks(sample.tasks);
     setOverdueTasks([]);
     setHomeworks(sample.homeworks);
+    setWeekTasks(sample.tasks);
+    setWeekHomeworks(sample.homeworks);
     setActivities(sample.activities);
     setPackItems(sample.packItems);
   }, [sessionUserId, refresh, sample]);
 
-  const toggleTask = useCallback(
-    async (taskId: string) => {
-      const target = [...tasks, ...overdueTasks].find((t) => t.id === taskId);
-      if (!target) return;
-      const nextCompleted = !target.completed;
+  const toggleTask: AppContextValue["toggleTask"] = useCallback(
+    async (taskId, completed) => {
+      const target = [...tasks, ...overdueTasks, ...weekTasks].find((t) => t.id === taskId);
+      const nextCompleted = completed ?? (target ? !target.completed : undefined);
+      if (nextCompleted === undefined) return;
       const apply = (list: TaskItem[]) => list.map((t) => (t.id === taskId ? { ...t, completed: nextCompleted } : t));
       setTasks(apply);
       setOverdueTasks(apply);
+      setWeekTasks(apply);
       if (isSignedIn) {
-        await updateStudyTask({ id: taskId, completed: nextCompleted });
+        const result = await updateStudyTask({ id: taskId, completed: nextCompleted });
+        if (result.homeworkCompleted && target) {
+          // The last session finished the homework: it leaves the upcoming list, as on the web.
+          setHomeworks((prev) => prev.filter((h) => h.id !== target.homeworkId));
+          setWeekHomeworks((prev) => prev.map((h) => (h.id === target.homeworkId ? { ...h, completed: true } : h)));
+        }
       }
     },
-    [isSignedIn, overdueTasks, tasks],
+    [isSignedIn, overdueTasks, tasks, weekTasks],
   );
 
-  const snoozeTask = useCallback(
-    async (taskId: string) => {
+  const snoozeTask: AppContextValue["snoozeTask"] = useCallback(
+    async (taskId) => {
       const tomorrow = isoDate(1);
+      const target = [...tasks, ...overdueTasks].find((t) => t.id === taskId);
+      // Same rule as the web: never past the homework's date.
+      if (target && tomorrow > target.dueDate) return false;
       setTasks((prev) => prev.filter((t) => t.id !== taskId));
       setOverdueTasks((prev) => prev.filter((t) => t.id !== taskId));
+      setWeekTasks((prev) => prev.map((t) => (t.id === taskId ? { ...t, snoozedUntil: tomorrow } : t)));
       if (isSignedIn) {
         await updateStudyTask({ id: taskId, snoozedUntil: tomorrow });
       }
+      return true;
     },
-    [isSignedIn],
+    [isSignedIn, overdueTasks, tasks],
   );
 
   const addHomework: AppContextValue["addHomework"] = useCallback(
@@ -370,6 +412,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         bringToSchool: input.bringToSchool ?? [],
       };
       setHomeworks((prev) => [newHw, ...prev]);
+      setWeekHomeworks((prev) => [newHw, ...prev]);
       const todayStr = isoDate(0);
       if (input.studyDates.includes(todayStr) && child) {
         setTasks((prev) => [
@@ -398,7 +441,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const removeHomework = useCallback(
     async (id: string) => {
       setHomeworks((prev) => prev.filter((h) => h.id !== id));
+      setWeekHomeworks((prev) => prev.filter((h) => h.id !== id));
       setTasks((prev) => prev.filter((t) => t.homeworkId !== id));
+      setOverdueTasks((prev) => prev.filter((t) => t.homeworkId !== id));
+      setWeekTasks((prev) => prev.filter((t) => t.homeworkId !== id));
       if (isSignedIn) {
         await apiDeleteHomework({ id });
       }
@@ -423,6 +469,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setTasks([]);
     setOverdueTasks([]);
     setHomeworks([]);
+    setWeekTasks([]);
+    setWeekHomeworks([]);
     setActivities([]);
     setPackItems([]);
   }, []);
@@ -442,7 +490,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     overdueTasks,
     homeworks,
     activities,
+    weekTasks,
+    weekHomeworks,
     packItems,
+    packLabel: pack.label,
     packedIds,
     remindersEnabled,
     setRemindersEnabled,

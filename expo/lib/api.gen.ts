@@ -359,6 +359,7 @@ export interface UpdateStudyTaskOutput {
   id: string;
   completed: boolean;
   snoozedUntil: string | null;
+  homeworkCompleted: boolean;
 }
 export function updateStudyTask(input: UpdateStudyTaskInput): Promise<UpdateStudyTaskOutput> {
   const { id, ...rest } = input;

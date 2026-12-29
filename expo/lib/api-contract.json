@@ -1585,12 +1585,16 @@
                 "type": "null"
               }
             ]
+          },
+          "homeworkCompleted": {
+            "type": "boolean"
           }
         },
         "required": [
           "id",
           "completed",
-          "snoozedUntil"
+          "snoozedUntil",
+          "homeworkCompleted"
         ],
         "additionalProperties": false
       }
@@ -1609,9 +1613,9 @@
     "src/routes/api/public/family.ts": "sha256:e0aa5502a5862da4d8191d5393d2ee626974b3f25f1d2e6321488f48e4b6fbe9",
     "src/routes/api/public/homeworks.$id.ts": "sha256:16424642724ee2688d4ee89fc45426d165a68c44a49c9ec6e23acfca64868aee",
     "src/routes/api/public/homeworks.ts": "sha256:6bcba6b3bc35ea885732e508c9020965f66e65a9cf99f26f5a5ce9bca835c27e",
-    "src/routes/api/public/me.ts": "sha256:746454756474d726bcd1d283175e1c64ed65314a0aadce27004ff934a484c24e",
-    "src/routes/api/public/tasks.$id.ts": "sha256:fd6cf3cfd0650b6e5a81cde7eb50fa8d424737dc0560e84738fd30f1127ee921",
-    "src/routes/api/public/today.ts": "sha256:079022372578d0fe11c1df6f26349b85a50d03e69c299b75eb8926a03a65c0f8",
+    "src/routes/api/public/me.ts": "sha256:f3ecb9053d0fd8b1e5db891547ebf431a083f86b290a434a8d92298c382fdb24",
+    "src/routes/api/public/tasks.$id.ts": "sha256:af8b0c189ed207d1a0332d7ca9707c2718a98e5134a3a67deea05ee25b2abc0f",
+    "src/routes/api/public/today.ts": "sha256:fbc0c52adeeb13dba50aba6966b9365798c1ffcbd5360249584f5d37b135ea6a",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
     "src/routes/api/public/week.ts": "sha256:81bb23e8bb1cfdaf5b0885723694f0f6a496e630c30c4a28ffc1dc6778ee0bdf"
   }

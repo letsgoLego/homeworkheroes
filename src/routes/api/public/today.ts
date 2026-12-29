@@ -2,16 +2,16 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiGet, apiHandlers } from "@/lib/api-route";
+import { activityOnDate } from "@/lib/coach-day-load";
 import { ActivitySchema, HomeworkSchema, PackItemSchema, StudyTaskSchema } from "@/lib/api-schemas/mobile";
 
 function isoDateToday(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
+// Weekdays are stored as 0 = Sunday … 6 = Saturday, the same numbers the web app writes.
 function weekdayNumber(dateStr: string): number {
-  const d = new Date(`${dateStr}T12:00:00Z`);
-  const day = d.getUTCDay();
-  return day === 0 ? 7 : day; // 1=Mon .. 7=Sun
+  return new Date(`${dateStr}T12:00:00Z`).getUTCDay();
 }
 
 export const Route = createFileRoute("/api/public/today")({
@@ -94,16 +94,25 @@ export const Route = createFileRoute("/api/public/today")({
 
           const { data: actRows } = await supabase
             .from("activities")
-            .select("id, child_id, title, emoji, start_time, end_time, weekdays, specific_date, pack_items, excluded_dates")
+            .select("id, child_id, title, emoji, start_time, end_time, weekdays, specific_date, pack_items, excluded_dates, end_date")
             .in("child_id", childIds);
 
           const activities: z.input<typeof ActivitySchema>[] = [];
           const packItems: z.input<typeof PackItemSchema>[] = [];
 
           for (const a of actRows ?? []) {
-            const excluded = a.excluded_dates ?? [];
-            if (excluded.includes(date)) continue;
-            const matchesDate = a.specific_date === date || (a.weekdays ?? []).includes(wd);
+            const matchesDate = activityOnDate(
+              {
+                title: a.title,
+                emoji: a.emoji,
+                startTime: a.start_time,
+                weekdays: a.weekdays ?? [],
+                specificDate: a.specific_date,
+                endDate: a.end_date,
+                excludedDates: a.excluded_dates ?? [],
+              },
+              date,
+            );
             if (!matchesDate) continue;
             activities.push({
               id: a.id,

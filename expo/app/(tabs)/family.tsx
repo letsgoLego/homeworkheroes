@@ -1,3 +1,4 @@
+import { success } from "@/lib/haptics";
 import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useState } from "react";
@@ -44,6 +45,7 @@ export default function FamilyScreen() {
     if (!trimmed) return;
     const color = CHILD_COLORS[childrenList.length % CHILD_COLORS.length] ?? "#159a8e";
     await addChild(trimmed, color);
+    success();
     setNewName("");
     toast.show({ message: `${trimmed} tillagd i familjen` });
   };

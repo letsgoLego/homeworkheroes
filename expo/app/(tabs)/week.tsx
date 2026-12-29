@@ -24,7 +24,7 @@ function buildSevenDays() {
 export default function WeekScreen() {
   const c = useThemeColors();
   const insets = useSafeAreaInsets();
-  const { homeworks, tasks, childrenList, selectedChildId } = useAppStore();
+  const { weekHomeworks: homeworks, weekTasks: tasks, childrenList, selectedChildId } = useAppStore();
   const days = useMemo(() => buildSevenDays(), []);
   const [selectedDay, setSelectedDay] = useState(days[0]?.date ?? isoDate(0));
 

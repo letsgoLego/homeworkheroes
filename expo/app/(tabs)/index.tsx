@@ -65,7 +65,9 @@ export default function TodayScreen() {
 
   const handleToggle = useCallback(
     async (item: TaskItem) => {
-      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      // A firmer tap for checking off, a light one for undoing it.
+      if (item.completed) void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      else void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       await toggleTask(item.id);
     },
     [toggleTask],
@@ -73,8 +75,13 @@ export default function TodayScreen() {
 
   const handleSnooze = useCallback(
     async (item: TaskItem) => {
+      const moved = await snoozeTask(item.id);
+      if (!moved) {
+        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+        toast.show({ message: "Kan inte skjuta upp förbi läxans datum" });
+        return;
+      }
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-      await snoozeTask(item.id);
       toast.show({ message: `Flyttade "${item.homeworkTitle}" till i morgon` });
     },
     [snoozeTask, toast],
