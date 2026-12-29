@@ -1,11 +1,12 @@
 import { Link, router } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Pressable, SectionList, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
+import { getWeek, type GetWeekOutput } from "@/lib/api.gen";
 import { isExam, subjectLabel } from "@/lib/homework-labels";
 import { readable } from "@/lib/layout";
 import { isoDate, useAppStore } from "@/lib/store";
@@ -16,35 +17,104 @@ import { buildWeekDays, WEEK_FILTERS, type WeekFilter } from "@/lib/week-view";
 const WEEKDAYS = ["Söndag", "Måndag", "Tisdag", "Onsdag", "Torsdag", "Fredag", "Lördag"];
 
 const EMPTY: Record<WeekFilter, string> = {
-  all: "Inget planerat de närmaste sju dagarna",
-  inlamning: "Inga inlämningar de närmaste sju dagarna",
-  forhor: "Inga förhör eller prov de närmaste sju dagarna",
+  all: "Inget planerat de här dagarna",
+  inlamning: "Inga inlämningar de här dagarna",
+  forhor: "Inga förhör eller prov de här dagarna",
 };
 
 export default function WeekScreen() {
   const c = useThemeColors();
   const insets = useSafeAreaInsets();
-  const { weekHomeworks, weekTasks, selectedChildId } = useAppStore();
+  const { weekHomeworks, weekTasks, selectedChildId, isSignedIn } = useAppStore();
   const [filter, setFilter] = useState<WeekFilter>("all");
   const today = isoDate(0);
+
+  // Which seven days are shown: 0 is today and six days on, 1 the seven days after that.
+  const [offset, setOffset] = useState(0);
+  const dates = useMemo(() => Array.from({ length: 7 }, (_, i) => isoDate(offset * 7 + i)), [offset]);
+  const startDate = dates[0] ?? today;
+  const [other, setOther] = useState<{ start: string; data: GetWeekOutput | null; failed: boolean } | null>(null);
+
+  const loadOther = useCallback(() => {
+    if (offset === 0 || !isSignedIn) return;
+    let stale = false;
+    setOther({ start: startDate, data: null, failed: false });
+    getWeek({ startDate })
+      .then((data) => {
+        if (!stale) setOther({ start: startDate, data, failed: false });
+      })
+      .catch(() => {
+        if (!stale) setOther({ start: startDate, data: null, failed: true });
+      });
+    return () => {
+      stale = true;
+    };
+  }, [isSignedIn, offset, startDate]);
+  useEffect(() => loadOther(), [loadOther]);
+
+  // Today's seven days come from the store, so ticks made on Idag show here at once.
+  const fetched = offset !== 0 && isSignedIn;
+  const current = fetched && other?.start === startDate ? other : null;
+  const loading = fetched && !current?.data && !current?.failed;
+  const failed = fetched && !!current?.failed;
+  const homeworks = fetched ? (current?.data?.homeworks ?? []) : weekHomeworks;
+  const tasks = fetched ? (current?.data?.tasks ?? []) : weekTasks;
+  const rangeLabel = `${dayMonth(startDate)} – ${dayMonth(dates[6] ?? startDate)}`;
 
   const days = useMemo(
     () =>
       buildWeekDays({
-        dates: Array.from({ length: 7 }, (_, i) => isoDate(i)),
-        homeworks: weekHomeworks,
-        tasks: weekTasks,
+        dates,
+        homeworks,
+        tasks,
         childId: selectedChildId,
         filter,
       }),
-    [filter, selectedChildId, weekHomeworks, weekTasks],
+    [dates, filter, homeworks, selectedChildId, tasks],
   );
 
   const childNameById = useAppChildNames();
   const showChild = !selectedChildId && childNameById.size > 1;
 
   const header = (
-    <View className="flex-row flex-wrap gap-stack pb-stack">
+    <View className="gap-item pb-stack">
+      <View className="flex-row items-center gap-stack">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Föregående sju dagar"
+          onPress={() => setOffset((o) => o - 1)}
+          className="min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-secondary active:opacity-80"
+        >
+          <SymbolView {...symbolProps("chevron.left")} size={18} tintColor={c.foreground} />
+        </Pressable>
+        <View className="flex-1 items-center">
+          <Text className="text-base font-semibold text-foreground" testID="week-range">
+            {rangeLabel}
+          </Text>
+          {offset === 0 ? (
+            <Text className="text-xs text-muted-foreground">Från idag</Text>
+          ) : (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Tillbaka till idag"
+              hitSlop={12}
+              onPress={() => setOffset(0)}
+              className="min-h-[20px] justify-center active:opacity-80"
+            >
+              <Text className="text-xs font-semibold text-primary">Tillbaka till idag</Text>
+            </Pressable>
+          )}
+        </View>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Nästa sju dagar"
+          onPress={() => setOffset((o) => o + 1)}
+          className="min-h-[44px] min-w-[44px] items-center justify-center rounded-full bg-secondary active:opacity-80"
+        >
+          <SymbolView {...symbolProps("chevron.right")} size={18} tintColor={c.foreground} />
+        </Pressable>
+      </View>
+      <View className="flex-row flex-wrap gap-stack">
       {WEEK_FILTERS.map((f) => {
         const active = f.key === filter;
         return (
@@ -67,6 +137,25 @@ export default function WeekScreen() {
           </Pressable>
         );
       })}
+      </View>
+    </View>
+  );
+
+  const empty = loading ? (
+    <View className="mt-item gap-stack" testID="week-loading">
+      <View className="min-h-[60px] rounded-card bg-muted" />
+      <View className="min-h-[60px] rounded-card bg-muted" />
+      <View className="min-h-[60px] rounded-card bg-muted" />
+    </View>
+  ) : failed ? (
+    <View className="mt-item items-center gap-item rounded-card bg-card p-group">
+      <Text className="text-center text-base font-semibold text-foreground">Det gick inte att hämta de här dagarna</Text>
+      <Button onPress={loadOther}>Försök igen</Button>
+    </View>
+  ) : (
+    <View className="mt-item items-center gap-item rounded-card bg-card p-group">
+      <Text className="text-center text-base font-semibold text-foreground">{EMPTY[filter]}</Text>
+      <Button onPress={() => router.push("/add")}>Lägg till läxa</Button>
     </View>
   );
 
@@ -83,12 +172,7 @@ export default function WeekScreen() {
           paddingBottom: insets.bottom + 32,
         }}
         ListHeaderComponent={header}
-        ListEmptyComponent={
-          <View className="mt-item items-center gap-item rounded-card bg-card p-group">
-            <Text className="text-center text-base font-semibold text-foreground">{EMPTY[filter]}</Text>
-            <Button onPress={() => router.push("/add")}>Lägg till läxa</Button>
-          </View>
-        }
+        ListEmptyComponent={empty}
         renderSectionHeader={({ section }) => {
           const d = new Date(`${section.date}T12:00:00Z`);
           const isToday = section.date === today;
@@ -189,6 +273,13 @@ export default function WeekScreen() {
       />
     </View>
   );
+}
+
+/** "29 dec" */
+function dayMonth(day: string): string {
+  return new Intl.DateTimeFormat("sv-SE", { day: "numeric", month: "short", timeZone: "UTC" })
+    .format(new Date(`${day}T12:00:00Z`))
+    .replace(".", "");
 }
 
 function useAppChildNames() {
