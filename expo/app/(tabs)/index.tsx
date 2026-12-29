@@ -498,7 +498,7 @@ export default function TodayScreen() {
                   onPress={() => void handleSnooze(item)}
                   className="min-h-[44px] min-w-[44px] items-center justify-center rounded-control bg-secondary px-2"
                 >
-                  <Text className="text-xs font-semibold text-foreground">I morgon</Text>
+                  <Text className="text-xs font-semibold text-foreground">Zzz</Text>
                 </Pressable>
               ) : null}
             </View>
