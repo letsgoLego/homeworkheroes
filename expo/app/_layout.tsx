@@ -111,6 +111,7 @@ export default function RootLayout() {
                           name="homework/[id]"
                           options={{ headerShown: true, title: "Läxa" }}
                         />
+                        <Stack.Screen name="coach" options={{ headerShown: true, title: "Pluggcoachen" }} />
                         <Stack.Screen
                           name="login"
                           options={{ headerShown: true, title: "Logga in" }}

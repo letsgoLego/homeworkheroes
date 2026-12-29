@@ -15,12 +15,15 @@ export const Route = createFileRoute("/api/public/family")({
         }),
         output: ChildSchema,
         handler: async ({ input, supabase, userId }) => {
-          const { data: roleRow } = await supabase
+          const { data: roleRows } = await supabase
             .from("user_roles")
             .select("family_id, role")
             .eq("user_id", userId)
             .eq("blocked", false)
-            .maybeSingle();
+            .not("family_id", "is", null)
+            .order("created_at", { ascending: true })
+            .limit(1);
+          const roleRow = roleRows?.[0];
           if (!roleRow?.family_id || roleRow.role === "child") {
             throw apiError(403, "Bara en förälder kan lägga till barn.");
           }

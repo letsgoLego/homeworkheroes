@@ -64,6 +64,7 @@ import { Route as TipsUtvecklingssamtalRouteImport } from './routes/tips/utveckl
 import { Route as TipsVeckoplaneringFamiljRouteImport } from './routes/tips/veckoplanering-familj'
 import { Route as VeckobrevAvregistreraRouteImport } from './routes/veckobrev/avregistrera'
 import { Route as ApiPublicAccountRouteImport } from './routes/api/public/account'
+import { Route as ApiPublicCoachRouteImport } from './routes/api/public/coach'
 import { Route as ApiPublicFamilyRouteImport } from './routes/api/public/family'
 import { Route as ApiPublicHomeworksRouteImport } from './routes/api/public/homeworks'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
@@ -354,6 +355,11 @@ const ApiPublicAccountRoute = ApiPublicAccountRouteImport.update({
   path: '/api/public/account',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicCoachRoute = ApiPublicCoachRouteImport.update({
+  id: '/api/public/coach',
+  path: '/api/public/coach',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicFamilyRoute = ApiPublicFamilyRouteImport.update({
   id: '/api/public/family',
   path: '/api/public/family',
@@ -451,6 +457,7 @@ export interface FileRoutesByFullPath {
   '/erbjudande/': typeof ErbjudandeIndexRoute
   '/tips/': typeof TipsIndexRoute
   '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/coach': typeof ApiPublicCoachRoute
   '/api/public/family': typeof ApiPublicFamilyRoute
   '/api/public/homeworks': typeof ApiPublicHomeworksRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
@@ -516,6 +523,7 @@ export interface FileRoutesByTo {
   '/erbjudande': typeof ErbjudandeIndexRoute
   '/tips': typeof TipsIndexRoute
   '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/coach': typeof ApiPublicCoachRoute
   '/api/public/family': typeof ApiPublicFamilyRoute
   '/api/public/homeworks': typeof ApiPublicHomeworksRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
@@ -582,6 +590,7 @@ export interface FileRoutesById {
   '/erbjudande/': typeof ErbjudandeIndexRoute
   '/tips/': typeof TipsIndexRoute
   '/api/public/account': typeof ApiPublicAccountRoute
+  '/api/public/coach': typeof ApiPublicCoachRoute
   '/api/public/family': typeof ApiPublicFamilyRoute
   '/api/public/homeworks': typeof ApiPublicHomeworksRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
@@ -649,6 +658,7 @@ export interface FileRouteTypes {
     | '/erbjudande/'
     | '/tips/'
     | '/api/public/account'
+    | '/api/public/coach'
     | '/api/public/family'
     | '/api/public/homeworks'
     | '/api/public/me'
@@ -714,6 +724,7 @@ export interface FileRouteTypes {
     | '/erbjudande'
     | '/tips'
     | '/api/public/account'
+    | '/api/public/coach'
     | '/api/public/family'
     | '/api/public/homeworks'
     | '/api/public/me'
@@ -779,6 +790,7 @@ export interface FileRouteTypes {
     | '/erbjudande/'
     | '/tips/'
     | '/api/public/account'
+    | '/api/public/coach'
     | '/api/public/family'
     | '/api/public/homeworks'
     | '/api/public/me'
@@ -845,6 +857,7 @@ export interface RootRouteChildren {
   ErbjudandeIndexRoute: typeof ErbjudandeIndexRoute
   TipsIndexRoute: typeof TipsIndexRoute
   ApiPublicAccountRoute: typeof ApiPublicAccountRoute
+  ApiPublicCoachRoute: typeof ApiPublicCoachRoute
   ApiPublicFamilyRoute: typeof ApiPublicFamilyRoute
   ApiPublicHomeworksRoute: typeof ApiPublicHomeworksRouteWithChildren
   ApiPublicMeRoute: typeof ApiPublicMeRoute
@@ -1241,6 +1254,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicAccountRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/coach': {
+      id: '/api/public/coach'
+      path: '/api/public/coach'
+      fullPath: '/api/public/coach'
+      preLoaderRoute: typeof ApiPublicCoachRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/family': {
       id: '/api/public/family'
       path: '/api/public/family'
@@ -1367,6 +1387,7 @@ const rootRouteChildren: RootRouteChildren = {
   ErbjudandeIndexRoute: ErbjudandeIndexRoute,
   TipsIndexRoute: TipsIndexRoute,
   ApiPublicAccountRoute: ApiPublicAccountRoute,
+  ApiPublicCoachRoute: ApiPublicCoachRoute,
   ApiPublicFamilyRoute: ApiPublicFamilyRoute,
   ApiPublicHomeworksRoute: ApiPublicHomeworksRouteWithChildren,
   ApiPublicMeRoute: ApiPublicMeRoute,

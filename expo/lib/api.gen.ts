@@ -35,6 +35,54 @@ function _knownEnums(value: unknown, shape: EnumShape): unknown {
   return value;
 }
 
+export interface AskPluggcoachInput {
+  childId: string;
+  today: string;
+  /**
+   * @minItems 1
+   * @maxItems 12
+   */
+  messages: {
+    role: "user" | "assistant";
+    text: string;
+  }[];
+  current?: {
+    title: string | null;
+    subject: string | null;
+    homeworkType: string | null;
+    dueDate: string | null;
+    description: string | null;
+    bringItems: string[];
+    studyPlan: {
+      title: string;
+      date: string;
+    }[];
+    question: string | null;
+    quickReplies: string[];
+    ready: boolean;
+  } | null;
+}
+export interface AskPluggcoachOutput {
+  card: {
+    title: string | null;
+    subject: string | null;
+    homeworkType: string | null;
+    dueDate: string | null;
+    description: string | null;
+    bringItems: string[];
+    studyPlan: {
+      title: string;
+      date: string;
+    }[];
+    question: string | null;
+    quickReplies: string[];
+    ready: boolean;
+  };
+}
+export function askPluggcoach(input: AskPluggcoachInput): Promise<AskPluggcoachOutput> {
+  return api.post<AskPluggcoachOutput>(`/api/public/coach`, input);
+}
+
 export interface CreateChildInput {
   name: string;
   color?: string;
@@ -52,8 +100,8 @@ export function createChild(input: CreateChildInput): Promise<CreateChildOutput>
 export interface CreateHomeworkInput {
   childId: string;
   title: string;
-  subject: string;
-  homeworkType?: "homework" | "exam" | "submission";
+  subject: "math" | "science" | "language" | "history" | "art" | "music" | "english" | "other";
+  homeworkType?: "inlamning" | "forhor";
   description?: string;
   dueDate: string;
   /**
@@ -61,6 +109,17 @@ export interface CreateHomeworkInput {
    * @maxItems 10
    */
   studyDates: string[];
+  /**
+   * @maxItems 10
+   */
+  studyPlan?: {
+    title: string;
+    date: string;
+  }[];
+  /**
+   * @maxItems 20
+   */
+  bringToSchool?: string[];
 }
 export interface CreateHomeworkOutput {
   id: string;

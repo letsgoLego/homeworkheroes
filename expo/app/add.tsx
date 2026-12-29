@@ -3,27 +3,26 @@ import { useState } from "react";
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { SymbolView } from "expo-symbols";
+
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
+import { HOMEWORK_TYPE_OPTIONS, SUBJECT_OPTIONS, type HomeworkType, type SubjectKey } from "@/lib/homework-labels";
 import { isoDate, useAppStore } from "@/lib/store";
-
-const SUBJECTS = ["Matematik", "Svenska", "Engelska", "NO", "SO", "Annat"];
-const TYPES: { key: "homework" | "exam" | "submission"; label: string }[] = [
-  { key: "homework", label: "Läxa" },
-  { key: "exam", label: "Prov" },
-  { key: "submission", label: "Inlämning" },
-];
+import { symbolProps } from "@/lib/symbols";
+import { useThemeColors } from "@/lib/theme";
 
 export default function AddHomeworkScreen() {
   const insets = useSafeAreaInsets();
+  const c = useThemeColors();
   const toast = useToast();
   const { childrenList, addHomework } = useAppStore();
   const [childId, setChildId] = useState(childrenList[0]?.id ?? "");
   const [title, setTitle] = useState("");
-  const [subject, setSubject] = useState("Matematik");
-  const [homeworkType, setHomeworkType] = useState<"homework" | "exam" | "submission">("homework");
+  const [subject, setSubject] = useState<SubjectKey>("math");
+  const [homeworkType, setHomeworkType] = useState<HomeworkType>("inlamning");
   const [dueOffset, setDueOffset] = useState(2);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
@@ -42,7 +41,7 @@ export default function AddHomeworkScreen() {
     setSaving(true);
     try {
       const dueDate = isoDate(dueOffset);
-      const studyDates = homeworkType === "exam" && dueOffset >= 3 ? [isoDate(0), isoDate(1), isoDate(dueOffset - 1)] : [isoDate(0)];
+      const studyDates = homeworkType === "forhor" && dueOffset >= 3 ? [isoDate(0), isoDate(1), isoDate(dueOffset - 1)] : [isoDate(0)];
       await addHomework({ childId, title: trimmed, subject, homeworkType, dueDate, studyDates });
       toast.show({ message: "Läxan sparades" });
       router.back();
@@ -60,6 +59,20 @@ export default function AddHomeworkScreen() {
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ padding: 20, paddingBottom: insets.bottom + 32, gap: 16 }}
       >
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Ta hjälp av Pluggcoachen"
+          onPress={() => router.replace({ pathname: "/coach", params: { childId } })}
+          className="min-h-[64px] flex-row items-center gap-item rounded-card bg-primary/15 px-inset py-item active:bg-primary/20"
+        >
+          <SymbolView {...symbolProps("sparkles")} size={26} tintColor={c.primary} />
+          <View className="flex-1">
+            <Text className="text-base font-semibold text-foreground">Ta hjälp av Pluggcoachen</Text>
+            <Text className="text-sm text-muted-foreground">Beskriv läxan med egna ord, så fyller coachen i och planerar passen.</Text>
+          </View>
+          <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.mutedForeground} />
+        </Pressable>
+
         {childrenList.length > 0 ? (
           <View className="gap-stack">
             <Text className="text-xs font-semibold uppercase text-muted-foreground">Barn</Text>
@@ -88,7 +101,7 @@ export default function AddHomeworkScreen() {
         <View className="gap-stack">
           <Text className="text-xs font-semibold uppercase text-muted-foreground">Typ</Text>
           <View className="flex-row gap-stack">
-            {TYPES.map((t) => {
+            {HOMEWORK_TYPE_OPTIONS.map((t) => {
               const active = homeworkType === t.key;
               return (
                 <Pressable
@@ -114,26 +127,25 @@ export default function AddHomeworkScreen() {
             placeholder="T.ex. Engelska glosor kapitel 5"
             value={title}
             onChangeText={setTitle}
-            autoFocus
           />
         </View>
 
         <View className="gap-stack">
           <Text className="text-xs font-semibold uppercase text-muted-foreground">Ämne</Text>
           <View className="flex-row flex-wrap gap-stack">
-            {SUBJECTS.map((s) => {
-              const active = subject === s;
+            {SUBJECT_OPTIONS.map((s) => {
+              const active = subject === s.key;
               return (
                 <Pressable
-                  key={s}
+                  key={s.key}
                   accessibilityRole="button"
-                  onPress={() => setSubject(s)}
+                  onPress={() => setSubject(s.key)}
                   className={`min-h-[44px] items-center justify-center rounded-full px-4 ${
                     active ? "bg-primary" : "bg-secondary"
                   }`}
                 >
                   <Text className={`text-sm font-semibold ${active ? "text-primary-foreground" : "text-foreground"}`}>
-                    {s}
+                    {s.label}
                   </Text>
                 </Pressable>
               );

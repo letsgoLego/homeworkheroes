@@ -69,3 +69,24 @@ export const MeOutputSchema = z.object({
     termsUrl: z.string(),
   }),
 });
+// Same values the web app stores, so homework made on the phone reads right everywhere.
+export const HOMEWORK_TYPES = ["inlamning", "forhor"] as const;
+export const HOMEWORK_SUBJECTS = ["math", "science", "language", "history", "art", "music", "english", "other"] as const;
+
+const IsoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+
+export const StudyPlanItemSchema = z.object({ title: z.string().trim().min(1).max(160), date: IsoDate });
+
+/** The homework card the Pluggcoach fills in turn by turn. */
+export const CoachCardSchema = z.object({
+  title: z.string().nullable(),
+  subject: z.string().nullable(),
+  homeworkType: z.string().nullable(),
+  dueDate: z.string().nullable(),
+  description: z.string().nullable(),
+  bringItems: z.array(z.string()),
+  studyPlan: z.array(z.object({ title: z.string(), date: z.string() })),
+  question: z.string().nullable(),
+  quickReplies: z.array(z.string()),
+  ready: z.boolean(),
+});

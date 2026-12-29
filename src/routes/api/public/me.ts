@@ -13,12 +13,17 @@ export const Route = createFileRoute("/api/public/me")({
           const rawSite = process.env["LOVABLE_SITE_URL"] || new URL(request.url).origin;
           const siteUrl = rawSite.replace(/\/+$/, "");
 
-          const { data: roleRow } = await supabase
+          // A person can hold several roles (the owner is both admin and parent):
+          // the one tied to a family decides what they see here.
+          const { data: roleRows } = await supabase
             .from("user_roles")
             .select("role, family_id, child_id")
             .eq("user_id", userId)
             .eq("blocked", false)
-            .maybeSingle();
+            .not("family_id", "is", null)
+            .order("created_at", { ascending: true })
+            .limit(1);
+          const roleRow = roleRows?.[0];
 
           const role: "admin" | "child" | "parent" =
             roleRow?.role === "admin" ? "admin" : roleRow?.role === "child" ? "child" : "parent";

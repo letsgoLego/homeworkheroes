@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
-import { HomeworkSchema } from "@/lib/api-schemas/mobile";
+import { HOMEWORK_SUBJECTS, HOMEWORK_TYPES, HomeworkSchema, StudyPlanItemSchema } from "@/lib/api-schemas/mobile";
 
 export const Route = createFileRoute("/api/public/homeworks")({
   server: {
@@ -36,11 +36,14 @@ export const Route = createFileRoute("/api/public/homeworks")({
         input: z.object({
           childId: z.uuid(),
           title: z.string().trim().min(1).max(160),
-          subject: z.string().trim().min(1).max(60),
-          homeworkType: z.enum(["homework", "exam", "submission"]).default("homework"),
+          subject: z.enum(HOMEWORK_SUBJECTS),
+          homeworkType: z.enum(HOMEWORK_TYPES).default("inlamning"),
           description: z.string().trim().max(1000).optional(),
           dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
           studyDates: z.array(z.string().regex(/^\d{4}-\d{2}-\d{2}$/)).min(1).max(10),
+          // Named sessions from the Pluggcoach; replaces studyDates when given.
+          studyPlan: z.array(StudyPlanItemSchema).max(10).optional(),
+          bringToSchool: z.array(z.string().trim().min(1).max(80)).max(20).optional(),
         }),
         output: HomeworkSchema,
         handler: async ({ input, supabase, userId }) => {
@@ -53,6 +56,7 @@ export const Route = createFileRoute("/api/public/homeworks")({
               homework_type: input.homeworkType,
               description: input.description ?? null,
               due_date: input.dueDate,
+              bring_to_school: input.bringToSchool ?? [],
               created_by: userId,
               planning_status: "planned",
             })
@@ -65,11 +69,14 @@ export const Route = createFileRoute("/api/public/homeworks")({
             throw error ?? apiError(500, "Kunde inte skapa läxan.");
           }
 
-          const taskRows = input.studyDates.map((d, idx) => ({
-            homework_id: hw.id,
-            title: input.studyDates.length > 1 ? `Pass ${idx + 1}: ${input.title}` : input.title,
-            task_date: d,
-          }));
+          const taskRows =
+            input.studyPlan && input.studyPlan.length > 0
+              ? input.studyPlan.map((p) => ({ homework_id: hw.id, title: p.title, task_date: p.date }))
+              : input.studyDates.map((d, idx) => ({
+                  homework_id: hw.id,
+                  title: input.studyDates.length > 1 ? `Pass ${idx + 1}: ${input.title}` : input.title,
+                  task_date: d,
+                }));
           const { error: taskErr } = await supabase.from("study_tasks").insert(taskRows);
           if (taskErr) throw taskErr;
 

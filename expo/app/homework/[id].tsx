@@ -1,4 +1,5 @@
 import * as Haptics from "expo-haptics";
+import { subjectLabel, typeLabel } from "@/lib/homework-labels";
 import { router, useLocalSearchParams } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { Pressable, ScrollView, View } from "react-native";
@@ -53,7 +54,7 @@ export default function HomeworkDetailScreen() {
     >
       <View className="gap-stack rounded-card bg-card p-inset">
         <Text className="text-xs font-semibold uppercase text-primary">
-          {hw.subject} · {hw.homeworkType === "exam" ? "Prov" : hw.homeworkType === "submission" ? "Inlämning" : "Läxa"}
+          {subjectLabel(hw.subject)} · {typeLabel(hw.homeworkType)}
         </Text>
         <Text className="text-2xl font-bold text-foreground">{hw.title}</Text>
         <Text className="text-sm text-muted-foreground">

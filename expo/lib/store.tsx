@@ -1,5 +1,5 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import {
   ApiError,
@@ -13,8 +13,10 @@ import {
   type GetTodayOutput,
 } from "./api.gen";
 import { getAccessToken } from "./api-auth";
+import type { HomeworkType, SubjectKey } from "./homework-labels";
 import { isBackendAvailable } from "./lovable-api";
 import { reminders } from "./notifications";
+import { useSession } from "./supabase-auth";
 
 export type ChildItem = GetMeOutput["children"][number];
 export type TaskItem = GetTodayOutput["tasks"][number];
@@ -53,8 +55,8 @@ function buildSampleData() {
       id: hw1,
       childId: c1,
       title: "Engelska glosor kapitel 4",
-      subject: "Engelska",
-      homeworkType: "homework",
+      subject: "english",
+      homeworkType: "inlamning",
       description: "Öva glosorna högt och skriv 5 meningar.",
       dueDate: in2,
       completed: false,
@@ -64,8 +66,8 @@ function buildSampleData() {
       id: hw2,
       childId: c1,
       title: "Matteprov bråk & procent",
-      subject: "Matematik",
-      homeworkType: "exam",
+      subject: "math",
+      homeworkType: "forhor",
       description: "Repetera kapitel 3, sidorna 42–55.",
       dueDate: in4,
       completed: false,
@@ -75,8 +77,8 @@ function buildSampleData() {
       id: hw3,
       childId: c2,
       title: "Läsläxa kapitel 7",
-      subject: "Svenska",
-      homeworkType: "homework",
+      subject: "language",
+      homeworkType: "inlamning",
       description: "Läs högt i 15 minuter med en vuxen.",
       dueDate: in2,
       completed: false,
@@ -89,8 +91,8 @@ function buildSampleData() {
       id: "t1111111-1111-4111-8111-111111111111",
       homeworkId: hw1,
       homeworkTitle: "Engelska glosor kapitel 4",
-      subject: "Engelska",
-      homeworkType: "homework",
+      subject: "english",
+      homeworkType: "inlamning",
       dueDate: in2,
       childId: c1,
       childName: "Alva",
@@ -104,8 +106,8 @@ function buildSampleData() {
       id: "t2222222-2222-4222-8222-222222222222",
       homeworkId: hw2,
       homeworkTitle: "Matteprov bråk & procent",
-      subject: "Matematik",
-      homeworkType: "exam",
+      subject: "math",
+      homeworkType: "forhor",
       dueDate: in4,
       childId: c1,
       childName: "Alva",
@@ -119,8 +121,8 @@ function buildSampleData() {
       id: "t3333333-3333-4333-8333-333333333333",
       homeworkId: hw3,
       homeworkTitle: "Läsläxa kapitel 7",
-      subject: "Svenska",
-      homeworkType: "homework",
+      subject: "language",
+      homeworkType: "inlamning",
       dueDate: in2,
       childId: c2,
       childName: "Leo",
@@ -182,10 +184,13 @@ interface AppContextValue {
   addHomework: (input: {
     childId: string;
     title: string;
-    subject: string;
-    homeworkType: "homework" | "exam" | "submission";
+    subject: SubjectKey;
+    homeworkType: HomeworkType;
     dueDate: string;
     studyDates: string[];
+    description?: string;
+    bringToSchool?: string[];
+    studyPlan?: { title: string; date: string }[];
   }) => Promise<void>;
   removeHomework: (id: string) => Promise<void>;
   addChild: (name: string, color: string) => Promise<void>;
@@ -290,9 +295,32 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  // Follow the sign-in: load the family when someone signs in, and go back to
+  // the example family when they sign out.
+  const { session } = useSession();
+  const sessionUserId = session?.user.id ?? null;
+  const hadSession = useRef(false);
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    if (sessionUserId) {
+      hadSession.current = true;
+      void refresh();
+      return;
+    }
+    if (!hadSession.current) return;
+    hadSession.current = false;
+    setIsSignedIn(false);
+    setIsDemo(true);
+    setFamilyName("Exempelfamilj");
+    setInviteCode(null);
+    setIsPremium(false);
+    setSelectedChildId(null);
+    setChildrenList(sample.children);
+    setTasks(sample.tasks);
+    setOverdueTasks([]);
+    setHomeworks(sample.homeworks);
+    setActivities(sample.activities);
+    setPackItems(sample.packItems);
+  }, [sessionUserId, refresh, sample]);
 
   const toggleTask = useCallback(
     async (taskId: string) => {
@@ -336,10 +364,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
         title: input.title,
         subject: input.subject,
         homeworkType: input.homeworkType,
-        description: null,
+        description: input.description ?? null,
         dueDate: input.dueDate,
         completed: false,
-        bringToSchool: [],
+        bringToSchool: input.bringToSchool ?? [],
       };
       setHomeworks((prev) => [newHw, ...prev]);
       const todayStr = isoDate(0);

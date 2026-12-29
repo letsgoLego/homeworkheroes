@@ -1,4 +1,5 @@
 import * as Haptics from "expo-haptics";
+import { subjectLabel } from "@/lib/homework-labels";
 import { Link, router } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useCallback, useMemo, useState } from "react";
@@ -246,7 +247,7 @@ export default function TodayScreen() {
                     {item.homeworkTitle}
                   </Text>
                   <Text className="text-sm text-muted-foreground">
-                    {item.childName} · {item.subject}
+                    {item.childName} · {subjectLabel(item.subject)}
                     {isOverdue ? " · Försenad" : ""}
                   </Text>
                 </Pressable>

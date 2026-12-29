@@ -1,3 +1,4 @@
+import { isExam, subjectLabel, typeLabel } from "@/lib/homework-labels";
 import { Link, router } from "expo-router";
 import { useMemo, useState } from "react";
 import { FlatList, Pressable, View } from "react-native";
@@ -85,15 +86,15 @@ export default function WeekScreen() {
               <Pressable className="min-h-[52px] flex-row items-center justify-between rounded-card bg-card px-inset py-item">
                 <View className="flex-1">
                   <Text className="text-base font-semibold text-foreground">
-                    {hw.homeworkType === "exam" ? "◆ " : ""}
+                    {isExam(hw.homeworkType) ? "◆ " : ""}
                     {hw.title}
                   </Text>
                   <Text className="text-sm text-muted-foreground">
-                    {childNameById.get(hw.childId) ?? ""} · {hw.subject}
+                    {childNameById.get(hw.childId) ?? ""} · {subjectLabel(hw.subject)}
                   </Text>
                 </View>
                 <Text className="text-xs font-semibold text-primary">
-                  {hw.homeworkType === "exam" ? "Prov" : "Läxa"}
+                  {typeLabel(hw.homeworkType)}
                 </Text>
               </Pressable>
             </Link>
@@ -130,7 +131,7 @@ export default function WeekScreen() {
               <View className="flex-1 pr-item">
                 <Text className="text-base font-semibold text-foreground">{item.title}</Text>
                 <Text className="text-sm text-muted-foreground">
-                  {childNameById.get(item.childId) ?? ""} · {item.subject}
+                  {childNameById.get(item.childId) ?? ""} · {subjectLabel(item.subject)}
                 </Text>
               </View>
               <Text className="text-sm font-semibold text-primary">{item.dueDate}</Text>
