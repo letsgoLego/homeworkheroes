@@ -279,6 +279,42 @@ export default function TodayScreen() {
         </View>
       ) : null}
 
+      <View className="flex-row gap-stack">
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Ny läxa"
+          onPress={() => router.push("/add")}
+          className="min-h-[48px] flex-1 flex-row items-center justify-center gap-inline rounded-card bg-primary px-2 active:opacity-80"
+        >
+          <SymbolView {...symbolProps("plus")} size={16} tintColor={c.primaryForeground} />
+          <Text numberOfLines={1} className="text-sm font-semibold text-primary-foreground">
+            Läxa
+          </Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Ny aktivitet"
+          onPress={() => router.push("/activity")}
+          className="min-h-[48px] flex-1 flex-row items-center justify-center gap-inline rounded-card bg-secondary px-2 active:opacity-80"
+        >
+          <SymbolView {...symbolProps("plus")} size={16} tintColor={c.primary} />
+          <Text numberOfLines={1} className="text-sm font-semibold text-foreground">
+            Aktivitet
+          </Text>
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Ny uppgift"
+          onPress={() => router.push("/extra")}
+          className="min-h-[48px] flex-1 flex-row items-center justify-center gap-inline rounded-card bg-secondary px-2 active:opacity-80"
+        >
+          <SymbolView {...symbolProps("plus")} size={16} tintColor={c.primary} />
+          <Text numberOfLines={1} className="text-sm font-semibold text-foreground">
+            Uppgift
+          </Text>
+        </Pressable>
+      </View>
+
       {error ? (
         <View className="rounded-card bg-card p-inset">
           <Text className="text-sm text-destructive">{error}</Text>
@@ -289,17 +325,7 @@ export default function TodayScreen() {
       ) : null}
 
       <View className="gap-stack">
-        <View className="flex-row items-center justify-between">
-          <Text className="text-xs font-semibold uppercase text-muted-foreground">Aktiviteter idag</Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push("/activity")}
-            className="min-h-[44px] flex-row items-center gap-inline px-2"
-          >
-            <SymbolView {...symbolProps("plus.circle")} size={18} tintColor={c.primary} />
-            <Text className="text-sm font-semibold text-primary">Ny aktivitet</Text>
-          </Pressable>
-        </View>
+        <Text className="text-xs font-semibold uppercase text-muted-foreground">Aktiviteter idag</Text>
         {filteredActivities.length === 0 ? (
           <Text className="text-sm text-muted-foreground">Inga aktiviteter idag.</Text>
         ) : null}
@@ -357,17 +383,7 @@ export default function TodayScreen() {
       </View>
 
       <View className="gap-stack">
-        <View className="flex-row items-center justify-between">
-          <Text className="text-xs font-semibold uppercase text-muted-foreground">Extra idag</Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={() => router.push("/extra")}
-            className="min-h-[44px] flex-row items-center gap-inline px-2"
-          >
-            <SymbolView {...symbolProps("plus.circle")} size={18} tintColor={c.primary} />
-            <Text className="text-sm font-semibold text-primary">Ny extra</Text>
-          </Pressable>
-        </View>
+        <Text className="text-xs font-semibold uppercase text-muted-foreground">Extra idag</Text>
         {filteredExtras.map((ex) => (
           <View key={ex.id} className="flex-row items-center gap-item rounded-card bg-card px-inset py-item">
             <Pressable
@@ -408,17 +424,7 @@ export default function TodayScreen() {
         ))}
       </View>
 
-      <View className="flex-row items-center justify-between pt-stack">
-        <Text className="text-xs font-semibold uppercase text-muted-foreground">Dagens pluggpass</Text>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => router.push("/add")}
-          className="min-h-[44px] flex-row items-center gap-inline px-2"
-        >
-          <SymbolView {...symbolProps("plus.circle")} size={18} tintColor={c.primary} />
-          <Text className="text-sm font-semibold text-primary">Ny läxa</Text>
-        </Pressable>
-      </View>
+      <Text className="pt-stack text-xs font-semibold uppercase text-muted-foreground">Dagens pluggpass</Text>
     </View>
   );
 
