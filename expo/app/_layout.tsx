@@ -129,6 +129,9 @@ export default function RootLayout() {
                         />
                         <Stack.Screen name="pack-items" options={{ headerShown: true, title: "Återkommande packsaker" }} />
                         <Stack.Screen name="homework-edit" options={{ headerShown: true, title: "Ändra läxa" }} />
+                        <Stack.Screen name="progress" options={{ headerShown: true, title: "Min progress" }} />
+                        <Stack.Screen name="holiday" options={{ headerShown: true, title: "Lov-läge" }} />
+                        <Stack.Screen name="year-review" options={{ headerShown: false, presentation: "fullScreenModal" }} />
                         <Stack.Screen
                           name="homework/[id]"
                           options={{ headerShown: true, title: "Läxa" }}

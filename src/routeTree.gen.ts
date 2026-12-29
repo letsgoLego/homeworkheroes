@@ -68,13 +68,16 @@ import { Route as ApiPublicActivitiesRouteImport } from './routes/api/public/act
 import { Route as ApiPublicCoachRouteImport } from './routes/api/public/coach'
 import { Route as ApiPublicExtrasRouteImport } from './routes/api/public/extras'
 import { Route as ApiPublicFamilyRouteImport } from './routes/api/public/family'
+import { Route as ApiPublicHolidayRouteImport } from './routes/api/public/holiday'
 import { Route as ApiPublicHomeworksRouteImport } from './routes/api/public/homeworks'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
 import { Route as ApiPublicPackItemsRouteImport } from './routes/api/public/pack-items'
+import { Route as ApiPublicProgressRouteImport } from './routes/api/public/progress'
 import { Route as ApiPublicTasksRouteImport } from './routes/api/public/tasks'
 import { Route as ApiPublicTodayRouteImport } from './routes/api/public/today'
 import { Route as ApiPublicVersionRouteImport } from './routes/api/public/version'
 import { Route as ApiPublicWeekRouteImport } from './routes/api/public/week'
+import { Route as ApiPublicYearReviewRouteImport } from './routes/api/public/year-review'
 import { Route as ApiPublicActivitiesIdRouteImport } from './routes/api/public/activities.$id'
 import { Route as ApiPublicExtrasIdRouteImport } from './routes/api/public/extras.$id'
 import { Route as ApiPublicHomeworksIdRouteImport } from './routes/api/public/homeworks.$id'
@@ -382,6 +385,11 @@ const ApiPublicFamilyRoute = ApiPublicFamilyRouteImport.update({
   path: '/api/public/family',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicHolidayRoute = ApiPublicHolidayRouteImport.update({
+  id: '/api/public/holiday',
+  path: '/api/public/holiday',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHomeworksRoute = ApiPublicHomeworksRouteImport.update({
   id: '/api/public/homeworks',
   path: '/api/public/homeworks',
@@ -395,6 +403,11 @@ const ApiPublicMeRoute = ApiPublicMeRouteImport.update({
 const ApiPublicPackItemsRoute = ApiPublicPackItemsRouteImport.update({
   id: '/api/public/pack-items',
   path: '/api/public/pack-items',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicProgressRoute = ApiPublicProgressRouteImport.update({
+  id: '/api/public/progress',
+  path: '/api/public/progress',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicTasksRoute = ApiPublicTasksRouteImport.update({
@@ -415,6 +428,11 @@ const ApiPublicVersionRoute = ApiPublicVersionRouteImport.update({
 const ApiPublicWeekRoute = ApiPublicWeekRouteImport.update({
   id: '/api/public/week',
   path: '/api/public/week',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicYearReviewRoute = ApiPublicYearReviewRouteImport.update({
+  id: '/api/public/year-review',
+  path: '/api/public/year-review',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicActivitiesIdRoute = ApiPublicActivitiesIdRouteImport.update({
@@ -503,13 +521,16 @@ export interface FileRoutesByFullPath {
   '/api/public/coach': typeof ApiPublicCoachRoute
   '/api/public/extras': typeof ApiPublicExtrasRouteWithChildren
   '/api/public/family': typeof ApiPublicFamilyRoute
+  '/api/public/holiday': typeof ApiPublicHolidayRoute
   '/api/public/homeworks': typeof ApiPublicHomeworksRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/pack-items': typeof ApiPublicPackItemsRouteWithChildren
+  '/api/public/progress': typeof ApiPublicProgressRoute
   '/api/public/tasks': typeof ApiPublicTasksRouteWithChildren
   '/api/public/today': typeof ApiPublicTodayRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/week': typeof ApiPublicWeekRoute
+  '/api/public/year-review': typeof ApiPublicYearReviewRoute
   '/api/public/activities/$id': typeof ApiPublicActivitiesIdRoute
   '/api/public/extras/$id': typeof ApiPublicExtrasIdRoute
   '/api/public/homeworks/$id': typeof ApiPublicHomeworksIdRoute
@@ -576,13 +597,16 @@ export interface FileRoutesByTo {
   '/api/public/coach': typeof ApiPublicCoachRoute
   '/api/public/extras': typeof ApiPublicExtrasRouteWithChildren
   '/api/public/family': typeof ApiPublicFamilyRoute
+  '/api/public/holiday': typeof ApiPublicHolidayRoute
   '/api/public/homeworks': typeof ApiPublicHomeworksRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/pack-items': typeof ApiPublicPackItemsRouteWithChildren
+  '/api/public/progress': typeof ApiPublicProgressRoute
   '/api/public/tasks': typeof ApiPublicTasksRouteWithChildren
   '/api/public/today': typeof ApiPublicTodayRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/week': typeof ApiPublicWeekRoute
+  '/api/public/year-review': typeof ApiPublicYearReviewRoute
   '/api/public/activities/$id': typeof ApiPublicActivitiesIdRoute
   '/api/public/extras/$id': typeof ApiPublicExtrasIdRoute
   '/api/public/homeworks/$id': typeof ApiPublicHomeworksIdRoute
@@ -650,13 +674,16 @@ export interface FileRoutesById {
   '/api/public/coach': typeof ApiPublicCoachRoute
   '/api/public/extras': typeof ApiPublicExtrasRouteWithChildren
   '/api/public/family': typeof ApiPublicFamilyRoute
+  '/api/public/holiday': typeof ApiPublicHolidayRoute
   '/api/public/homeworks': typeof ApiPublicHomeworksRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/pack-items': typeof ApiPublicPackItemsRouteWithChildren
+  '/api/public/progress': typeof ApiPublicProgressRoute
   '/api/public/tasks': typeof ApiPublicTasksRouteWithChildren
   '/api/public/today': typeof ApiPublicTodayRoute
   '/api/public/version': typeof ApiPublicVersionRoute
   '/api/public/week': typeof ApiPublicWeekRoute
+  '/api/public/year-review': typeof ApiPublicYearReviewRoute
   '/api/public/activities/$id': typeof ApiPublicActivitiesIdRoute
   '/api/public/extras/$id': typeof ApiPublicExtrasIdRoute
   '/api/public/homeworks/$id': typeof ApiPublicHomeworksIdRoute
@@ -725,13 +752,16 @@ export interface FileRouteTypes {
     | '/api/public/coach'
     | '/api/public/extras'
     | '/api/public/family'
+    | '/api/public/holiday'
     | '/api/public/homeworks'
     | '/api/public/me'
     | '/api/public/pack-items'
+    | '/api/public/progress'
     | '/api/public/tasks'
     | '/api/public/today'
     | '/api/public/version'
     | '/api/public/week'
+    | '/api/public/year-review'
     | '/api/public/activities/$id'
     | '/api/public/extras/$id'
     | '/api/public/homeworks/$id'
@@ -798,13 +828,16 @@ export interface FileRouteTypes {
     | '/api/public/coach'
     | '/api/public/extras'
     | '/api/public/family'
+    | '/api/public/holiday'
     | '/api/public/homeworks'
     | '/api/public/me'
     | '/api/public/pack-items'
+    | '/api/public/progress'
     | '/api/public/tasks'
     | '/api/public/today'
     | '/api/public/version'
     | '/api/public/week'
+    | '/api/public/year-review'
     | '/api/public/activities/$id'
     | '/api/public/extras/$id'
     | '/api/public/homeworks/$id'
@@ -871,13 +904,16 @@ export interface FileRouteTypes {
     | '/api/public/coach'
     | '/api/public/extras'
     | '/api/public/family'
+    | '/api/public/holiday'
     | '/api/public/homeworks'
     | '/api/public/me'
     | '/api/public/pack-items'
+    | '/api/public/progress'
     | '/api/public/tasks'
     | '/api/public/today'
     | '/api/public/version'
     | '/api/public/week'
+    | '/api/public/year-review'
     | '/api/public/activities/$id'
     | '/api/public/extras/$id'
     | '/api/public/homeworks/$id'
@@ -945,13 +981,16 @@ export interface RootRouteChildren {
   ApiPublicCoachRoute: typeof ApiPublicCoachRoute
   ApiPublicExtrasRoute: typeof ApiPublicExtrasRouteWithChildren
   ApiPublicFamilyRoute: typeof ApiPublicFamilyRoute
+  ApiPublicHolidayRoute: typeof ApiPublicHolidayRoute
   ApiPublicHomeworksRoute: typeof ApiPublicHomeworksRouteWithChildren
   ApiPublicMeRoute: typeof ApiPublicMeRoute
   ApiPublicPackItemsRoute: typeof ApiPublicPackItemsRouteWithChildren
+  ApiPublicProgressRoute: typeof ApiPublicProgressRoute
   ApiPublicTasksRoute: typeof ApiPublicTasksRouteWithChildren
   ApiPublicTodayRoute: typeof ApiPublicTodayRoute
   ApiPublicVersionRoute: typeof ApiPublicVersionRoute
   ApiPublicWeekRoute: typeof ApiPublicWeekRoute
+  ApiPublicYearReviewRoute: typeof ApiPublicYearReviewRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -1369,6 +1408,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicFamilyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/holiday': {
+      id: '/api/public/holiday'
+      path: '/api/public/holiday'
+      fullPath: '/api/public/holiday'
+      preLoaderRoute: typeof ApiPublicHolidayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/homeworks': {
       id: '/api/public/homeworks'
       path: '/api/public/homeworks'
@@ -1388,6 +1434,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/pack-items'
       fullPath: '/api/public/pack-items'
       preLoaderRoute: typeof ApiPublicPackItemsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/progress': {
+      id: '/api/public/progress'
+      path: '/api/public/progress'
+      fullPath: '/api/public/progress'
+      preLoaderRoute: typeof ApiPublicProgressRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/tasks': {
@@ -1416,6 +1469,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/week'
       fullPath: '/api/public/week'
       preLoaderRoute: typeof ApiPublicWeekRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/year-review': {
+      id: '/api/public/year-review'
+      path: '/api/public/year-review'
+      fullPath: '/api/public/year-review'
+      preLoaderRoute: typeof ApiPublicYearReviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/activities/$id': {
@@ -1573,13 +1633,16 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicCoachRoute: ApiPublicCoachRoute,
   ApiPublicExtrasRoute: ApiPublicExtrasRouteWithChildren,
   ApiPublicFamilyRoute: ApiPublicFamilyRoute,
+  ApiPublicHolidayRoute: ApiPublicHolidayRoute,
   ApiPublicHomeworksRoute: ApiPublicHomeworksRouteWithChildren,
   ApiPublicMeRoute: ApiPublicMeRoute,
   ApiPublicPackItemsRoute: ApiPublicPackItemsRouteWithChildren,
+  ApiPublicProgressRoute: ApiPublicProgressRoute,
   ApiPublicTasksRoute: ApiPublicTasksRouteWithChildren,
   ApiPublicTodayRoute: ApiPublicTodayRoute,
   ApiPublicVersionRoute: ApiPublicVersionRoute,
   ApiPublicWeekRoute: ApiPublicWeekRoute,
+  ApiPublicYearReviewRoute: ApiPublicYearReviewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -83,6 +83,63 @@ export function askPluggcoach(input: AskPluggcoachInput): Promise<AskPluggcoachO
   return api.post<AskPluggcoachOutput>(`/api/public/coach`, input);
 }
 
+export interface ChangeHolidayInput {
+  childId: string;
+  today: string;
+  addGoal?: {
+    name: string;
+    emoji: string;
+    type: "count_per_day" | "minutes_per_day" | "checkbox_per_day" | "total_for_holiday";
+    dailyTarget?: number | null;
+    totalTarget?: number | null;
+  };
+  updateGoal?: {
+    goalId: string;
+    name?: string;
+    emoji?: string;
+    dailyTarget?: number | null;
+    totalTarget?: number | null;
+  };
+  removeGoalId?: string;
+  setEntry?: {
+    goalId: string;
+    date: string;
+    value: number;
+  };
+}
+export interface ChangeHolidayOutput {
+  childId: string;
+  active: boolean;
+  endsAt: string | null;
+  xp: number;
+  level: number;
+  title: string;
+  xpInLevel: number;
+  xpToNext: number;
+  perfectDays: string[];
+  perfectToday: boolean;
+  goals: {
+    id: string;
+    name: string;
+    emoji: string;
+    type: "count_per_day" | "minutes_per_day" | "checkbox_per_day" | "total_for_holiday" | "__unknown__";
+    dailyTarget: number | null;
+    totalTarget: number | null;
+    color: string;
+    today: number;
+    streak: number;
+    total: number;
+    last7: {
+      date: string;
+      value: number;
+      hit: boolean;
+    }[];
+  }[];
+}
+export function changeHoliday(input: ChangeHolidayInput): Promise<ChangeHolidayOutput> {
+  return api.post<ChangeHolidayOutput>(`/api/public/holiday`, input).then((data) => _knownEnums(data, {"props":{"goals":{"items":{"props":{"type":{"enum":["count_per_day","minutes_per_day","checkbox_per_day","total_for_holiday"]}}}}}}) as ChangeHolidayOutput);
+}
+
 export interface CreateActivityInput {
   childId: string;
   title: string;
@@ -311,6 +368,43 @@ export function getActivity(input: GetActivityInput): Promise<GetActivityOutput>
   return api.get<GetActivityOutput>(`/api/public/activities/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
+export interface GetHolidayInput {
+  childId: string;
+  today: string;
+}
+export interface GetHolidayOutput {
+  childId: string;
+  active: boolean;
+  endsAt: string | null;
+  xp: number;
+  level: number;
+  title: string;
+  xpInLevel: number;
+  xpToNext: number;
+  perfectDays: string[];
+  perfectToday: boolean;
+  goals: {
+    id: string;
+    name: string;
+    emoji: string;
+    type: "count_per_day" | "minutes_per_day" | "checkbox_per_day" | "total_for_holiday" | "__unknown__";
+    dailyTarget: number | null;
+    totalTarget: number | null;
+    color: string;
+    today: number;
+    streak: number;
+    total: number;
+    last7: {
+      date: string;
+      value: number;
+      hit: boolean;
+    }[];
+  }[];
+}
+export function getHoliday(input: GetHolidayInput): Promise<GetHolidayOutput> {
+  return api.get<GetHolidayOutput>(`/api/public/holiday` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"goals":{"items":{"props":{"type":{"enum":["count_per_day","minutes_per_day","checkbox_per_day","total_for_holiday"]}}}}}}) as GetHolidayOutput);
+}
+
 export interface GetHomeworkInput {
   id: string;
 }
@@ -360,6 +454,31 @@ export interface GetMeOutput {
 }
 export function getMe(): Promise<GetMeOutput> {
   return api.get<GetMeOutput>(`/api/public/me`).then((data) => _knownEnums(data, {"props":{"role":{"enum":["parent","child","admin"]}}}) as GetMeOutput);
+}
+
+export interface GetProgressInput {
+  today: string;
+}
+export interface GetProgressOutput {
+  children: {
+    childId: string;
+    name: string;
+    color: string;
+    totalCompleted: number;
+    level: number;
+    title: string;
+    xp: number;
+    xpToNext: number;
+    currentStreak: number;
+    longestStreak: number;
+    weekCompleted: number;
+    weekTotal: number;
+    perfectToday: boolean;
+    message: string;
+  }[];
+}
+export function getProgress(input: GetProgressInput): Promise<GetProgressOutput> {
+  return api.get<GetProgressOutput>(`/api/public/progress` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
 export interface GetTodayInput {
@@ -476,6 +595,41 @@ export function getWeek(input: GetWeekInput): Promise<GetWeekOutput> {
   return api.get<GetWeekOutput>(`/api/public/week` + "?input=" + encodeURIComponent(JSON.stringify(input)));
 }
 
+export interface GetYearReviewInput {
+  today: string;
+}
+export interface GetYearReviewOutput {
+  inSeason: boolean;
+  year: number;
+  students: {
+    childId: string;
+    name: string;
+    slides: {
+      key: string;
+      tone: "teal" | "coral" | "sun" | "violet" | "green" | "__unknown__";
+      emoji: string;
+      kicker: string;
+      title: string;
+      body: string | null;
+      chips: string[];
+    }[];
+  }[];
+  parent:
+    | {
+        key: string;
+        tone: "teal" | "coral" | "sun" | "violet" | "green" | "__unknown__";
+        emoji: string;
+        kicker: string;
+        title: string;
+        body: string | null;
+        chips: string[];
+      }[]
+    | null;
+}
+export function getYearReview(input: GetYearReviewInput): Promise<GetYearReviewOutput> {
+  return api.get<GetYearReviewOutput>(`/api/public/year-review` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"students":{"items":{"props":{"slides":{"items":{"props":{"tone":{"enum":["teal","coral","sun","violet","green"]}}}}}}},"parent":{"anyOf":{"array":{"items":{"props":{"tone":{"enum":["teal","coral","sun","violet","green"]}}}}}}}}) as GetYearReviewOutput);
+}
+
 export interface ListHomeworksOutput {
   homeworks: {
     id: string;
@@ -503,6 +657,45 @@ export interface ListRecurringPackItemsOutput {
 }
 export function listRecurringPackItems(): Promise<ListRecurringPackItemsOutput> {
   return api.get<ListRecurringPackItemsOutput>(`/api/public/pack-items`);
+}
+
+export interface SetHolidayModeInput {
+  childId: string;
+  today: string;
+  active: boolean;
+  endsAt?: string | null;
+}
+export interface SetHolidayModeOutput {
+  childId: string;
+  active: boolean;
+  endsAt: string | null;
+  xp: number;
+  level: number;
+  title: string;
+  xpInLevel: number;
+  xpToNext: number;
+  perfectDays: string[];
+  perfectToday: boolean;
+  goals: {
+    id: string;
+    name: string;
+    emoji: string;
+    type: "count_per_day" | "minutes_per_day" | "checkbox_per_day" | "total_for_holiday" | "__unknown__";
+    dailyTarget: number | null;
+    totalTarget: number | null;
+    color: string;
+    today: number;
+    streak: number;
+    total: number;
+    last7: {
+      date: string;
+      value: number;
+      hit: boolean;
+    }[];
+  }[];
+}
+export function setHolidayMode(input: SetHolidayModeInput): Promise<SetHolidayModeOutput> {
+  return api.put<SetHolidayModeOutput>(`/api/public/holiday`, input).then((data) => _knownEnums(data, {"props":{"goals":{"items":{"props":{"type":{"enum":["count_per_day","minutes_per_day","checkbox_per_day","total_for_holiday"]}}}}}}) as SetHolidayModeOutput);
 }
 
 export interface UpdateActivityInput {

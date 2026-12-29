@@ -12,6 +12,8 @@ import {
   deleteActivity as apiDeleteActivity,
   deleteHomework as apiDeleteHomework,
   getMe,
+  getProgress,
+  type GetProgressOutput,
   getToday,
   getWeek,
   updateStudyTask,
@@ -30,6 +32,7 @@ export type TaskItem = GetTodayOutput["tasks"][number];
 export type HomeworkItem = GetTodayOutput["upcomingHomeworks"][number];
 export type ActivityItem = GetTodayOutput["activities"][number];
 export type PackItem = GetTodayOutput["packItems"][number];
+export type ProgressItem = GetProgressOutput["children"][number];
 export type ExtraItem = GetTodayOutput["extraTasks"][number];
 
 const STORAGE_KEY = "laxhjalp_mobile_local_v1";
@@ -188,6 +191,11 @@ interface AppContextValue {
   /** The coming seven days, for Vecka. */
   weekTasks: TaskItem[];
   weekHomeworks: HomeworkItem[];
+  /** Who is signed in; the example family is shown as a parent. */
+  role: "parent" | "child" | "admin";
+  /** Level, streak and this week's count per child ("Min progress" on the web). Empty until loaded. */
+  progress: ProgressItem[];
+  reloadProgress: () => void;
   /** Small one-off tasks for today ("Extra" on the web). */
   extraTasks: ExtraItem[];
   addExtraTask: (childId: string, title: string) => Promise<void>;
@@ -255,6 +263,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [activities, setActivities] = useState<ActivityItem[]>(sample.activities);
   const [packItems, setPackItems] = useState<PackItem[]>(sample.packItems);
   const [extraTasks, setExtraTasks] = useState<ExtraItem[]>(sample.extraTasks);
+  const [role, setRole] = useState<AppContextValue["role"]>("parent");
+  const [progress, setProgress] = useState<ProgressItem[]>([]);
+  const reloadProgress = useCallback(() => {
+    getProgress({ today: isoDate(0) })
+      .then((r) => setProgress(r.children))
+      .catch(() => {});
+  }, []);
   const [packedIds, setPackedIds] = useState<string[]>([]);
   const [weekTasks, setWeekTasks] = useState<TaskItem[]>(sample.tasks);
   const [weekHomeworks, setWeekHomeworks] = useState<HomeworkItem[]>(sample.homeworks);
@@ -338,6 +353,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setFamilyName(me.familyName ?? "Min familj");
       setInviteCode(me.inviteCode);
       setIsPremium(me.isPremium);
+      setRole(me.role === "child" || me.role === "admin" ? me.role : "parent");
+      reloadProgress();
       setChildrenList(me.children);
       setTasks(today.tasks);
       setOverdueTasks(today.overdueTasks);
@@ -354,7 +371,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [reloadProgress]);
 
   // Follow the sign-in: load the family when someone signs in, and go back to
   // the example family when they sign out.
@@ -374,6 +391,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setFamilyName("Exempelfamilj");
     setInviteCode(null);
     setIsPremium(false);
+    setRole("parent");
+    setProgress([]);
     setSelectedChildId(null);
     setChildrenList(sample.children);
     setTasks(sample.tasks);
@@ -397,6 +416,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setWeekTasks(apply);
       if (isSignedIn) {
         const result = await updateStudyTask({ id: taskId, completed: nextCompleted });
+        reloadProgress();
         if (result.homeworkCompleted && target) {
           // The last session finished the homework: it leaves the upcoming list, as on the web.
           setHomeworks((prev) => prev.filter((h) => h.id !== target.homeworkId));
@@ -404,7 +424,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         }
       }
     },
-    [isSignedIn, overdueTasks, tasks, weekTasks],
+    [isSignedIn, overdueTasks, reloadProgress, tasks, weekTasks],
   );
 
   const snoozeTask: AppContextValue["snoozeTask"] = useCallback(
@@ -547,11 +567,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (!isSignedIn) return;
       try {
         await apiUpdateExtraTask({ id, completed });
+        reloadProgress();
       } catch {
         setExtraTasks((prev) => prev.map((t) => (t.id === id ? { ...t, completed: !completed } : t)));
       }
     },
-    [extraTasks, isSignedIn],
+    [extraTasks, isSignedIn, reloadProgress],
   );
 
   const removeExtraTask: AppContextValue["removeExtraTask"] = useCallback(
@@ -603,6 +624,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
     activities,
     weekTasks,
     weekHomeworks,
+    role,
+    progress,
+    reloadProgress,
     extraTasks,
     addExtraTask,
     toggleExtraTask,

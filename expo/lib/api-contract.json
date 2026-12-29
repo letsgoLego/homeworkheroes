@@ -294,6 +294,320 @@
       }
     },
     {
+      "name": "changeHoliday",
+      "method": "POST",
+      "path": "/api/public/holiday",
+      "file": "src/routes/api/public/holiday.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "childId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "today": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "addGoal": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "emoji": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "count_per_day",
+                  "minutes_per_day",
+                  "checkbox_per_day",
+                  "total_for_holiday"
+                ]
+              },
+              "dailyTarget": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "totalTarget": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "emoji",
+              "type"
+            ]
+          },
+          "updateGoal": {
+            "type": "object",
+            "properties": {
+              "goalId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              },
+              "emoji": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 8
+              },
+              "dailyTarget": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "totalTarget": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100000
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "goalId"
+            ]
+          },
+          "removeGoalId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "setEntry": {
+            "type": "object",
+            "properties": {
+              "goalId": {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              "date": {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              "value": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 100000
+              }
+            },
+            "required": [
+              "goalId",
+              "date",
+              "value"
+            ]
+          }
+        },
+        "required": [
+          "childId",
+          "today"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "childId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "endsAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "xp": {
+            "type": "number"
+          },
+          "level": {
+            "type": "number"
+          },
+          "title": {
+            "type": "string"
+          },
+          "xpInLevel": {
+            "type": "number"
+          },
+          "xpToNext": {
+            "type": "number"
+          },
+          "perfectDays": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "perfectToday": {
+            "type": "boolean"
+          },
+          "goals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "emoji": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "count_per_day",
+                    "minutes_per_day",
+                    "checkbox_per_day",
+                    "total_for_holiday"
+                  ]
+                },
+                "dailyTarget": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "totalTarget": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "color": {
+                  "type": "string"
+                },
+                "today": {
+                  "type": "number"
+                },
+                "streak": {
+                  "type": "number"
+                },
+                "total": {
+                  "type": "number"
+                },
+                "last7": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "number"
+                      },
+                      "hit": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "date",
+                      "value",
+                      "hit"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "emoji",
+                "type",
+                "dailyTarget",
+                "totalTarget",
+                "color",
+                "today",
+                "streak",
+                "total",
+                "last7"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "childId",
+          "active",
+          "endsAt",
+          "xp",
+          "level",
+          "title",
+          "xpInLevel",
+          "xpToNext",
+          "perfectDays",
+          "perfectToday",
+          "goals"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "createActivity",
       "method": "POST",
       "path": "/api/public/activities",
@@ -1202,6 +1516,191 @@
       }
     },
     {
+      "name": "getHoliday",
+      "method": "GET",
+      "path": "/api/public/holiday",
+      "file": "src/routes/api/public/holiday.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "childId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "today": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "childId",
+          "today"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "childId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "endsAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "xp": {
+            "type": "number"
+          },
+          "level": {
+            "type": "number"
+          },
+          "title": {
+            "type": "string"
+          },
+          "xpInLevel": {
+            "type": "number"
+          },
+          "xpToNext": {
+            "type": "number"
+          },
+          "perfectDays": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "perfectToday": {
+            "type": "boolean"
+          },
+          "goals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "emoji": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "count_per_day",
+                    "minutes_per_day",
+                    "checkbox_per_day",
+                    "total_for_holiday"
+                  ]
+                },
+                "dailyTarget": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "totalTarget": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "color": {
+                  "type": "string"
+                },
+                "today": {
+                  "type": "number"
+                },
+                "streak": {
+                  "type": "number"
+                },
+                "total": {
+                  "type": "number"
+                },
+                "last7": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "number"
+                      },
+                      "hit": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "date",
+                      "value",
+                      "hit"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "emoji",
+                "type",
+                "dailyTarget",
+                "totalTarget",
+                "color",
+                "today",
+                "streak",
+                "total",
+                "last7"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "childId",
+          "active",
+          "endsAt",
+          "xp",
+          "level",
+          "title",
+          "xpInLevel",
+          "xpToNext",
+          "perfectDays",
+          "perfectToday",
+          "goals"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getHomework",
       "method": "GET",
       "path": "/api/public/homeworks/$id",
@@ -1449,6 +1948,105 @@
           "isPremium",
           "children",
           "links"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getProgress",
+      "method": "GET",
+      "path": "/api/public/progress",
+      "file": "src/routes/api/public/progress.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "today": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "today"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "children": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "childId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "color": {
+                  "type": "string"
+                },
+                "totalCompleted": {
+                  "type": "number"
+                },
+                "level": {
+                  "type": "number"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "xp": {
+                  "type": "number"
+                },
+                "xpToNext": {
+                  "type": "number"
+                },
+                "currentStreak": {
+                  "type": "number"
+                },
+                "longestStreak": {
+                  "type": "number"
+                },
+                "weekCompleted": {
+                  "type": "number"
+                },
+                "weekTotal": {
+                  "type": "number"
+                },
+                "perfectToday": {
+                  "type": "boolean"
+                },
+                "message": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "childId",
+                "name",
+                "color",
+                "totalCompleted",
+                "level",
+                "title",
+                "xp",
+                "xpToNext",
+                "currentStreak",
+                "longestStreak",
+                "weekCompleted",
+                "weekTotal",
+                "perfectToday",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "children"
         ],
         "additionalProperties": false
       }
@@ -2041,6 +2639,186 @@
       }
     },
     {
+      "name": "getYearReview",
+      "method": "GET",
+      "path": "/api/public/year-review",
+      "file": "src/routes/api/public/year-review.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "today": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          }
+        },
+        "required": [
+          "today"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "inSeason": {
+            "type": "boolean"
+          },
+          "year": {
+            "type": "number"
+          },
+          "students": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "childId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "slides": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string"
+                      },
+                      "tone": {
+                        "type": "string",
+                        "enum": [
+                          "teal",
+                          "coral",
+                          "sun",
+                          "violet",
+                          "green"
+                        ]
+                      },
+                      "emoji": {
+                        "type": "string"
+                      },
+                      "kicker": {
+                        "type": "string"
+                      },
+                      "title": {
+                        "type": "string"
+                      },
+                      "body": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "null"
+                          }
+                        ]
+                      },
+                      "chips": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "tone",
+                      "emoji",
+                      "kicker",
+                      "title",
+                      "body",
+                      "chips"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "childId",
+                "name",
+                "slides"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "parent": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "key": {
+                      "type": "string"
+                    },
+                    "tone": {
+                      "type": "string",
+                      "enum": [
+                        "teal",
+                        "coral",
+                        "sun",
+                        "violet",
+                        "green"
+                      ]
+                    },
+                    "emoji": {
+                      "type": "string"
+                    },
+                    "kicker": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "body": {
+                      "anyOf": [
+                        {
+                          "type": "string"
+                        },
+                        {
+                          "type": "null"
+                        }
+                      ]
+                    },
+                    "chips": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "key",
+                    "tone",
+                    "emoji",
+                    "kicker",
+                    "title",
+                    "body",
+                    "chips"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "inSeason",
+          "year",
+          "students",
+          "parent"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listHomeworks",
       "method": "GET",
       "path": "/api/public/homeworks",
@@ -2167,6 +2945,206 @@
         },
         "required": [
           "items"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "setHolidayMode",
+      "method": "PUT",
+      "path": "/api/public/holiday",
+      "file": "src/routes/api/public/holiday.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "childId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "today": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "endsAt": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "childId",
+          "today",
+          "active"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "childId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "endsAt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "xp": {
+            "type": "number"
+          },
+          "level": {
+            "type": "number"
+          },
+          "title": {
+            "type": "string"
+          },
+          "xpInLevel": {
+            "type": "number"
+          },
+          "xpToNext": {
+            "type": "number"
+          },
+          "perfectDays": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "perfectToday": {
+            "type": "boolean"
+          },
+          "goals": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "emoji": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "count_per_day",
+                    "minutes_per_day",
+                    "checkbox_per_day",
+                    "total_for_holiday"
+                  ]
+                },
+                "dailyTarget": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "totalTarget": {
+                  "anyOf": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "color": {
+                  "type": "string"
+                },
+                "today": {
+                  "type": "number"
+                },
+                "streak": {
+                  "type": "number"
+                },
+                "total": {
+                  "type": "number"
+                },
+                "last7": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string"
+                      },
+                      "value": {
+                        "type": "number"
+                      },
+                      "hit": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "date",
+                      "value",
+                      "hit"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "emoji",
+                "type",
+                "dailyTarget",
+                "totalTarget",
+                "color",
+                "today",
+                "streak",
+                "total",
+                "last7"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "childId",
+          "active",
+          "endsAt",
+          "xp",
+          "level",
+          "title",
+          "xpInLevel",
+          "xpToNext",
+          "perfectDays",
+          "perfectToday",
+          "goals"
         ],
         "additionalProperties": false
       }
@@ -2631,11 +3609,17 @@
     "expo/lib/lovable-api-version.ts": "sha256:bbc28bb4d07a1e7199dd69f190bbfaac8cdd318c897aebaf1647153f5536ce16",
     "src/integrations/supabase/client.server.ts": "sha256:3444e5874a85b81c8eaacb6522d3b71ab4e72e22a589fbe51e7de0b1b3e264c3",
     "src/lib/api-auth.server.ts": "sha256:d021271dc0a50f3a082f494753c2dd8256bb6a0cfd2b501dc6c5830a55d4ea14",
+    "src/lib/api-paging.server.ts": "sha256:377401f420036ab9f4591c5dc377d2a727d0db45ad75391f766db52b99c099ea",
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/mobile.ts": "sha256:53eb8ca8640e3a778cb99ca6bf80155cd719cf9141f1a628d8ee29c9fbcf78fe",
     "src/lib/coach-day-load.ts": "sha256:05a9864b74e0d538273b84622c823c3ca3071d2effc48968cd7f4261b0569450",
+    "src/lib/holiday.ts": "sha256:5d0eb0e3fc0d6d2596ca86a51a13529708e21fe24a1812bdaa3e69a9af083c52",
+    "src/lib/level.ts": "sha256:5cd438719cfcc50d66dfd2fe2adcd879e6104e9884c1b085f338bfc5f8a4ef5d",
+    "src/lib/progress.ts": "sha256:38d46a680627047fc1ec0ea56898e2808b0ba67a878f6b509486e2ada70bc5d0",
     "src/lib/recurring-dates.ts": "sha256:e9bd1edfcdf389896d24737f643fbe0d8e129fb89745f4a299d34bb0eb1656c4",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
+    "src/lib/yearReview.ts": "sha256:37eaa0f216865987e5424615bc5cb83eac9dc305f02e98a1df7616f735b38036",
+    "src/lib/yearReviewSlides.ts": "sha256:2e26107db542eb9a19ecf8111e32f5c397285492931a05a422edeea43f8b9a15",
     "src/routes/api/public/account.ts": "sha256:a3636892320904810397fa1c171a2b4bc6df3de8dcd8b087e16f264b159b9133",
     "src/routes/api/public/activities.$id.ts": "sha256:54f39ed8c761e7effa0f79cf24d1171a0bf8f4e36bb52c0e2cfd16c6ae89085b",
     "src/routes/api/public/activities.ts": "sha256:1e12949cbeaee776c9668585b86a8ce962c5659acf9f6d70928a7037c2f180d6",
@@ -2643,15 +3627,19 @@
     "src/routes/api/public/extras.$id.ts": "sha256:44673f3c1831ea08229805cc9d763c3e0f752f548272ed1c804632c24d9620cd",
     "src/routes/api/public/extras.ts": "sha256:7f19bccee25c2e954f6096392024aed0a04c08e844fc4b6ccc524ac60c5ecc81",
     "src/routes/api/public/family.ts": "sha256:e0aa5502a5862da4d8191d5393d2ee626974b3f25f1d2e6321488f48e4b6fbe9",
+    "src/routes/api/public/holiday.ts": "sha256:4bd6ce06c26d88150f1f811709f467c5f9028f87667da213726cbb44d26c6cd9",
     "src/routes/api/public/homeworks.$id.ts": "sha256:2be8fa9b8acfa8378bafcf8c6e91d90eeffc185d07ae0caf019dff69b24146d3",
     "src/routes/api/public/homeworks.ts": "sha256:1974a3981c21a5f82ebb0fc6382ad65f61b419836288d8a1108cf4f6ae8bdc84",
     "src/routes/api/public/me.ts": "sha256:f3ecb9053d0fd8b1e5db891547ebf431a083f86b290a434a8d92298c382fdb24",
     "src/routes/api/public/pack-items.$id.ts": "sha256:babe9b601a4be5973a480a5ffd15c46d5d90e974f3936926084f8987e84d7fbb",
     "src/routes/api/public/pack-items.ts": "sha256:23f49d41436da2250034ca6f477d05a020e7c6a94ee9dc2723a84e7822489a80",
+    "src/routes/api/public/progress.ts": "sha256:34adfc6f5c241f96e94dac6e54ae5a3792248aadfb7b5869a0aa01139b557919",
     "src/routes/api/public/tasks.$id.ts": "sha256:f53b376b681464fa29fb98a00e7fad259c272140e7200174e4595614400131c5",
     "src/routes/api/public/tasks.ts": "sha256:aae08222a5e0f483f053f9d1c05419f682c424a8684af261495bc9482fc9cc82",
     "src/routes/api/public/today.ts": "sha256:2069a2f39824aba18277108acc3ae2d25b4ff1fdab3c7e27c7bff7c241afef04",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
-    "src/routes/api/public/week.ts": "sha256:81bb23e8bb1cfdaf5b0885723694f0f6a496e630c30c4a28ffc1dc6778ee0bdf"
+    "src/routes/api/public/week.ts": "sha256:81bb23e8bb1cfdaf5b0885723694f0f6a496e630c30c4a28ffc1dc6778ee0bdf",
+    "src/routes/api/public/year-review.ts": "sha256:6f578064fc9c5faae87d4934d9664d800270a2987db5f4b23860207c56e88b70",
+    "src/types/homework.ts": "sha256:614f2cfbea70a613e58cfab3a44d361c83e7dfb3abf5cd1eb6b967f600869f5e"
   }
 }

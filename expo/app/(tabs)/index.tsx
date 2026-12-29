@@ -2,16 +2,18 @@ import * as Haptics from "expo-haptics";
 import { subjectLabel } from "@/lib/homework-labels";
 import { Link, router } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { useCallback, useMemo, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, Pressable, RefreshControl, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { PerfectDay } from "@/components/app/PerfectDay";
 import { ProgressRing } from "@/components/native";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { readable } from "@/lib/layout";
-import { useAppStore, type TaskItem } from "@/lib/store";
+import { isoDate, useAppStore, type TaskItem } from "@/lib/store";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 
@@ -34,6 +36,7 @@ export default function TodayScreen() {
     overdueTasks,
     activities,
     extraTasks,
+    progress: childProgress,
     toggleExtraTask,
     removeExtraTask,
     refresh,
@@ -63,6 +66,35 @@ export default function TodayScreen() {
     () => (selectedChildId ? extraTasks.filter((t) => t.childId === selectedChildId) : extraTasks),
     [extraTasks, selectedChildId],
   );
+
+  // A perfect day: a child had something planned today and has now ticked off all of it.
+  // Celebrated once per child and day, and only when it happens while the app is open.
+  const doneByChild = useMemo(() => {
+    const map = new Map<string, boolean>();
+    for (const t of [...tasks, ...extraTasks]) map.set(t.childId, (map.get(t.childId) ?? true) && t.completed);
+    return map;
+  }, [extraTasks, tasks]);
+  const previousDone = useRef<Map<string, boolean> | null>(null);
+  const [celebrate, setCelebrate] = useState<string | null>(null);
+  useEffect(() => {
+    const before = previousDone.current;
+    previousDone.current = doneByChild;
+    if (!before) return;
+    for (const [childId, done] of doneByChild) {
+      if (!done || before.get(childId) !== false) continue;
+      const key = `laxhjalp_perfect_${childId}_${isoDate(0)}`;
+      AsyncStorage.getItem(key)
+        .then((seen) => {
+          if (seen) return;
+          void AsyncStorage.setItem(key, "1");
+          void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+          setCelebrate(childId);
+        })
+        .catch(() => {});
+      break;
+    }
+  }, [doneByChild]);
+  const shownProgress = childProgress.find((p) => p.childId === (selectedChildId ?? childProgress[0]?.childId));
 
   const allToday = useMemo(() => [...filteredOverdue, ...filteredTasks], [filteredOverdue, filteredTasks]);
   const completedCount = useMemo(() => filteredTasks.filter((t) => t.completed).length, [filteredTasks]);
@@ -150,6 +182,25 @@ export default function TodayScreen() {
         </View>
         <ProgressRing progress={progress} size={60} label={`${completedCount}/${filteredTasks.length}`} />
       </View>
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Min progress"
+        onPress={() => router.push("/progress")}
+        className="min-h-[52px] flex-row items-center gap-item rounded-card bg-card px-inset py-item active:opacity-80"
+      >
+        <View className="flex-1">
+          <Text className="text-base font-semibold text-foreground">{shownProgress ? shownProgress.title : "Min progress"}</Text>
+          <Text className="text-sm text-muted-foreground">
+            {shownProgress
+              ? shownProgress.currentStreak > 0
+                ? `${shownProgress.currentStreak} ${shownProgress.currentStreak === 1 ? "dag" : "dagar"} i rad`
+                : `${shownProgress.weekCompleted} av ${shownProgress.weekTotal} klart i veckan`
+              : "Poäng, sviter och Lov-läge"}
+          </Text>
+        </View>
+        <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.mutedForeground} />
+      </Pressable>
 
       {childrenList.length > 1 ? (
         <View className="flex-row flex-wrap gap-stack">
@@ -330,6 +381,11 @@ export default function TodayScreen() {
 
   return (
     <View className="flex-1 bg-background">
+      <PerfectDay
+        name={celebrate ? (childrenList.find((ch) => ch.id === celebrate)?.name ?? "") : null}
+        streak={childProgress.find((p) => p.childId === celebrate)?.currentStreak ?? 0}
+        onClose={() => setCelebrate(null)}
+      />
       <FlatList
         data={allToday}
         keyExtractor={(item) => item.id}
