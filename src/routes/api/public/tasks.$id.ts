@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
-import { apiError, apiHandlers, apiPatch } from "@/lib/api-route";
+import { apiDelete, apiError, apiHandlers, apiPatch } from "@/lib/api-route";
 
 export const Route = createFileRoute("/api/public/tasks/$id")({
   server: {
@@ -12,6 +12,9 @@ export const Route = createFileRoute("/api/public/tasks/$id")({
           id: z.uuid(),
           completed: z.boolean().optional(),
           snoozedUntil: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+          // Editing a session: a new name, or a new day (which clears any postponement).
+          title: z.string().trim().min(1).max(160).optional(),
+          taskDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
         }),
         output: z.object({
           id: z.uuid(),
@@ -33,7 +36,18 @@ export const Route = createFileRoute("/api/public/tasks/$id")({
             throw apiError(409, "Kan inte skjuta upp förbi läxans datum.");
           }
 
-          const update: { completed?: boolean; completed_at?: string | null; snoozed_until?: string | null } = {};
+          const update: {
+            completed?: boolean;
+            completed_at?: string | null;
+            snoozed_until?: string | null;
+            title?: string;
+            task_date?: string;
+          } = {};
+          if (input.title !== undefined) update.title = input.title;
+          if (input.taskDate !== undefined) {
+            update.task_date = input.taskDate;
+            update.snoozed_until = null;
+          }
           if (input.completed !== undefined) {
             update.completed = input.completed;
             update.completed_at = input.completed ? new Date().toISOString() : null;
@@ -70,6 +84,17 @@ export const Route = createFileRoute("/api/public/tasks/$id")({
             }
           }
           return { id: data.id, completed: data.completed, snoozedUntil: data.snoozed_until, homeworkCompleted };
+        },
+      }),
+      apiDelete({
+        name: "deleteStudyTask",
+        input: z.object({ id: z.uuid() }),
+        output: z.object({ deleted: z.boolean() }),
+        handler: async ({ input, supabase }) => {
+          const { data, error } = await supabase.from("study_tasks").delete().eq("id", input.id).select("id");
+          if (error) throw error;
+          if (!data || data.length === 0) throw apiError(404, "Pluggpasset hittades inte.");
+          return { deleted: true };
         },
       }),
     ),

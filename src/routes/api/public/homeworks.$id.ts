@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiDelete, apiError, apiGet, apiHandlers, apiPatch, withoutUndefined } from "@/lib/api-route";
-import { HomeworkSchema } from "@/lib/api-schemas/mobile";
+import { HOMEWORK_SUBJECTS, HOMEWORK_TYPES, HomeworkSchema } from "@/lib/api-schemas/mobile";
 
 export const Route = createFileRoute("/api/public/homeworks/$id")({
   server: {
@@ -66,13 +66,19 @@ export const Route = createFileRoute("/api/public/homeworks/$id")({
           completed: z.boolean().optional(),
           title: z.string().trim().min(1).max(160).optional(),
           dueDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+          subject: z.enum(HOMEWORK_SUBJECTS).optional(),
+          homeworkType: z.enum(HOMEWORK_TYPES).optional(),
+          description: z.string().trim().max(1000).nullable().optional(),
+          bringToSchool: z.array(z.string().trim().min(1).max(80)).max(20).optional(),
         }),
         output: HomeworkSchema,
         handler: async ({ input, supabase }) => {
-          const { id, dueDate, ...rest } = input;
+          const { id, dueDate, homeworkType, bringToSchool, ...rest } = input;
           const patch = withoutUndefined({
             ...rest,
             due_date: dueDate,
+            homework_type: homeworkType,
+            bring_to_school: bringToSchool,
             completed_at: rest.completed === undefined ? undefined : rest.completed ? new Date().toISOString() : null,
           });
           const { data: hw, error } = await supabase

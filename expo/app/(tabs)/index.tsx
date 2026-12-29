@@ -33,6 +33,9 @@ export default function TodayScreen() {
     tasks,
     overdueTasks,
     activities,
+    extraTasks,
+    toggleExtraTask,
+    removeExtraTask,
     refresh,
     toggleTask,
     snoozeTask,
@@ -54,6 +57,11 @@ export default function TodayScreen() {
   const filteredActivities = useMemo(
     () => (selectedChildId ? activities.filter((a) => a.childId === selectedChildId) : activities),
     [activities, selectedChildId],
+  );
+
+  const filteredExtras = useMemo(
+    () => (selectedChildId ? extraTasks.filter((t) => t.childId === selectedChildId) : extraTasks),
+    [extraTasks, selectedChildId],
   );
 
   const allToday = useMemo(() => [...filteredOverdue, ...filteredTasks], [filteredOverdue, filteredTasks]);
@@ -204,7 +212,12 @@ export default function TodayScreen() {
         {filteredActivities.map((act) => (
           <View key={act.id} className="flex-row items-center gap-item rounded-card bg-card px-inset py-item">
             <Text className="text-xl">{act.emoji ?? "📅"}</Text>
-            <View className="flex-1">
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Ändra ${act.title}`}
+              onPress={() => router.push({ pathname: "/activity", params: { id: act.id } })}
+              className="min-h-[44px] flex-1 justify-center"
+            >
               <Text className="text-base font-semibold text-foreground">{act.title}</Text>
               {confirmRemoveId === act.id ? (
                 <Text className="text-sm text-muted-foreground">
@@ -216,7 +229,7 @@ export default function TodayScreen() {
                   {act.endTime ? `–${act.endTime.slice(0, 5)}` : ""}
                 </Text>
               ) : null}
-            </View>
+            </Pressable>
             {confirmRemoveId === act.id ? (
               <View className="flex-row items-center gap-stack">
                 <Pressable
@@ -245,6 +258,58 @@ export default function TodayScreen() {
                 <Text className="text-sm text-muted-foreground">Ta bort</Text>
               </Pressable>
             )}
+          </View>
+        ))}
+      </View>
+
+      <View className="gap-stack">
+        <View className="flex-row items-center justify-between">
+          <Text className="text-xs font-semibold uppercase text-muted-foreground">Extra idag</Text>
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push("/extra")}
+            className="min-h-[44px] flex-row items-center gap-inline px-2"
+          >
+            <SymbolView {...symbolProps("plus.circle")} size={18} tintColor={c.primary} />
+            <Text className="text-sm font-semibold text-primary">Ny extra</Text>
+          </Pressable>
+        </View>
+        {filteredExtras.map((ex) => (
+          <View key={ex.id} className="flex-row items-center gap-item rounded-card bg-card px-inset py-item">
+            <Pressable
+              accessibilityRole="checkbox"
+              accessibilityState={{ checked: ex.completed }}
+              accessibilityLabel={`Markera ${ex.title} som klar`}
+              onPress={() => {
+                if (ex.completed) void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                else void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                void toggleExtraTask(ex.id);
+              }}
+              className="min-h-[44px] flex-1 flex-row items-center gap-item"
+            >
+              <SymbolView
+                {...symbolProps(ex.completed ? "checkmark.circle" : ("circle" as never))}
+                size={28}
+                tintColor={ex.completed ? c.primary : c.mutedForeground}
+              />
+              <View className="flex-1">
+                <Text className={`text-base font-semibold ${ex.completed ? "text-muted-foreground line-through" : "text-foreground"}`}>
+                  {ex.title}
+                </Text>
+                <Text className="text-sm text-muted-foreground">{ex.childName}</Text>
+              </View>
+            </Pressable>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Ta bort ${ex.title}`}
+              onPress={() => {
+                void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+                void removeExtraTask(ex.id).catch(() => toast.show({ message: "Kunde inte ta bort uppgiften" }));
+              }}
+              className="min-h-[44px] min-w-[44px] items-center justify-center px-2"
+            >
+              <Text className="text-sm text-muted-foreground">Ta bort</Text>
+            </Pressable>
           </View>
         ))}
       </View>

@@ -90,3 +90,23 @@ export const CoachCardSchema = z.object({
   quickReplies: z.array(z.string()),
   ready: z.boolean(),
 });
+
+export const ExtraTaskSchema = z.object({
+  id: z.uuid(),
+  childId: z.uuid(),
+  childName: z.string(),
+  title: z.string(),
+  taskDate: z.string(),
+  completed: z.boolean(),
+});
+
+export const RecurringPackItemSchema = z.object({
+  id: z.uuid(),
+  childId: z.uuid(),
+  itemName: z.string(),
+  /** 0 = Sunday … 6 = Saturday. */
+  weekdays: z.array(z.number()),
+});
+
+export const IsoDay = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+export const Weekdays = z.array(z.int().min(0).max(6)).max(7);

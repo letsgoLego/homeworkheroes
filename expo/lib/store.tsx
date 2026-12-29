@@ -5,6 +5,9 @@ import {
   ApiError,
   createActivity as apiCreateActivity,
   createChild as apiCreateChild,
+  createExtraTask as apiCreateExtraTask,
+  deleteExtraTask as apiDeleteExtraTask,
+  updateExtraTask as apiUpdateExtraTask,
   createHomework as apiCreateHomework,
   deleteActivity as apiDeleteActivity,
   deleteHomework as apiDeleteHomework,
@@ -27,6 +30,7 @@ export type TaskItem = GetTodayOutput["tasks"][number];
 export type HomeworkItem = GetTodayOutput["upcomingHomeworks"][number];
 export type ActivityItem = GetTodayOutput["activities"][number];
 export type PackItem = GetTodayOutput["packItems"][number];
+export type ExtraItem = GetTodayOutput["extraTasks"][number];
 
 const STORAGE_KEY = "laxhjalp_mobile_local_v1";
 
@@ -159,7 +163,11 @@ function buildSampleData() {
     { id: "p4", childId: c2, childName: "Leo", label: "Gympakläder", source: "recurring" },
   ];
 
-  return { children, homeworks, tasks, activities, packItems };
+  const extraTasks: ExtraItem[] = [
+    { id: "e1111111-1111-4111-8111-111111111111", childId: c2, childName: "Leo", title: "Lämna lappen om friluftsdagen", taskDate: today, completed: false },
+  ];
+
+  return { children, homeworks, tasks, activities, packItems, extraTasks };
 }
 
 interface AppContextValue {
@@ -180,6 +188,11 @@ interface AppContextValue {
   /** The coming seven days, for Vecka. */
   weekTasks: TaskItem[];
   weekHomeworks: HomeworkItem[];
+  /** Small one-off tasks for today ("Extra" on the web). */
+  extraTasks: ExtraItem[];
+  addExtraTask: (childId: string, title: string) => Promise<void>;
+  toggleExtraTask: (id: string) => Promise<void>;
+  removeExtraTask: (id: string) => Promise<void>;
   packItems: PackItem[];
   /** "idag" before 12:00, "i morgon" after: the school day the list is for. */
   packLabel: "idag" | "i morgon";
@@ -202,6 +215,8 @@ interface AppContextValue {
     description?: string;
     bringToSchool?: string[];
     studyPlan?: { title: string; date: string }[];
+    /** A recurring homework: sessions on these weekdays for this many weeks. */
+    recurrence?: { weekdays: number[]; weeks: number; startDate: string };
   }) => Promise<void>;
   removeHomework: (id: string) => Promise<void>;
   addActivity: (input: {
@@ -212,6 +227,8 @@ interface AppContextValue {
     weekdays: number[];
     specificDate?: string;
     startTime?: string;
+    endTime?: string;
+    packItems?: string[];
   }) => Promise<void>;
   /** Throws when the signed-in person may not remove it (a child). */
   removeActivity: (id: string) => Promise<void>;
@@ -237,6 +254,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [homeworks, setHomeworks] = useState<HomeworkItem[]>(sample.homeworks);
   const [activities, setActivities] = useState<ActivityItem[]>(sample.activities);
   const [packItems, setPackItems] = useState<PackItem[]>(sample.packItems);
+  const [extraTasks, setExtraTasks] = useState<ExtraItem[]>(sample.extraTasks);
   const [packedIds, setPackedIds] = useState<string[]>([]);
   const [weekTasks, setWeekTasks] = useState<TaskItem[]>(sample.tasks);
   const [weekHomeworks, setWeekHomeworks] = useState<HomeworkItem[]>(sample.homeworks);
@@ -325,6 +343,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setOverdueTasks(today.overdueTasks);
       setHomeworks(today.upcomingHomeworks);
       setActivities(today.activities);
+      setExtraTasks(today.extraTasks);
       setPackItems((packDayData ?? today).packItems);
     } catch (e) {
       if (e instanceof ApiError && e.status === 401) {
@@ -363,6 +382,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setWeekTasks(sample.tasks);
     setWeekHomeworks(sample.homeworks);
     setActivities(sample.activities);
+    setExtraTasks(sample.extraTasks);
     setPackItems(sample.packItems);
   }, [sessionUserId, refresh, sample]);
 
@@ -483,10 +503,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
           title: input.title,
           emoji: input.emoji,
           startTime: input.startTime ?? null,
-          endTime: null,
+          endTime: input.endTime ?? null,
           weekdays: input.weekdays,
           specificDate: input.specificDate ?? null,
-          packItems: [],
+          packItems: input.packItems ?? [],
         },
       ]);
     },
@@ -498,6 +518,46 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (isSignedIn) await apiDeleteActivity({ id });
       setActivities((prev) => prev.filter((a) => a.id !== id));
       setPackItems((prev) => prev.filter((p) => !p.id.includes(id)));
+    },
+    [isSignedIn],
+  );
+
+  const addExtraTask: AppContextValue["addExtraTask"] = useCallback(
+    async (childId, title) => {
+      if (isSignedIn) {
+        const created = await apiCreateExtraTask({ childId, title, taskDate: isoDate(0) });
+        setExtraTasks((prev) => [...prev, created]);
+        return;
+      }
+      const child = childrenList.find((c) => c.id === childId);
+      setExtraTasks((prev) => [
+        ...prev,
+        { id: `local-extra-${Date.now()}`, childId, childName: child?.name ?? "", title, taskDate: isoDate(0), completed: false },
+      ]);
+    },
+    [childrenList, isSignedIn],
+  );
+
+  const toggleExtraTask: AppContextValue["toggleExtraTask"] = useCallback(
+    async (id) => {
+      const target = extraTasks.find((t) => t.id === id);
+      if (!target) return;
+      const completed = !target.completed;
+      setExtraTasks((prev) => prev.map((t) => (t.id === id ? { ...t, completed } : t)));
+      if (!isSignedIn) return;
+      try {
+        await apiUpdateExtraTask({ id, completed });
+      } catch {
+        setExtraTasks((prev) => prev.map((t) => (t.id === id ? { ...t, completed: !completed } : t)));
+      }
+    },
+    [extraTasks, isSignedIn],
+  );
+
+  const removeExtraTask: AppContextValue["removeExtraTask"] = useCallback(
+    async (id) => {
+      setExtraTasks((prev) => prev.filter((t) => t.id !== id));
+      if (isSignedIn) await apiDeleteExtraTask({ id });
     },
     [isSignedIn],
   );
@@ -522,6 +582,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setWeekTasks([]);
     setWeekHomeworks([]);
     setActivities([]);
+    setExtraTasks([]);
     setPackItems([]);
   }, []);
 
@@ -542,6 +603,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     activities,
     weekTasks,
     weekHomeworks,
+    extraTasks,
+    addExtraTask,
+    toggleExtraTask,
+    removeExtraTask,
     packItems,
     packLabel: pack.label,
     packedIds,

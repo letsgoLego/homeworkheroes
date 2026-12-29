@@ -128,6 +128,23 @@ export function createChild(input: CreateChildInput): Promise<CreateChildOutput>
   return api.post<CreateChildOutput>(`/api/public/family`, input);
 }
 
+export interface CreateExtraTaskInput {
+  childId: string;
+  title: string;
+  taskDate: string;
+}
+export interface CreateExtraTaskOutput {
+  id: string;
+  childId: string;
+  childName: string;
+  title: string;
+  taskDate: string;
+  completed: boolean;
+}
+export function createExtraTask(input: CreateExtraTaskInput): Promise<CreateExtraTaskOutput> {
+  return api.post<CreateExtraTaskOutput>(`/api/public/extras`, input);
+}
+
 export interface CreateHomeworkInput {
   childId: string;
   title: string;
@@ -151,6 +168,15 @@ export interface CreateHomeworkInput {
    * @maxItems 20
    */
   bringToSchool?: string[];
+  recurrence?: {
+    /**
+     * @minItems 1
+     * @maxItems 7
+     */
+    weekdays: number[];
+    weeks: number;
+    startDate: string;
+  };
 }
 export interface CreateHomeworkOutput {
   id: string;
@@ -167,6 +193,41 @@ export function createHomework(input: CreateHomeworkInput): Promise<CreateHomewo
   return api.post<CreateHomeworkOutput>(`/api/public/homeworks`, input);
 }
 
+export interface CreateRecurringPackItemInput {
+  childId: string;
+  itemName: string;
+  /**
+   * @minItems 1
+   * @maxItems 7
+   */
+  weekdays: number[];
+}
+export interface CreateRecurringPackItemOutput {
+  id: string;
+  childId: string;
+  itemName: string;
+  weekdays: number[];
+}
+export function createRecurringPackItem(input: CreateRecurringPackItemInput): Promise<CreateRecurringPackItemOutput> {
+  return api.post<CreateRecurringPackItemOutput>(`/api/public/pack-items`, input);
+}
+
+export interface CreateStudyTaskInput {
+  homeworkId: string;
+  title: string;
+  taskDate: string;
+}
+export interface CreateStudyTaskOutput {
+  id: string;
+  title: string;
+  taskDate: string;
+  snoozedUntil: string | null;
+  completed: boolean;
+}
+export function createStudyTask(input: CreateStudyTaskInput): Promise<CreateStudyTaskOutput> {
+  return api.post<CreateStudyTaskOutput>(`/api/public/tasks`, input);
+}
+
 export interface DeleteActivityInput {
   id: string;
 }
@@ -176,6 +237,17 @@ export interface DeleteActivityOutput {
 export function deleteActivity(input: DeleteActivityInput): Promise<DeleteActivityOutput> {
   const { id, ...rest } = input;
   return api.delete<DeleteActivityOutput>(`/api/public/activities/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface DeleteExtraTaskInput {
+  id: string;
+}
+export interface DeleteExtraTaskOutput {
+  deleted: boolean;
+}
+export function deleteExtraTask(input: DeleteExtraTaskInput): Promise<DeleteExtraTaskOutput> {
+  const { id, ...rest } = input;
+  return api.delete<DeleteExtraTaskOutput>(`/api/public/extras/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
 export interface DeleteHomeworkInput {
@@ -194,6 +266,49 @@ export interface DeleteMyAccountOutput {
 }
 export function deleteMyAccount(): Promise<DeleteMyAccountOutput> {
   return api.delete<DeleteMyAccountOutput>(`/api/public/account`);
+}
+
+export interface DeleteRecurringPackItemInput {
+  id: string;
+}
+export interface DeleteRecurringPackItemOutput {
+  deleted: boolean;
+}
+export function deleteRecurringPackItem(input: DeleteRecurringPackItemInput): Promise<DeleteRecurringPackItemOutput> {
+  const { id, ...rest } = input;
+  return api.delete<DeleteRecurringPackItemOutput>(`/api/public/pack-items/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface DeleteStudyTaskInput {
+  id: string;
+}
+export interface DeleteStudyTaskOutput {
+  deleted: boolean;
+}
+export function deleteStudyTask(input: DeleteStudyTaskInput): Promise<DeleteStudyTaskOutput> {
+  const { id, ...rest } = input;
+  return api.delete<DeleteStudyTaskOutput>(`/api/public/tasks/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface GetActivityInput {
+  id: string;
+}
+export interface GetActivityOutput {
+  id: string;
+  childId: string;
+  title: string;
+  emoji: string | null;
+  startTime: string | null;
+  endTime: string | null;
+  weekdays: number[];
+  specificDate: string | null;
+  packItems: string[];
+  endDate: string | null;
+  skippedDates: string[];
+}
+export function getActivity(input: GetActivityInput): Promise<GetActivityOutput> {
+  const { id, ...rest } = input;
+  return api.get<GetActivityOutput>(`/api/public/activities/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
 }
 
 export interface GetHomeworkInput {
@@ -311,6 +426,14 @@ export interface GetTodayOutput {
     label: string;
     source: "homework" | "activity" | "recurring" | "__unknown__";
   }[];
+  extraTasks: {
+    id: string;
+    childId: string;
+    childName: string;
+    title: string;
+    taskDate: string;
+    completed: boolean;
+  }[];
 }
 export function getToday(input: GetTodayInput = {}): Promise<GetTodayOutput> {
   return api.get<GetTodayOutput>(`/api/public/today` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"packItems":{"items":{"props":{"source":{"enum":["homework","activity","recurring"]}}}}}}) as GetTodayOutput);
@@ -370,11 +493,80 @@ export function listHomeworks(): Promise<ListHomeworksOutput> {
   return api.get<ListHomeworksOutput>(`/api/public/homeworks`);
 }
 
+export interface ListRecurringPackItemsOutput {
+  items: {
+    id: string;
+    childId: string;
+    itemName: string;
+    weekdays: number[];
+  }[];
+}
+export function listRecurringPackItems(): Promise<ListRecurringPackItemsOutput> {
+  return api.get<ListRecurringPackItemsOutput>(`/api/public/pack-items`);
+}
+
+export interface UpdateActivityInput {
+  id: string;
+  title?: string;
+  emoji?: string;
+  /**
+   * @maxItems 7
+   */
+  weekdays?: number[];
+  specificDate?: string | null;
+  startTime?: string | null;
+  endTime?: string | null;
+  endDate?: string | null;
+  /**
+   * @maxItems 20
+   */
+  packItems?: string[];
+  skipDate?: string;
+  unskipDate?: string;
+}
+export interface UpdateActivityOutput {
+  id: string;
+  childId: string;
+  title: string;
+  emoji: string | null;
+  startTime: string | null;
+  endTime: string | null;
+  weekdays: number[];
+  specificDate: string | null;
+  packItems: string[];
+  endDate: string | null;
+  skippedDates: string[];
+}
+export function updateActivity(input: UpdateActivityInput): Promise<UpdateActivityOutput> {
+  const { id, ...rest } = input;
+  return api.patch<UpdateActivityOutput>(`/api/public/activities/${encodeURIComponent(String(id))}`, rest);
+}
+
+export interface UpdateExtraTaskInput {
+  id: string;
+  completed: boolean;
+}
+export interface UpdateExtraTaskOutput {
+  id: string;
+  completed: boolean;
+}
+export function updateExtraTask(input: UpdateExtraTaskInput): Promise<UpdateExtraTaskOutput> {
+  const { id, ...rest } = input;
+  return api.patch<UpdateExtraTaskOutput>(`/api/public/extras/${encodeURIComponent(String(id))}`, rest);
+}
+
 export interface UpdateHomeworkInput {
   id: string;
   completed?: boolean;
   title?: string;
   dueDate?: string;
+  subject?: "math" | "science" | "language" | "history" | "art" | "music" | "english" | "other";
+  homeworkType?: "inlamning" | "forhor";
+  description?: string | null;
+  /**
+   * @maxItems 20
+   */
+  bringToSchool?: string[];
 }
 export interface UpdateHomeworkOutput {
   id: string;
@@ -396,6 +588,8 @@ export interface UpdateStudyTaskInput {
   id: string;
   completed?: boolean;
   snoozedUntil?: string | null;
+  title?: string;
+  taskDate?: string;
 }
 export interface UpdateStudyTaskOutput {
   id: string;

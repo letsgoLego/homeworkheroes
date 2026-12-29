@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod/v4";
 
 import { apiError, apiGet, apiHandlers, apiPost } from "@/lib/api-route";
+import { recurringStudyDates } from "@/lib/recurring-dates";
 import { HOMEWORK_SUBJECTS, HOMEWORK_TYPES, HomeworkSchema, StudyPlanItemSchema } from "@/lib/api-schemas/mobile";
 
 export const Route = createFileRoute("/api/public/homeworks")({
@@ -44,18 +45,33 @@ export const Route = createFileRoute("/api/public/homeworks")({
           // Named sessions from the Pluggcoach; replaces studyDates when given.
           studyPlan: z.array(StudyPlanItemSchema).max(10).optional(),
           bringToSchool: z.array(z.string().trim().min(1).max(80)).max(20).optional(),
+          // A recurring homework (a reading log): sessions on these weekdays for this many weeks,
+          // counted from `startDate`, the phone's own today. Replaces dueDate and the study days.
+          recurrence: z
+            .object({
+              weekdays: z.array(z.int().min(0).max(6)).min(1).max(7),
+              weeks: z.int().min(1).max(20),
+              startDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+            })
+            .optional(),
         }),
         output: HomeworkSchema,
         handler: async ({ input, supabase, userId }) => {
+          const rec = input.recurrence
+            ? recurringStudyDates(input.recurrence.startDate, input.recurrence.weekdays, input.recurrence.weeks)
+            : null;
           const { data: hw, error } = await supabase
             .from("homework")
             .insert({
+              is_recurring: rec !== null,
+              recurrence_days: input.recurrence?.weekdays ?? null,
+              recurrence_end_date: rec?.endDate ?? null,
               child_id: input.childId,
               title: input.title,
               subject: input.subject,
               homework_type: input.homeworkType,
               description: input.description ?? null,
-              due_date: input.dueDate,
+              due_date: rec?.endDate ?? input.dueDate,
               bring_to_school: input.bringToSchool ?? [],
               created_by: userId,
               planning_status: "planned",
@@ -69,8 +85,9 @@ export const Route = createFileRoute("/api/public/homeworks")({
             throw error ?? apiError(500, "Kunde inte skapa läxan.");
           }
 
-          const taskRows =
-            input.studyPlan && input.studyPlan.length > 0
+          const taskRows = rec
+            ? rec.dates.map((d) => ({ homework_id: hw.id, title: input.title, task_date: d }))
+            : input.studyPlan && input.studyPlan.length > 0
               ? input.studyPlan.map((p) => ({ homework_id: hw.id, title: p.title, task_date: p.date }))
               : input.studyDates.map((d, idx) => ({
                   homework_id: hw.id,

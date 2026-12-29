@@ -5,6 +5,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { SymbolView } from "expo-symbols";
 
+import { Chip } from "@/components/app/Chip";
+import { Toggle } from "@/components/native";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
@@ -14,6 +16,7 @@ import { success } from "@/lib/haptics";
 import { isoDate, useAppStore } from "@/lib/store";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
+import { WEEKDAYS } from "@/lib/weekdays";
 
 export default function AddHomeworkScreen() {
   const insets = useSafeAreaInsets();
@@ -25,6 +28,10 @@ export default function AddHomeworkScreen() {
   const [subject, setSubject] = useState<SubjectKey>("math");
   const [homeworkType, setHomeworkType] = useState<HomeworkType>("inlamning");
   const [dueOffset, setDueOffset] = useState(2);
+  // A recurring homework, such as a reading log: sessions on chosen weekdays for some weeks.
+  const [recurring, setRecurring] = useState(false);
+  const [recDays, setRecDays] = useState<number[]>([]);
+  const [recWeeks, setRecWeeks] = useState(4);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -38,12 +45,24 @@ export default function AddHomeworkScreen() {
       setFormError("Välj vilket barn läxan gäller.");
       return;
     }
+    if (recurring && recDays.length === 0) {
+      setFormError("Välj minst en veckodag för den återkommande läxan.");
+      return;
+    }
     setFormError(null);
     setSaving(true);
     try {
-      const dueDate = isoDate(dueOffset);
+      const dueDate = isoDate(recurring ? recWeeks * 7 : dueOffset);
       const studyDates = homeworkType === "forhor" && dueOffset >= 3 ? [isoDate(0), isoDate(1), isoDate(dueOffset - 1)] : [isoDate(0)];
-      await addHomework({ childId, title: trimmed, subject, homeworkType, dueDate, studyDates });
+      await addHomework({
+        childId,
+        title: trimmed,
+        subject,
+        homeworkType,
+        dueDate,
+        studyDates,
+        ...(recurring ? { recurrence: { weekdays: recDays, weeks: recWeeks, startDate: isoDate(0) } } : {}),
+      });
       success();
       toast.show({ message: "Läxan sparades" });
       router.back();
@@ -155,6 +174,30 @@ export default function AddHomeworkScreen() {
           </View>
         </View>
 
+        <View className="gap-stack rounded-card bg-card px-inset py-stack">
+          <Toggle label="Återkommer varje vecka" detail="T.ex. läsläxa" value={recurring} onChange={setRecurring} />
+          {recurring ? (
+            <View className="gap-stack pb-stack">
+              <View className="flex-row flex-wrap gap-stack">
+                {WEEKDAYS.map((d) => (
+                  <Chip
+                    key={d.value}
+                    label={d.label}
+                    active={recDays.includes(d.value)}
+                    onPress={() => setRecDays((prev) => (prev.includes(d.value) ? prev.filter((x) => x !== d.value) : [...prev, d.value]))}
+                  />
+                ))}
+              </View>
+              <View className="flex-row flex-wrap gap-stack">
+                {[2, 4, 8, 12].map((w) => (
+                  <Chip key={w} label={`${w} veckor`} active={recWeeks === w} onPress={() => setRecWeeks(w)} wide />
+                ))}
+              </View>
+            </View>
+          ) : null}
+        </View>
+
+        {recurring ? null : (
         <View className="gap-stack">
           <Text className="text-xs font-semibold uppercase text-muted-foreground">Klar om</Text>
           <View className="flex-row gap-stack">
@@ -182,6 +225,7 @@ export default function AddHomeworkScreen() {
             })}
           </View>
         </View>
+        )}
 
         {formError ? <Text className="text-sm text-destructive">{formError}</Text> : null}
 

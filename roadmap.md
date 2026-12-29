@@ -3,7 +3,7 @@
 ## Öppna uppgifter
 - [ ] **SEO-uppföljning (väntar på tid)** — Från ca 19 okt–2 nov 2026: mät i Search Console hur positioner/klick rört sig efter SEO-publiceringen (läxloggen-guiden, stärkta sidor, rubrikfix). Nyckelord: "läxhjälp", "läxloggen", "hjälp med läxor", läxor åk 1–3, läxplanering. Därefter steg 2: externa länkar från skolor, lokala medier och föräldranätverk. Blockerare: tiden (2–4 veckor sedan publicering 5 okt 2026).
 - [ ] **Mobilappen lik webben** — Ägarens krav: appen ska likna webben på alla sätt som går. Klart: Idag, Vecka, Packa, Familj, Ny läxa, Pluggcoachen (text), inloggning med e-post/användarnamn, kontoradering, samma regler som webben för avbockning, skjut upp, aktivitetsdagar och packlistans dag. Kvar, i den här ordningen:
-  1. Extra-uppgift, återkommande läxa och återkommande packsak; redigera läxa, pluggpass och aktivitet (sluttid, packsaker, hoppa över en dag). Klart: lägg till och ta bort aktivitet.
+  1. Klart: aktiviteter (lägg till, ändra, hoppa över en dag, ta bort), extra-uppgifter, återkommande läxa och packsaker, ändra läxa och pluggpass.
   2. Poäng, sviter och "perfekt dag"; Lov-läge; årsåterblick.
   3. Inkorgen (förälder skickar läxa, barnet planerar) och puffar.
   4. Familjens konton (roller, blockera, lösenord), QR-koppling av barnets enhet, gå med i familj, skapa konto, glömt lösenord, onboarding.

@@ -3,7 +3,7 @@ import { z } from "zod/v4";
 
 import { apiGet, apiHandlers } from "@/lib/api-route";
 import { activityOnDate } from "@/lib/coach-day-load";
-import { ActivitySchema, HomeworkSchema, PackItemSchema, StudyTaskSchema } from "@/lib/api-schemas/mobile";
+import { ActivitySchema, ExtraTaskSchema, HomeworkSchema, PackItemSchema, StudyTaskSchema } from "@/lib/api-schemas/mobile";
 
 function isoDateToday(): string {
   return new Date().toISOString().slice(0, 10);
@@ -27,6 +27,7 @@ export const Route = createFileRoute("/api/public/today")({
           upcomingHomeworks: z.array(HomeworkSchema),
           activities: z.array(ActivitySchema),
           packItems: z.array(PackItemSchema),
+          extraTasks: z.array(ExtraTaskSchema),
         }),
         handler: async ({ input, supabase }) => {
           const date = input.date ?? isoDateToday();
@@ -40,7 +41,7 @@ export const Route = createFileRoute("/api/public/today")({
           const childIds = Array.from(childMap.keys());
 
           if (childIds.length === 0) {
-            return { date, tasks: [], overdueTasks: [], upcomingHomeworks: [], activities: [], packItems: [] };
+            return { date, tasks: [], overdueTasks: [], upcomingHomeworks: [], activities: [], packItems: [], extraTasks: [] };
           }
 
           const { data: hwData, error: hwErr } = await supabase
@@ -184,7 +185,23 @@ export const Route = createFileRoute("/api/public/today")({
               bringToSchool: h.bring_to_school ?? [],
             }));
 
-          return { date, tasks, overdueTasks, upcomingHomeworks, activities, packItems };
+          const { data: extraRows, error: extraErr } = await supabase
+            .from("adhoc_tasks")
+            .select("id, child_id, title, task_date, completed")
+            .in("child_id", childIds)
+            .eq("task_date", date)
+            .order("created_at", { ascending: true });
+          if (extraErr) throw extraErr;
+          const extraTasks = (extraRows ?? []).map((t) => ({
+            id: t.id,
+            childId: t.child_id,
+            childName: childMap.get(t.child_id)?.name ?? "",
+            title: t.title,
+            taskDate: t.task_date,
+            completed: t.completed,
+          }));
+
+          return { date, tasks, overdueTasks, upcomingHomeworks, activities, packItems, extraTasks };
         },
       }),
     ),

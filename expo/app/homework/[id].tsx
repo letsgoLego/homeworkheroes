@@ -131,6 +131,12 @@ export default function HomeworkDetailScreen() {
         </View>
       ) : null}
 
+      {isSignedIn ? (
+        <Button variant="tinted" className="min-h-[48px]" onPress={() => router.push({ pathname: "/homework-edit", params: { id: hw.id } })}>
+          Ändra läxa och pluggpass
+        </Button>
+      ) : null}
+
       <Pressable
         accessibilityRole="button"
         onPress={() => void handleDelete()}

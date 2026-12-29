@@ -111,12 +111,24 @@ export default function RootLayout() {
                           name="activity"
                           options={{
                             headerShown: true,
-                            title: "Ny aktivitet",
+                            title: "Aktivitet",
                             presentation: "formSheet",
                             sheetAllowedDetents: "fitToContents",
                             sheetGrabberVisible: true,
                           }}
                         />
+                        <Stack.Screen
+                          name="extra"
+                          options={{
+                            headerShown: true,
+                            title: "Extra uppgift",
+                            presentation: "formSheet",
+                            sheetAllowedDetents: "fitToContents",
+                            sheetGrabberVisible: true,
+                          }}
+                        />
+                        <Stack.Screen name="pack-items" options={{ headerShown: true, title: "Återkommande packsaker" }} />
+                        <Stack.Screen name="homework-edit" options={{ headerShown: true, title: "Ändra läxa" }} />
                         <Stack.Screen
                           name="homework/[id]"
                           options={{ headerShown: true, title: "Läxa" }}

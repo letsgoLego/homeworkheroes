@@ -1,4 +1,5 @@
 import * as Haptics from "expo-haptics";
+import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useMemo } from "react";
 import { FlatList, Pressable, View } from "react-native";
@@ -53,6 +54,14 @@ export default function PackScreen() {
             <Text className="text-sm text-muted-foreground">
               Till skolan {packLabel}: saker från aktiviteter, läxor och återkommande skolschema.
             </Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push("/pack-items")}
+              className="min-h-[44px] flex-row items-center gap-inline self-start"
+            >
+              <SymbolView {...symbolProps("plus.circle")} size={18} tintColor={c.primary} />
+              <Text className="text-sm font-semibold text-primary">Återkommande packsaker</Text>
+            </Pressable>
           </View>
         }
         ListEmptyComponent={
