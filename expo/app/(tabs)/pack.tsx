@@ -1,4 +1,6 @@
 import * as Haptics from "expo-haptics";
+
+import { celebrate } from "@/lib/celebrate";
 import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useEffect, useMemo, useState } from "react";
@@ -102,6 +104,8 @@ export default function PackScreen() {
               accessibilityState={{ checked: packed }}
               onPress={() => {
                 if (packed) void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                // The last thing into the bag gets confetti; the others a firm tap.
+                else if (packItems.every((p) => p.id === item.id || packedIds.includes(p.id))) celebrate("task");
                 else void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
                 togglePacked(item.id);
               }}

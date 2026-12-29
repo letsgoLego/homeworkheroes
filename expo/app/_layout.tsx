@@ -21,6 +21,7 @@ import { ReduceMotionSync, useEntranceReady } from "../lib/motion";
 import { AppProvider } from "../lib/store";
 import { navigationThemes, useAppColorScheme } from "../lib/theme";
 import { ToastHost } from "../components/ui/Toast";
+import { CelebrationHost } from "../components/app/Celebration";
 
 // Only Quick view has a document; the phone's type check has no DOM types.
 declare const document: {
@@ -175,6 +176,7 @@ export default function RootLayout() {
                     </ExpandHost>
                   </AppProvider>
                 </LovableApiGate>
+                <CelebrationHost />
                 <ToastHost />
               </ThemeProvider>
             </LovableSimulatorGuard>

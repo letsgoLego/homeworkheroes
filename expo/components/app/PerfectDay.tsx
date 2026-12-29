@@ -1,12 +1,20 @@
+import { useEffect } from "react";
 import { Modal, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { CelebrationShots } from "@/components/app/Celebration";
 import { Button } from "@/components/ui/Button";
+import { clearCelebration } from "@/lib/celebrate";
 import { Text } from "@/components/ui/Text";
 
 /** The celebration when a child has finished everything planned for today. */
 export function PerfectDay({ name, streak, onClose }: { name: string | null; streak: number; onClose: () => void }) {
   const insets = useSafeAreaInsets();
+  const open = name !== null;
+  // The splash has fireworks of its own; the confetti for the last tick stops underneath it.
+  useEffect(() => {
+    if (open) clearCelebration();
+  }, [open]);
   return (
     <Modal visible={name !== null} animationType="slide" onRequestClose={onClose} statusBarTranslucent>
       <View
@@ -30,6 +38,7 @@ export function PerfectDay({ name, streak, onClose }: { name: string | null; str
         <Button variant="tinted" className="mt-group min-h-[52px] self-stretch bg-background" onPress={onClose}>
           Fortsätt
         </Button>
+        {name !== null ? <CelebrationShots kind="big" /> : null}
       </View>
     </Modal>
   );

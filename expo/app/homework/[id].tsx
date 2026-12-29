@@ -1,4 +1,6 @@
 import * as Haptics from "expo-haptics";
+
+import { celebrate, sessionCelebration } from "@/lib/celebrate";
 import { useEffect, useState } from "react";
 import { getHomework, type GetHomeworkOutput } from "@/lib/api.gen";
 import { subjectLabel, typeLabel } from "@/lib/homework-labels";
@@ -105,7 +107,7 @@ export default function HomeworkDetailScreen() {
               accessibilityState={{ checked: t.completed }}
               onPress={() => {
                 if (t.completed) void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                else void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                else celebrate(sessionCelebration(t.id, id, hwTasks.map((x) => ({ ...x, homeworkId: id }))));
                 setRemote((prev) =>
                   prev
                     ? { ...prev, tasks: prev.tasks.map((x) => (x.id === t.id ? { ...x, completed: !t.completed } : x)) }

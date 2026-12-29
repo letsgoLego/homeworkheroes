@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { planInboxHomework } from "@/lib/api.gen";
-import { success } from "@/lib/haptics";
+import { AFTER_SHEET, celebrate } from "@/lib/celebrate";
 import { readable } from "@/lib/layout";
 import { isoDate, useAppStore } from "@/lib/store";
 import { fromIso, shortDay, toIso } from "@/lib/weekdays";
@@ -52,7 +52,7 @@ export default function InboxPlanScreen() {
     setSaving(true);
     try {
       await planInboxHomework({ id: item.id, assignments: parts.map((title, i) => ({ title, date: chosen[i] ?? isoDate(0) })) });
-      success();
+      celebrate("big", AFTER_SHEET);
       toast.show({ message: "Planerat!" });
       await refresh();
       router.dismissTo("/");

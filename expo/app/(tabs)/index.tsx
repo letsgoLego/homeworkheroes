@@ -8,6 +8,7 @@ import { FlatList, Pressable, RefreshControl, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { PerfectDay } from "@/components/app/PerfectDay";
+import { celebrate as party, sessionCelebration } from "@/lib/celebrate";
 import { ProgressRing } from "@/components/native";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
@@ -91,7 +92,6 @@ export default function TodayScreen() {
         .then((seen) => {
           if (seen) return;
           void AsyncStorage.setItem(key, "1");
-          void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
           setCelebrate(childId);
         })
         .catch(() => {});
@@ -117,10 +117,10 @@ export default function TodayScreen() {
     async (item: TaskItem) => {
       // A firmer tap for checking off, a light one for undoing it.
       if (item.completed) void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      else void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      else party(sessionCelebration(item.id, item.homeworkId, [...tasks, ...overdueTasks]));
       await toggleTask(item.id);
     },
-    [toggleTask],
+    [toggleTask, tasks, overdueTasks],
   );
 
   const handleSnooze = useCallback(
@@ -376,7 +376,7 @@ export default function TodayScreen() {
               accessibilityLabel={`Markera ${ex.title} som klar`}
               onPress={() => {
                 if (ex.completed) void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-                else void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+                else party("stars");
                 void toggleExtraTask(ex.id);
               }}
               className="min-h-[44px] flex-1 flex-row items-center gap-item"

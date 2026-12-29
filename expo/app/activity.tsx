@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { getActivity, updateActivity } from "@/lib/api.gen";
+import { AFTER_SHEET, celebrate } from "@/lib/celebrate";
 import { success, tick } from "@/lib/haptics";
 import { isoDate, useAppStore } from "@/lib/store";
 import { WEEKDAYS } from "@/lib/weekdays";
@@ -95,6 +96,7 @@ export default function ActivityScreen() {
           await refresh();
         }
         toast.show({ message: "Aktiviteten ändrades" });
+        success();
       } else {
         await addActivity({
           childId,
@@ -107,8 +109,8 @@ export default function ActivityScreen() {
           ...(packItems.length > 0 ? { packItems } : {}),
         });
         toast.show({ message: "Aktiviteten sparades" });
+        celebrate("task", AFTER_SHEET);
       }
-      success();
       router.back();
     } catch {
       setFormError("Kunde inte spara aktiviteten just nu.");

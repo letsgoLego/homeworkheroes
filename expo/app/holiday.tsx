@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { changeHoliday, getHoliday, setHolidayMode, UNKNOWN_ENUM_VALUE, type GetHolidayOutput } from "@/lib/api.gen";
+import { celebrate } from "@/lib/celebrate";
 import { success, tick } from "@/lib/haptics";
 import { readable } from "@/lib/layout";
 import { isoDate, useAppStore } from "@/lib/store";
@@ -63,7 +64,7 @@ export default function HolidayScreen() {
       const next = await work();
       setData(next);
       if (next.perfectToday && !wasPerfect) {
-        success();
+        celebrate("big");
         toast.show({ message: "Perfekt lovdag! Alla mål klara 🎉" });
       }
       return true;

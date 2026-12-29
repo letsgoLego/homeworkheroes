@@ -33,3 +33,21 @@ export function impact() {
   }
   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
 }
+
+/** A firm pop: one firework going off. */
+export function pop() {
+  if (Platform.OS === "android") {
+    Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Context_Click).catch(() => {});
+    return;
+  }
+  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {});
+}
+
+/** The heaviest knock, for the first shot of a big celebration. */
+export function thump() {
+  if (Platform.OS === "android") {
+    Haptics.performAndroidHapticsAsync(Haptics.AndroidHaptics.Long_Press).catch(() => {});
+    return;
+  }
+  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => {});
+}

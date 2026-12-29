@@ -3,10 +3,11 @@ import { useEffect, useState } from "react";
 import { Pressable, Share, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { CelebrationShots } from "@/components/app/Celebration";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { getYearReview, UNKNOWN_ENUM_VALUE, type GetYearReviewOutput } from "@/lib/api.gen";
-import { success, tick } from "@/lib/haptics";
+import { tick } from "@/lib/haptics";
 import { isoDate } from "@/lib/store";
 
 type Slide = GetYearReviewOutput["students"][number]["slides"][number];
@@ -72,8 +73,7 @@ export default function YearReviewScreen() {
   const go = (step: number) => {
     const next = Math.max(0, Math.min(slides.length - 1, index + step));
     if (next === index) return;
-    if (next === slides.length - 1) success();
-    else tick();
+    if (next !== slides.length - 1) tick();
     setIndex(next);
   };
   const share = () => {
@@ -83,6 +83,7 @@ export default function YearReviewScreen() {
 
   return (
     <View className={`flex-1 ${TONE[slide.tone]}`} style={{ paddingTop: insets.top + 12, paddingBottom: insets.bottom + 16 }}>
+      {last && slides.length > 2 ? <CelebrationShots kind="stars" /> : null}
       <View className="flex-row gap-inline px-margin">
         {slides.map((s, i) => (
           <View key={s.key} className={`h-1 flex-1 rounded-full ${i <= index ? "bg-white" : "bg-white/30"}`} />

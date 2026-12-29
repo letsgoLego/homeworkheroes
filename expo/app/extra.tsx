@@ -7,7 +7,7 @@ import { Chip } from "@/components/app/Chip";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
-import { success } from "@/lib/haptics";
+import { AFTER_SHEET, celebrate } from "@/lib/celebrate";
 import { useAppStore } from "@/lib/store";
 
 /** A small one-off task for today, like "Extra" on the web. */
@@ -27,7 +27,7 @@ export default function AddExtraScreen() {
     setSaving(true);
     try {
       await addExtraTask(childId, trimmed);
-      success();
+      celebrate("task", AFTER_SHEET);
       router.back();
     } catch {
       setFormError("Kunde inte spara uppgiften just nu.");

@@ -13,7 +13,7 @@ import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { ApiError, sendHomeworkToChild } from "@/lib/api.gen";
 import { HOMEWORK_TYPE_OPTIONS, SUBJECT_OPTIONS, type HomeworkType, type SubjectKey } from "@/lib/homework-labels";
-import { success } from "@/lib/haptics";
+import { AFTER_SHEET, celebrate } from "@/lib/celebrate";
 import { isoDate, useAppStore } from "@/lib/store";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
@@ -65,7 +65,7 @@ export default function AddHomeworkScreen() {
           .filter(Boolean);
         await sendHomeworkToChild({ childId, title: trimmed, subject, homeworkType, dueDate, ...(items.length > 0 ? { items } : {}) });
         await refresh();
-        success();
+        celebrate("task", AFTER_SHEET);
         toast.show({ message: "Skickat till barnet att planera" });
         router.back();
         return;
@@ -80,7 +80,7 @@ export default function AddHomeworkScreen() {
         studyDates,
         ...(recurring ? { recurrence: { weekdays: recDays, weeks: recWeeks, startDate: isoDate(0) } } : {}),
       });
-      success();
+      celebrate("task", AFTER_SHEET);
       toast.show({ message: "Läxan sparades" });
       router.back();
     } catch (e) {
