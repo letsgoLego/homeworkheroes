@@ -5,8 +5,8 @@
 - [ ] **Mobilappen lik webben** — Ägarens krav: appen ska likna webben på alla sätt som går. Klart: Idag, Vecka, Packa, Familj, Ny läxa, Pluggcoachen (text), inloggning med e-post/användarnamn, kontoradering, samma regler som webben för avbockning, skjut upp, aktivitetsdagar och packlistans dag. Kvar, i den här ordningen:
   1. Klart: aktiviteter (lägg till, ändra, hoppa över en dag, ta bort), extra-uppgifter, återkommande läxa och packsaker, ändra läxa och pluggpass.
   2. Klart: Min progress (nivå, svit, veckan), firande av perfekt dag, Lov-läge (mål, daglig ifyllning, Lov-poäng), årsåterblick med textdelning. Kvar: Lov-lägets pokalvy och värmekarta, dela årsåterblicken som bild.
-  3. Inkorgen (förälder skickar läxa, barnet planerar) och puffar.
-  4. Familjens konton (roller, blockera, lösenord), QR-koppling av barnets enhet, gå med i familj, skapa konto, glömt lösenord, onboarding.
+  3. Klart: inkorgen (förälder skickar, barnet eller föräldern väljer dagar) och puffar. Att skicka en riktig puff är inte provat.
+  4. Klart: skapa konto, glömt lösenord, skapa eller gå med i familj, konton i familjen (roll, barnprofil, blockera, ta bort), barnets användarnamn/lösenord och QR-länk. Provat: lista konton och QR-länk; övrigt oprovat. QR-länken öppnar webben, inte appen.
   5. Logga in med Apple och Google i appen.
   6. Insikter för föräldrar, Profil, väder på Packa, hjälpknappen.
   7. Pluggcoachen: fota läxan och spela in röst (kräver ny appversion).

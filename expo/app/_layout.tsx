@@ -141,6 +141,9 @@ export default function RootLayout() {
                             sheetGrabberVisible: true,
                           }}
                         />
+                        <Stack.Screen name="onboarding" options={{ headerShown: true, title: "Kom igång" }} />
+                        <Stack.Screen name="members" options={{ headerShown: true, title: "Konton i familjen" }} />
+                        <Stack.Screen name="child-account" options={{ headerShown: true, title: "Barnets inloggning" }} />
                         <Stack.Screen name="progress" options={{ headerShown: true, title: "Min progress" }} />
                         <Stack.Screen name="holiday" options={{ headerShown: true, title: "Lov-läge" }} />
                         <Stack.Screen name="year-review" options={{ headerShown: false, presentation: "fullScreenModal" }} />

@@ -33,7 +33,10 @@ export default function FamilyScreen() {
     setRemindersEnabled,
     addChild,
     refresh,
+    role,
+    needsFamily,
   } = useAppStore();
+  const canManage = isSignedIn && role !== "child" && !needsFamily;
 
   const [newName, setNewName] = useState("");
   const [showPrimer, setShowPrimer] = useState(false);
@@ -109,11 +112,42 @@ export default function FamilyScreen() {
           ) : null}
         </View>
 
+        {needsFamily ? (
+          <View className="gap-item rounded-card bg-primary p-inset">
+            <Text className="text-lg font-bold text-primary-foreground">Skapa eller gå med i en familj</Text>
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => router.push("/onboarding")}
+              className="min-h-[48px] items-center justify-center rounded-control bg-background active:opacity-80"
+            >
+              <Text className="text-base font-semibold text-foreground">Kom igång</Text>
+            </Pressable>
+          </View>
+        ) : null}
+
+        {canManage ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => router.push("/members")}
+            className="min-h-[52px] flex-row items-center justify-between rounded-card bg-card px-inset active:opacity-80"
+          >
+            <Text className="text-base font-medium text-foreground">Konton i familjen</Text>
+            <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.mutedForeground} />
+          </Pressable>
+        ) : null}
+
         <View className="gap-item">
           <Text className="text-xs font-semibold uppercase text-muted-foreground">Barn i familjen</Text>
           <View className="gap-stack">
             {childrenList.map((child) => (
-              <View key={child.id} className="flex-row items-center gap-item rounded-card bg-card px-inset py-item">
+              <Pressable
+                key={child.id}
+                accessibilityRole="button"
+                accessibilityLabel={`${child.name}: inloggning`}
+                disabled={!canManage}
+                onPress={() => router.push({ pathname: "/child-account", params: { childId: child.id } })}
+                className="flex-row items-center gap-item rounded-card bg-card px-inset py-item active:opacity-80"
+              >
                 <View
                   style={{
                     width: 36,
@@ -131,10 +165,11 @@ export default function FamilyScreen() {
                 <View className="flex-1">
                   <Text className="text-base font-semibold text-foreground">{child.name}</Text>
                   <Text className="text-xs text-muted-foreground">
-                    {child.hasAccount ? "Egen inloggning aktiv" : "Hanteras från föräldrakontot"}
+                    {child.hasAccount ? "Egen inloggning aktiv" : canManage ? "Ingen egen inloggning – tryck för att koppla enhet" : "Hanteras från föräldrakontot"}
                   </Text>
                 </View>
-              </View>
+                {canManage ? <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.mutedForeground} /> : null}
+              </Pressable>
             ))}
           </View>
           <View className="flex-row items-center gap-stack pt-inline">

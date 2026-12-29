@@ -40,6 +40,7 @@ export default function TodayScreen() {
     inbox,
     role,
     isSignedIn,
+    needsFamily,
     toggleExtraTask,
     removeExtraTask,
     refresh,
@@ -188,6 +189,17 @@ export default function TodayScreen() {
         </View>
         <ProgressRing progress={progress} size={60} label={`${completedCount}/${filteredTasks.length}`} />
       </View>
+
+      {needsFamily ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push("/onboarding")}
+          className="min-h-[52px] flex-row items-center gap-item rounded-card bg-primary px-inset py-item active:opacity-80"
+        >
+          <Text className="flex-1 text-base font-semibold text-primary-foreground">Skapa eller gå med i en familj</Text>
+          <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.primaryForeground} />
+        </Pressable>
+      ) : null}
 
       {waiting.length > 0 ? (
         <Pressable
