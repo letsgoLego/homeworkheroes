@@ -210,7 +210,7 @@ export default function FamilyScreen() {
           <View className="rounded-card bg-card px-inset py-item">
             <Toggle
               label="Dagliga påminnelser"
-              detail="Packa 14:30 · Pluggpass 15:30 · Kvällskoll 18:30"
+              detail="14:30, 15:30 och 18:30 – bara när något är kvar"
               value={remindersEnabled}
               onChange={handleToggleReminders}
             />

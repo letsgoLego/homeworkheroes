@@ -27,6 +27,7 @@ import type { HomeworkType, SubjectKey } from "./homework-labels";
 import { isBackendAvailable } from "./lovable-api";
 import { reminders } from "./notifications";
 import { packDay, ticksFor } from "./pack-day";
+import { planReminders } from "./reminder-plan";
 import { useSession } from "./supabase-auth";
 
 export type ChildItem = GetMeOutput["children"][number];
@@ -288,16 +289,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const packDateRef = useRef(pack.date);
   const [remindersEnabled, setRemindersEnabledState] = useState(false);
 
-  // Keep OS daily reminders synced with user toggle.
-  const plannedReminders = useMemo(() => {
-    if (!remindersEnabled) return [];
-    return [
-      { id: "daily-pack", kind: "pack" as const, title: "Dags att packa skolväskan", body: "Kolla packlistan inför i morgon.", at: { daily: { hour: 14, minute: 30 } } },
-      { id: "daily-study", kind: "study" as const, title: "Dagens pluggpass", body: "20 minuter nu ger en lugnare kväll.", at: { daily: { hour: 15, minute: 30 } } },
-      { id: "daily-evening", kind: "evening" as const, title: "Kvällskoll", body: "Se om allt är avbockat för dagen.", at: { daily: { hour: 18, minute: 30 } } },
-    ];
-  }, [remindersEnabled]);
-  reminders.useSchedule(plannedReminders);
 
   useEffect(() => {
     AsyncStorage.getItem(STORAGE_KEY)
@@ -335,6 +326,22 @@ export function AppProvider({ children }: { children: ReactNode }) {
     },
     [persistPrefs, remindersEnabled],
   );
+
+  // Reminders say what is actually left today (lib/reminder-plan.ts); re-planned whenever the lists change.
+  const plannedReminders = useMemo(
+    () =>
+      remindersEnabled
+        ? planReminders({
+            now: new Date(),
+            left: [...overdueTasks, ...tasks].filter((t) => !t.completed).map((t) => t.homeworkTitle),
+            unpacked: packItems.filter((p) => !packedIds.includes(p.id)).map((p) => p.label),
+            inbox: inbox.map((i) => i.title),
+            packLabel: pack.label,
+          })
+        : [],
+    [inbox, overdueTasks, pack.label, packItems, packedIds, remindersEnabled, tasks],
+  );
+  reminders.useSchedule(plannedReminders);
 
   const refresh = useCallback(async () => {
     const token = await getAccessToken();
