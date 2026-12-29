@@ -7,9 +7,12 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { FlatList, Pressable, RefreshControl, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { CheckCircle } from "@/components/app/CheckCircle";
+import { Owl } from "@/components/app/Owl";
 import { PerfectDay } from "@/components/app/PerfectDay";
+import { PushButton } from "@/components/app/PushButton";
+import { StreakCard } from "@/components/app/StreakCard";
 import { celebrate as party, sessionCelebration } from "@/lib/celebrate";
-import { ProgressRing } from "@/components/native";
 import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
@@ -98,14 +101,17 @@ export default function TodayScreen() {
       break;
     }
   }, [doneByChild]);
-  const shownProgress = childProgress.find((p) => p.childId === (selectedChildId ?? childProgress[0]?.childId));
+  // One child: the full streak card. All children: a line each.
+  const shownProgress = useMemo(
+    () => (selectedChildId ? childProgress.filter((p) => p.childId === selectedChildId) : childProgress),
+    [childProgress, selectedChildId],
+  );
 
   const waiting = selectedChildId ? inbox.filter((i) => i.childId === selectedChildId) : inbox;
   const nudgeChildId = selectedChildId ?? (childrenList.length === 1 ? childrenList[0]?.id : undefined);
 
   const allToday = useMemo(() => [...filteredOverdue, ...filteredTasks], [filteredOverdue, filteredTasks]);
   const completedCount = useMemo(() => filteredTasks.filter((t) => t.completed).length, [filteredTasks]);
-  const progress = filteredTasks.length > 0 ? completedCount / filteredTasks.length : 0;
 
   const onRefresh = useCallback(async () => {
     setRefreshing(true);
@@ -187,7 +193,7 @@ export default function TodayScreen() {
                 : `${completedCount} av ${filteredTasks.length} pass klara`}
           </Text>
         </View>
-        <ProgressRing progress={progress} size={60} label={`${completedCount}/${filteredTasks.length}`} />
+        <Owl mood={filteredTasks.length === 0 ? "calm" : completedCount === filteredTasks.length ? "happy" : "cheer"} size={76} />
       </View>
 
       {needsFamily ? (
@@ -226,24 +232,22 @@ export default function TodayScreen() {
         </Pressable>
       ) : null}
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Min progress"
-        onPress={() => router.push("/progress")}
-        className="min-h-[52px] flex-row items-center gap-item rounded-card bg-card px-inset py-item active:opacity-80"
-      >
-        <View className="flex-1">
-          <Text className="text-base font-semibold text-foreground">{shownProgress ? shownProgress.title : "Min progress"}</Text>
-          <Text className="text-sm text-muted-foreground">
-            {shownProgress
-              ? shownProgress.currentStreak > 0
-                ? `${shownProgress.currentStreak} ${shownProgress.currentStreak === 1 ? "dag" : "dagar"} i rad`
-                : `${shownProgress.weekCompleted} av ${shownProgress.weekTotal} klart i veckan`
-              : "Poäng, sviter och Lov-läge"}
-          </Text>
-        </View>
-        <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.mutedForeground} />
-      </Pressable>
+      {shownProgress.length > 0 ? (
+        <StreakCard items={shownProgress} onPress={() => router.push("/progress")} />
+      ) : (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Min progress"
+          onPress={() => router.push("/progress")}
+          className="min-h-[52px] flex-row items-center gap-item rounded-card bg-card px-inset py-item active:bg-secondary"
+        >
+          <View className="flex-1">
+            <Text className="text-base font-semibold text-foreground">Min progress</Text>
+            <Text className="text-sm text-muted-foreground">Poäng, sviter och Lov-läge</Text>
+          </View>
+          <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.mutedForeground} />
+        </Pressable>
+      )}
 
       {childrenList.length > 1 ? (
         <View className="flex-row flex-wrap gap-stack">
@@ -280,39 +284,9 @@ export default function TodayScreen() {
       ) : null}
 
       <View className="flex-row gap-stack">
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Ny läxa"
-          onPress={() => router.push("/add")}
-          className="min-h-[48px] flex-1 flex-row items-center justify-center gap-inline rounded-card bg-primary px-2 active:opacity-80"
-        >
-          <SymbolView {...symbolProps("plus")} size={16} tintColor={c.primaryForeground} />
-          <Text numberOfLines={1} className="text-sm font-semibold text-primary-foreground">
-            Läxa
-          </Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Ny aktivitet"
-          onPress={() => router.push("/activity")}
-          className="min-h-[48px] flex-1 flex-row items-center justify-center gap-inline rounded-card bg-secondary px-2 active:opacity-80"
-        >
-          <SymbolView {...symbolProps("plus")} size={16} tintColor={c.primary} />
-          <Text numberOfLines={1} className="text-sm font-semibold text-foreground">
-            Aktivitet
-          </Text>
-        </Pressable>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Ny uppgift"
-          onPress={() => router.push("/extra")}
-          className="min-h-[48px] flex-1 flex-row items-center justify-center gap-inline rounded-card bg-secondary px-2 active:opacity-80"
-        >
-          <SymbolView {...symbolProps("plus")} size={16} tintColor={c.primary} />
-          <Text numberOfLines={1} className="text-sm font-semibold text-foreground">
-            Uppgift
-          </Text>
-        </Pressable>
+        <PushButton tone="primary" icon="plus" label="Läxa" accessibilityLabel="Ny läxa" onPress={() => router.push("/add")} className="flex-1" />
+        <PushButton icon="plus" label="Aktivitet" accessibilityLabel="Ny aktivitet" onPress={() => router.push("/activity")} className="flex-1" />
+        <PushButton icon="plus" label="Uppgift" accessibilityLabel="Ny uppgift" onPress={() => router.push("/extra")} className="flex-1" />
       </View>
 
       {error ? (
@@ -397,11 +371,7 @@ export default function TodayScreen() {
               }}
               className="min-h-[44px] flex-1 flex-row items-center gap-item"
             >
-              <SymbolView
-                {...symbolProps(ex.completed ? "checkmark.circle" : ("circle" as never))}
-                size={28}
-                tintColor={ex.completed ? c.primary : c.mutedForeground}
-              />
+              <CheckCircle checked={ex.completed} />
               <View className="flex-1">
                 <Text className={`text-base font-semibold ${ex.completed ? "text-muted-foreground line-through" : "text-foreground"}`}>
                   {ex.title}
@@ -449,7 +419,7 @@ export default function TodayScreen() {
         ListHeaderComponent={header}
         ListEmptyComponent={
           <View className="items-center gap-item rounded-card bg-card p-group">
-            <SymbolView {...symbolProps("checkmark.circle")} size={40} tintColor={c.primary} />
+            <Owl mood="calm" size={96} />
             <Text className="text-center text-base font-semibold text-foreground">Inga pluggpass planerade idag</Text>
             <Text className="text-center text-sm text-muted-foreground">
               Lägg till en läxa eller ett prov så delas det upp i lagom korta pass.
@@ -468,11 +438,7 @@ export default function TodayScreen() {
                 onPress={() => void handleToggle(item)}
                 className="min-h-[44px] min-w-[44px] items-center justify-center"
               >
-                <SymbolView
-                  {...symbolProps(item.completed ? "checkmark.circle" : "circle" as never)}
-                  size={28}
-                  tintColor={item.completed ? c.primary : c.mutedForeground}
-                />
+                <CheckCircle checked={item.completed} />
               </Pressable>
 
               <Link href={`/homework/${item.homeworkId}`} asChild>

@@ -2493,6 +2493,9 @@
                 "currentStreak": {
                   "type": "number"
                 },
+                "streakBeforeToday": {
+                  "type": "number"
+                },
                 "longestStreak": {
                   "type": "number"
                 },
@@ -2504,6 +2507,34 @@
                 },
                 "perfectToday": {
                   "type": "boolean"
+                },
+                "weekDays": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "date": {
+                        "type": "string",
+                        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                      },
+                      "planned": {
+                        "type": "number"
+                      },
+                      "completed": {
+                        "type": "number"
+                      },
+                      "perfect": {
+                        "type": "boolean"
+                      }
+                    },
+                    "required": [
+                      "date",
+                      "planned",
+                      "completed",
+                      "perfect"
+                    ],
+                    "additionalProperties": false
+                  }
                 },
                 "message": {
                   "type": "string"
@@ -2519,10 +2550,12 @@
                 "xp",
                 "xpToNext",
                 "currentStreak",
+                "streakBeforeToday",
                 "longestStreak",
                 "weekCompleted",
                 "weekTotal",
                 "perfectToday",
+                "weekDays",
                 "message"
               ],
               "additionalProperties": false
@@ -4712,7 +4745,7 @@
     "src/lib/holiday.ts": "sha256:5d0eb0e3fc0d6d2596ca86a51a13529708e21fe24a1812bdaa3e69a9af083c52",
     "src/lib/insights.ts": "sha256:4be0b4824a9e5a36ac0ce19f6893115afe0db5ea7c43dc11cf1d36c8b4987c16",
     "src/lib/level.ts": "sha256:5cd438719cfcc50d66dfd2fe2adcd879e6104e9884c1b085f338bfc5f8a4ef5d",
-    "src/lib/progress.ts": "sha256:38d46a680627047fc1ec0ea56898e2808b0ba67a878f6b509486e2ada70bc5d0",
+    "src/lib/progress.ts": "sha256:accfdc6bcb4e39a09b61cd0ef049abffeb45097a3339935f44256d169b1c89f0",
     "src/lib/recurring-dates.ts": "sha256:e9bd1edfcdf389896d24737f643fbe0d8e129fb89745f4a299d34bb0eb1656c4",
     "src/lib/supabase-auth-api.server.ts": "sha256:c86f204e028cd834405e3e73045f139f12f423650c89774eb2a4857ccac9904e",
     "src/lib/weather.ts": "sha256:46020383d33230e806955cf1ed31eca3a005d319da84f2faa945426fe026b9c8",
@@ -4741,7 +4774,7 @@
     "src/routes/api/public/nudges.ts": "sha256:70626b022956dd85552333c05cca771ead28e60e1d0815b843b29b2c0fd1dcfb",
     "src/routes/api/public/pack-items.$id.ts": "sha256:babe9b601a4be5973a480a5ffd15c46d5d90e974f3936926084f8987e84d7fbb",
     "src/routes/api/public/pack-items.ts": "sha256:23f49d41436da2250034ca6f477d05a020e7c6a94ee9dc2723a84e7822489a80",
-    "src/routes/api/public/progress.ts": "sha256:34adfc6f5c241f96e94dac6e54ae5a3792248aadfb7b5869a0aa01139b557919",
+    "src/routes/api/public/progress.ts": "sha256:d2f2e7fb4e3fce0b72a68c4d5489acad7e2207b4d53c3a74f3ae47a27d960480",
     "src/routes/api/public/tasks.$id.ts": "sha256:f53b376b681464fa29fb98a00e7fad259c272140e7200174e4595614400131c5",
     "src/routes/api/public/tasks.ts": "sha256:aae08222a5e0f483f053f9d1c05419f682c424a8684af261495bc9482fc9cc82",
     "src/routes/api/public/today.ts": "sha256:cbcfc12276710f087d4bb6b5f3eec91a74d6f34e3c1487075adeb28dffb5e209",

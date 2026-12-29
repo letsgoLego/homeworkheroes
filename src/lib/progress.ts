@@ -8,6 +8,15 @@ export interface ProgressTask {
   completed: boolean;
 }
 
+/** One day of the current week, for the row of day marks. */
+export interface ProgressDay {
+  date: string;
+  planned: number;
+  completed: number;
+  /** True when the day has tasks and all are done. */
+  perfect: boolean;
+}
+
 export interface Progress {
   totalCompleted: number;
   level: number;
@@ -16,11 +25,15 @@ export interface Progress {
   xpToNext: number;
   /** Days in a row, back from today, where every task was done. Days without tasks do not break it. */
   currentStreak: number;
+  /** The same count without today: the streak that today's tasks keep alive or add to. */
+  streakBeforeToday: number;
   longestStreak: number;
   weekCompleted: number;
   weekTotal: number;
   /** True when today has tasks and all are done. */
   perfectToday: boolean;
+  /** Monday to Sunday of today's week. */
+  weekDays: ProgressDay[];
   message: string;
 }
 
@@ -53,6 +66,13 @@ export function computeProgress(tasks: ProgressTask[], today: string): Progress 
     if (p) currentStreak++;
     else break;
   }
+  let streakBeforeToday = 0;
+  for (let i = 1; i < 90; i++) {
+    const p = perfect(addDays(today, -i));
+    if (p === null) continue;
+    if (p) streakBeforeToday++;
+    else break;
+  }
   let longestStreak = 0;
   let run = 0;
   for (let i = 89; i >= 0; i--) {
@@ -70,6 +90,18 @@ export function computeProgress(tasks: ProgressTask[], today: string): Progress 
   const weekCompleted = week.filter((t) => t.completed).length;
   const rate = week.length > 0 ? Math.round((weekCompleted / week.length) * 100) : 0;
 
+  const weekDays: ProgressDay[] = [];
+  for (let i = 0; i < 7; i++) {
+    const date = addDays(weekStart, i);
+    const day = byDate.get(date) ?? [];
+    weekDays.push({
+      date,
+      planned: day.length,
+      completed: day.filter((t) => t.completed).length,
+      perfect: perfect(date) === true,
+    });
+  }
+
   const totalCompleted = tasks.filter((t) => t.completed).length;
   const lvl = getLevel(totalCompleted);
   return {
@@ -79,10 +111,12 @@ export function computeProgress(tasks: ProgressTask[], today: string): Progress 
     xp: lvl.xp,
     xpToNext: lvl.xpToNext,
     currentStreak,
+    streakBeforeToday,
     longestStreak,
     weekCompleted,
     weekTotal: week.length,
     perfectToday: perfect(today) === true,
+    weekDays,
     message: message(rate, currentStreak),
   };
 }

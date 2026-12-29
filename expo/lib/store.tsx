@@ -1,3 +1,4 @@
+import { sampleProgress } from "./sample-progress";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
@@ -275,13 +276,18 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [extraTasks, setExtraTasks] = useState<ExtraItem[]>(sample.extraTasks);
   const [needsFamily, setNeedsFamily] = useState(false);
   const [role, setRole] = useState<AppContextValue["role"]>("parent");
-  const [progress, setProgress] = useState<ProgressItem[]>([]);
+  const [loadedProgress, setProgress] = useState<ProgressItem[]>([]);
   const [inbox, setInbox] = useState<InboxItem[]>([]);
   const reloadProgress = useCallback(() => {
     getProgress({ today: isoDate(0) })
       .then((r) => setProgress(r.children))
       .catch(() => {});
   }, []);
+  // The example family has points and a streak too, following what is ticked off today.
+  const progress = useMemo(
+    () => (isDemo ? sampleProgress(childrenList, [...tasks, ...extraTasks]) : loadedProgress),
+    [childrenList, extraTasks, isDemo, loadedProgress, tasks],
+  );
   const [packedIds, setPackedIds] = useState<string[]>([]);
   const [weekTasks, setWeekTasks] = useState<TaskItem[]>(sample.tasks);
   const [weekHomeworks, setWeekHomeworks] = useState<HomeworkItem[]>(sample.homeworks);

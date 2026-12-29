@@ -582,10 +582,17 @@ export interface GetProgressOutput {
     xp: number;
     xpToNext: number;
     currentStreak: number;
+    streakBeforeToday: number;
     longestStreak: number;
     weekCompleted: number;
     weekTotal: number;
     perfectToday: boolean;
+    weekDays: {
+      date: string;
+      planned: number;
+      completed: number;
+      perfect: boolean;
+    }[];
     message: string;
   }[];
 }

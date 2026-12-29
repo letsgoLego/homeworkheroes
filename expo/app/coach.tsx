@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
+import { Owl } from "@/components/app/Owl";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { ApiError, askPluggcoach, type AskPluggcoachOutput } from "@/lib/api.gen";
@@ -210,6 +211,7 @@ export default function CoachScreen() {
           })}
         </View>
       ) : null}
+      {messages.length === 0 ? <Owl mood="curious" size={96} /> : null}
       {messages.length === 0 ? (
         <Text className="text-base text-muted-foreground">
           Berätta om läxan eller provet som du skulle säga det: vad det gäller, när det är och vad som ska kunna. Du kan

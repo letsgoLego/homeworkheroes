@@ -3,7 +3,8 @@
 @tailwind utilities;
 
 /* RGB channels so tailwind.config.ts can add alpha; lib/theme.ts mirrors them as hex.
-   Läxhjälp teal palette (#159a8e light / #2dd4c4 dark) tuned for 4.5:1 contrast in both schemes. */
+   Läxhjälp teal palette (#159a8e light / #2dd4c4 dark) tuned for 4.5:1 contrast in both schemes.
+   --accent is the one warm colour: streaks and rewards. --primary-pressed and --edge are the lower edge of a push button. */
 @layer base {
   :root {
     --background: 245 249 249;
@@ -12,6 +13,10 @@
     --card-foreground: 17 28 28;
     --primary: 21 154 142;
     --primary-foreground: 255 255 255;
+    --primary-pressed: 14 116 107;
+    --accent: 245 165 36;
+    --accent-foreground: 61 38 0;
+    --edge: 198 221 219;
     --secondary: 230 242 241;
     --secondary-foreground: 17 28 28;
     --muted: 230 242 241;
@@ -29,6 +34,10 @@
     --card-foreground: 242 247 247;
     --primary: 45 212 196;
     --primary-foreground: 6 32 30;
+    --primary-pressed: 30 160 148;
+    --accent: 255 184 77;
+    --accent-foreground: 43 27 0;
+    --edge: 15 27 27;
     --secondary: 29 46 46;
     --secondary-foreground: 242 247 247;
     --muted: 29 46 46;

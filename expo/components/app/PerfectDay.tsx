@@ -3,6 +3,7 @@ import { Modal, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { CelebrationShots } from "@/components/app/Celebration";
+import { Owl } from "@/components/app/Owl";
 import { Button } from "@/components/ui/Button";
 import { clearCelebration } from "@/lib/celebrate";
 import { Text } from "@/components/ui/Text";
@@ -21,9 +22,10 @@ export function PerfectDay({ name, streak, onClose }: { name: string | null; str
         className="flex-1 items-center justify-center gap-item bg-primary px-group"
         style={{ paddingTop: insets.top, paddingBottom: insets.bottom + 24 }}
       >
-        <Text className="text-7xl" style={{ lineHeight: 88 }}>
-          🎉
-        </Text>
+        {/* A light disc: the owl is teal like the ground behind it. */}
+        <View className="h-[200px] w-[200px] items-center justify-center rounded-full bg-background">
+          <Owl mood="happy" size={160} />
+        </View>
         <Text className="text-center text-4xl font-extrabold text-primary-foreground" style={{ lineHeight: 44 }}>
           Perfekt dag!
         </Text>
