@@ -65,12 +65,17 @@ import { Route as TipsVeckoplaneringFamiljRouteImport } from './routes/tips/veck
 import { Route as VeckobrevAvregistreraRouteImport } from './routes/veckobrev/avregistrera'
 import { Route as ApiPublicAccountRouteImport } from './routes/api/public/account'
 import { Route as ApiPublicActivitiesRouteImport } from './routes/api/public/activities'
+import { Route as ApiPublicChildAccountsRouteImport } from './routes/api/public/child-accounts'
+import { Route as ApiPublicChildLoginLinksRouteImport } from './routes/api/public/child-login-links'
 import { Route as ApiPublicCoachRouteImport } from './routes/api/public/coach'
 import { Route as ApiPublicExtrasRouteImport } from './routes/api/public/extras'
 import { Route as ApiPublicFamilyRouteImport } from './routes/api/public/family'
+import { Route as ApiPublicFamilyMembersRouteImport } from './routes/api/public/family-members'
+import { Route as ApiPublicFamilySetupRouteImport } from './routes/api/public/family-setup'
 import { Route as ApiPublicHolidayRouteImport } from './routes/api/public/holiday'
 import { Route as ApiPublicHomeworksRouteImport } from './routes/api/public/homeworks'
 import { Route as ApiPublicInboxRouteImport } from './routes/api/public/inbox'
+import { Route as ApiPublicLinksRouteImport } from './routes/api/public/links'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
 import { Route as ApiPublicNudgesRouteImport } from './routes/api/public/nudges'
 import { Route as ApiPublicPackItemsRouteImport } from './routes/api/public/pack-items'
@@ -373,6 +378,17 @@ const ApiPublicActivitiesRoute = ApiPublicActivitiesRouteImport.update({
   path: '/api/public/activities',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicChildAccountsRoute = ApiPublicChildAccountsRouteImport.update({
+  id: '/api/public/child-accounts',
+  path: '/api/public/child-accounts',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicChildLoginLinksRoute =
+  ApiPublicChildLoginLinksRouteImport.update({
+    id: '/api/public/child-login-links',
+    path: '/api/public/child-login-links',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicCoachRoute = ApiPublicCoachRouteImport.update({
   id: '/api/public/coach',
   path: '/api/public/coach',
@@ -388,6 +404,16 @@ const ApiPublicFamilyRoute = ApiPublicFamilyRouteImport.update({
   path: '/api/public/family',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicFamilyMembersRoute = ApiPublicFamilyMembersRouteImport.update({
+  id: '/api/public/family-members',
+  path: '/api/public/family-members',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicFamilySetupRoute = ApiPublicFamilySetupRouteImport.update({
+  id: '/api/public/family-setup',
+  path: '/api/public/family-setup',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicHolidayRoute = ApiPublicHolidayRouteImport.update({
   id: '/api/public/holiday',
   path: '/api/public/holiday',
@@ -401,6 +427,11 @@ const ApiPublicHomeworksRoute = ApiPublicHomeworksRouteImport.update({
 const ApiPublicInboxRoute = ApiPublicInboxRouteImport.update({
   id: '/api/public/inbox',
   path: '/api/public/inbox',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicLinksRoute = ApiPublicLinksRouteImport.update({
+  id: '/api/public/links',
+  path: '/api/public/links',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicMeRoute = ApiPublicMeRouteImport.update({
@@ -536,12 +567,17 @@ export interface FileRoutesByFullPath {
   '/tips/': typeof TipsIndexRoute
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/activities': typeof ApiPublicActivitiesRouteWithChildren
+  '/api/public/child-accounts': typeof ApiPublicChildAccountsRoute
+  '/api/public/child-login-links': typeof ApiPublicChildLoginLinksRoute
   '/api/public/coach': typeof ApiPublicCoachRoute
   '/api/public/extras': typeof ApiPublicExtrasRouteWithChildren
   '/api/public/family': typeof ApiPublicFamilyRoute
+  '/api/public/family-members': typeof ApiPublicFamilyMembersRoute
+  '/api/public/family-setup': typeof ApiPublicFamilySetupRoute
   '/api/public/holiday': typeof ApiPublicHolidayRoute
   '/api/public/homeworks': typeof ApiPublicHomeworksRouteWithChildren
   '/api/public/inbox': typeof ApiPublicInboxRouteWithChildren
+  '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/nudges': typeof ApiPublicNudgesRoute
   '/api/public/pack-items': typeof ApiPublicPackItemsRouteWithChildren
@@ -615,12 +651,17 @@ export interface FileRoutesByTo {
   '/tips': typeof TipsIndexRoute
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/activities': typeof ApiPublicActivitiesRouteWithChildren
+  '/api/public/child-accounts': typeof ApiPublicChildAccountsRoute
+  '/api/public/child-login-links': typeof ApiPublicChildLoginLinksRoute
   '/api/public/coach': typeof ApiPublicCoachRoute
   '/api/public/extras': typeof ApiPublicExtrasRouteWithChildren
   '/api/public/family': typeof ApiPublicFamilyRoute
+  '/api/public/family-members': typeof ApiPublicFamilyMembersRoute
+  '/api/public/family-setup': typeof ApiPublicFamilySetupRoute
   '/api/public/holiday': typeof ApiPublicHolidayRoute
   '/api/public/homeworks': typeof ApiPublicHomeworksRouteWithChildren
   '/api/public/inbox': typeof ApiPublicInboxRouteWithChildren
+  '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/nudges': typeof ApiPublicNudgesRoute
   '/api/public/pack-items': typeof ApiPublicPackItemsRouteWithChildren
@@ -695,12 +736,17 @@ export interface FileRoutesById {
   '/tips/': typeof TipsIndexRoute
   '/api/public/account': typeof ApiPublicAccountRoute
   '/api/public/activities': typeof ApiPublicActivitiesRouteWithChildren
+  '/api/public/child-accounts': typeof ApiPublicChildAccountsRoute
+  '/api/public/child-login-links': typeof ApiPublicChildLoginLinksRoute
   '/api/public/coach': typeof ApiPublicCoachRoute
   '/api/public/extras': typeof ApiPublicExtrasRouteWithChildren
   '/api/public/family': typeof ApiPublicFamilyRoute
+  '/api/public/family-members': typeof ApiPublicFamilyMembersRoute
+  '/api/public/family-setup': typeof ApiPublicFamilySetupRoute
   '/api/public/holiday': typeof ApiPublicHolidayRoute
   '/api/public/homeworks': typeof ApiPublicHomeworksRouteWithChildren
   '/api/public/inbox': typeof ApiPublicInboxRouteWithChildren
+  '/api/public/links': typeof ApiPublicLinksRoute
   '/api/public/me': typeof ApiPublicMeRoute
   '/api/public/nudges': typeof ApiPublicNudgesRoute
   '/api/public/pack-items': typeof ApiPublicPackItemsRouteWithChildren
@@ -776,12 +822,17 @@ export interface FileRouteTypes {
     | '/tips/'
     | '/api/public/account'
     | '/api/public/activities'
+    | '/api/public/child-accounts'
+    | '/api/public/child-login-links'
     | '/api/public/coach'
     | '/api/public/extras'
     | '/api/public/family'
+    | '/api/public/family-members'
+    | '/api/public/family-setup'
     | '/api/public/holiday'
     | '/api/public/homeworks'
     | '/api/public/inbox'
+    | '/api/public/links'
     | '/api/public/me'
     | '/api/public/nudges'
     | '/api/public/pack-items'
@@ -855,12 +906,17 @@ export interface FileRouteTypes {
     | '/tips'
     | '/api/public/account'
     | '/api/public/activities'
+    | '/api/public/child-accounts'
+    | '/api/public/child-login-links'
     | '/api/public/coach'
     | '/api/public/extras'
     | '/api/public/family'
+    | '/api/public/family-members'
+    | '/api/public/family-setup'
     | '/api/public/holiday'
     | '/api/public/homeworks'
     | '/api/public/inbox'
+    | '/api/public/links'
     | '/api/public/me'
     | '/api/public/nudges'
     | '/api/public/pack-items'
@@ -934,12 +990,17 @@ export interface FileRouteTypes {
     | '/tips/'
     | '/api/public/account'
     | '/api/public/activities'
+    | '/api/public/child-accounts'
+    | '/api/public/child-login-links'
     | '/api/public/coach'
     | '/api/public/extras'
     | '/api/public/family'
+    | '/api/public/family-members'
+    | '/api/public/family-setup'
     | '/api/public/holiday'
     | '/api/public/homeworks'
     | '/api/public/inbox'
+    | '/api/public/links'
     | '/api/public/me'
     | '/api/public/nudges'
     | '/api/public/pack-items'
@@ -1014,12 +1075,17 @@ export interface RootRouteChildren {
   TipsIndexRoute: typeof TipsIndexRoute
   ApiPublicAccountRoute: typeof ApiPublicAccountRoute
   ApiPublicActivitiesRoute: typeof ApiPublicActivitiesRouteWithChildren
+  ApiPublicChildAccountsRoute: typeof ApiPublicChildAccountsRoute
+  ApiPublicChildLoginLinksRoute: typeof ApiPublicChildLoginLinksRoute
   ApiPublicCoachRoute: typeof ApiPublicCoachRoute
   ApiPublicExtrasRoute: typeof ApiPublicExtrasRouteWithChildren
   ApiPublicFamilyRoute: typeof ApiPublicFamilyRoute
+  ApiPublicFamilyMembersRoute: typeof ApiPublicFamilyMembersRoute
+  ApiPublicFamilySetupRoute: typeof ApiPublicFamilySetupRoute
   ApiPublicHolidayRoute: typeof ApiPublicHolidayRoute
   ApiPublicHomeworksRoute: typeof ApiPublicHomeworksRouteWithChildren
   ApiPublicInboxRoute: typeof ApiPublicInboxRouteWithChildren
+  ApiPublicLinksRoute: typeof ApiPublicLinksRoute
   ApiPublicMeRoute: typeof ApiPublicMeRoute
   ApiPublicNudgesRoute: typeof ApiPublicNudgesRoute
   ApiPublicPackItemsRoute: typeof ApiPublicPackItemsRouteWithChildren
@@ -1425,6 +1491,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicActivitiesRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/child-accounts': {
+      id: '/api/public/child-accounts'
+      path: '/api/public/child-accounts'
+      fullPath: '/api/public/child-accounts'
+      preLoaderRoute: typeof ApiPublicChildAccountsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/child-login-links': {
+      id: '/api/public/child-login-links'
+      path: '/api/public/child-login-links'
+      fullPath: '/api/public/child-login-links'
+      preLoaderRoute: typeof ApiPublicChildLoginLinksRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/coach': {
       id: '/api/public/coach'
       path: '/api/public/coach'
@@ -1446,6 +1526,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicFamilyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/family-members': {
+      id: '/api/public/family-members'
+      path: '/api/public/family-members'
+      fullPath: '/api/public/family-members'
+      preLoaderRoute: typeof ApiPublicFamilyMembersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/family-setup': {
+      id: '/api/public/family-setup'
+      path: '/api/public/family-setup'
+      fullPath: '/api/public/family-setup'
+      preLoaderRoute: typeof ApiPublicFamilySetupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/holiday': {
       id: '/api/public/holiday'
       path: '/api/public/holiday'
@@ -1465,6 +1559,13 @@ declare module '@tanstack/react-router' {
       path: '/api/public/inbox'
       fullPath: '/api/public/inbox'
       preLoaderRoute: typeof ApiPublicInboxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/links': {
+      id: '/api/public/links'
+      path: '/api/public/links'
+      fullPath: '/api/public/links'
+      preLoaderRoute: typeof ApiPublicLinksRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/me': {
@@ -1701,12 +1802,17 @@ const rootRouteChildren: RootRouteChildren = {
   TipsIndexRoute: TipsIndexRoute,
   ApiPublicAccountRoute: ApiPublicAccountRoute,
   ApiPublicActivitiesRoute: ApiPublicActivitiesRouteWithChildren,
+  ApiPublicChildAccountsRoute: ApiPublicChildAccountsRoute,
+  ApiPublicChildLoginLinksRoute: ApiPublicChildLoginLinksRoute,
   ApiPublicCoachRoute: ApiPublicCoachRoute,
   ApiPublicExtrasRoute: ApiPublicExtrasRouteWithChildren,
   ApiPublicFamilyRoute: ApiPublicFamilyRoute,
+  ApiPublicFamilyMembersRoute: ApiPublicFamilyMembersRoute,
+  ApiPublicFamilySetupRoute: ApiPublicFamilySetupRoute,
   ApiPublicHolidayRoute: ApiPublicHolidayRoute,
   ApiPublicHomeworksRoute: ApiPublicHomeworksRouteWithChildren,
   ApiPublicInboxRoute: ApiPublicInboxRouteWithChildren,
+  ApiPublicLinksRoute: ApiPublicLinksRoute,
   ApiPublicMeRoute: ApiPublicMeRoute,
   ApiPublicNudgesRoute: ApiPublicNudgesRoute,
   ApiPublicPackItemsRoute: ApiPublicPackItemsRouteWithChildren,

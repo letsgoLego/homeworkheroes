@@ -194,6 +194,8 @@ interface AppContextValue {
   /** The coming seven days, for Vecka. */
   weekTasks: TaskItem[];
   weekHomeworks: HomeworkItem[];
+  /** Signed in, but the account has not created or joined a family yet. */
+  needsFamily: boolean;
   /** Who is signed in; the example family is shown as a parent. */
   role: "parent" | "child" | "admin";
   /** Level, streak and this week's count per child ("Min progress" on the web). Empty until loaded. */
@@ -268,6 +270,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [activities, setActivities] = useState<ActivityItem[]>(sample.activities);
   const [packItems, setPackItems] = useState<PackItem[]>(sample.packItems);
   const [extraTasks, setExtraTasks] = useState<ExtraItem[]>(sample.extraTasks);
+  const [needsFamily, setNeedsFamily] = useState(false);
   const [role, setRole] = useState<AppContextValue["role"]>("parent");
   const [progress, setProgress] = useState<ProgressItem[]>([]);
   const [inbox, setInbox] = useState<InboxItem[]>([]);
@@ -361,6 +364,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setFamilyName(me.familyName ?? "Min familj");
       setInviteCode(me.inviteCode);
       setIsPremium(me.isPremium);
+      setNeedsFamily(!me.familyId);
       setRole(me.role === "child" || me.role === "admin" ? me.role : "parent");
       reloadProgress();
       setChildrenList(me.children);
@@ -399,6 +403,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setFamilyName("Exempelfamilj");
     setInviteCode(null);
     setIsPremium(false);
+    setNeedsFamily(false);
     setRole("parent");
     setProgress([]);
     setInbox([]);
@@ -633,6 +638,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     activities,
     weekTasks,
     weekHomeworks,
+    needsFamily,
     role,
     progress,
     reloadProgress,

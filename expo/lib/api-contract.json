@@ -807,6 +807,89 @@
       }
     },
     {
+      "name": "createChildAccount",
+      "method": "POST",
+      "path": "/api/public/child-accounts",
+      "file": "src/routes/api/public/child-accounts.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "childId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "username": {
+            "type": "string",
+            "pattern": "^[a-z0-9._-]{3,30}$"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 6,
+            "maxLength": 72
+          }
+        },
+        "required": [
+          "childId",
+          "username",
+          "password"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "created": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "created"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "createChildLoginLink",
+      "method": "POST",
+      "path": "/api/public/child-login-links",
+      "file": "src/routes/api/public/child-login-links.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "childId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "childId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "childName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "url",
+          "childName"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "createExtraTask",
       "method": "POST",
       "path": "/api/public/extras",
@@ -871,6 +954,42 @@
           "title",
           "taskDate",
           "completed"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "createFamily",
+      "method": "POST",
+      "path": "/api/public/family-setup",
+      "file": "src/routes/api/public/family-setup.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "familyId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "familyId"
         ],
         "additionalProperties": false
       }
@@ -1511,6 +1630,39 @@
           "packItems",
           "endDate",
           "skippedDates"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "getAppLinks",
+      "method": "GET",
+      "path": "/api/public/links",
+      "file": "src/routes/api/public/links.ts",
+      "public": true,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "siteUrl": {
+            "type": "string"
+          },
+          "resetPasswordUrl": {
+            "type": "string"
+          },
+          "privacyUrl": {
+            "type": "string"
+          },
+          "termsUrl": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "siteUrl",
+          "resetPasswordUrl",
+          "privacyUrl",
+          "termsUrl"
         ],
         "additionalProperties": false
       }
@@ -2853,6 +3005,129 @@
       }
     },
     {
+      "name": "joinFamily",
+      "method": "PUT",
+      "path": "/api/public/family-setup",
+      "file": "src/routes/api/public/family-setup.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{8,16}$"
+          }
+        },
+        "required": [
+          "code"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "familyId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "familyName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "familyId",
+          "familyName"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "listFamilyMembers",
+      "method": "GET",
+      "path": "/api/public/family-members",
+      "file": "src/routes/api/public/family-members.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "userId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "email": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "parent",
+                    "child",
+                    "admin"
+                  ]
+                },
+                "blocked": {
+                  "type": "boolean"
+                },
+                "childId": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "format": "uuid",
+                      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "childName": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "usernameAccount": {
+                  "type": "boolean"
+                },
+                "isMe": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "userId",
+                "email",
+                "role",
+                "blocked",
+                "childId",
+                "childName",
+                "usernameAccount",
+                "isMe"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "members"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listHomeworks",
       "method": "GET",
       "path": "/api/public/homeworks",
@@ -3116,6 +3391,84 @@
         },
         "required": [
           "planned"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "removeFamilyMember",
+      "method": "POST",
+      "path": "/api/public/family-members",
+      "file": "src/routes/api/public/family-members.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "userId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "removed": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "removed"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "resetChildPassword",
+      "method": "PUT",
+      "path": "/api/public/child-accounts",
+      "file": "src/routes/api/public/child-accounts.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "childId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "targetUserId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "password": {
+            "type": "string",
+            "minLength": 6,
+            "maxLength": 72
+          }
+        },
+        "required": [
+          "password"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "reset": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "reset"
         ],
         "additionalProperties": false
       }
@@ -3698,6 +4051,62 @@
       }
     },
     {
+      "name": "updateFamilyMember",
+      "method": "PUT",
+      "path": "/api/public/family-members",
+      "file": "src/routes/api/public/family-members.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "userId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "parent",
+              "child"
+            ]
+          },
+          "blocked": {
+            "type": "boolean"
+          },
+          "childId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid",
+                "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "userId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "updated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "updated"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "updateHomework",
       "method": "PATCH",
       "path": "/api/public/homeworks/$id",
@@ -3916,6 +4325,7 @@
     "src/lib/api-route.ts": "sha256:329612f84a59df70d8ffd91640bb35d99fb8adaab52d1a785ce5b2f804d4ad9c",
     "src/lib/api-schemas/mobile.ts": "sha256:53eb8ca8640e3a778cb99ca6bf80155cd719cf9141f1a628d8ee29c9fbcf78fe",
     "src/lib/coach-day-load.ts": "sha256:05a9864b74e0d538273b84622c823c3ca3071d2effc48968cd7f4261b0569450",
+    "src/lib/edge-forward.server.ts": "sha256:d9857976b95290faea308b31275ad42e05701c35ff30378e1ad06bfa3368fa5e",
     "src/lib/holiday.ts": "sha256:5d0eb0e3fc0d6d2596ca86a51a13529708e21fe24a1812bdaa3e69a9af083c52",
     "src/lib/level.ts": "sha256:5cd438719cfcc50d66dfd2fe2adcd879e6104e9884c1b085f338bfc5f8a4ef5d",
     "src/lib/progress.ts": "sha256:38d46a680627047fc1ec0ea56898e2808b0ba67a878f6b509486e2ada70bc5d0",
@@ -3926,15 +4336,20 @@
     "src/routes/api/public/account.ts": "sha256:a3636892320904810397fa1c171a2b4bc6df3de8dcd8b087e16f264b159b9133",
     "src/routes/api/public/activities.$id.ts": "sha256:54f39ed8c761e7effa0f79cf24d1171a0bf8f4e36bb52c0e2cfd16c6ae89085b",
     "src/routes/api/public/activities.ts": "sha256:1e12949cbeaee776c9668585b86a8ce962c5659acf9f6d70928a7037c2f180d6",
+    "src/routes/api/public/child-accounts.ts": "sha256:6ae4b683327cd5f767add1560273ef66a017f77b346c548f457031143df78734",
+    "src/routes/api/public/child-login-links.ts": "sha256:17c33bd8490f70747da6a5b98b2b6bcfea8882cb535a9753cf0a452e475d994c",
     "src/routes/api/public/coach.ts": "sha256:cc2fbe6d376e4f45ccf9ca2efd10967049012bb415c7dbe7419c12daf5a8f464",
     "src/routes/api/public/extras.$id.ts": "sha256:44673f3c1831ea08229805cc9d763c3e0f752f548272ed1c804632c24d9620cd",
     "src/routes/api/public/extras.ts": "sha256:7f19bccee25c2e954f6096392024aed0a04c08e844fc4b6ccc524ac60c5ecc81",
+    "src/routes/api/public/family-members.ts": "sha256:360c7fd9e058aac0cad0a9fe99dce110d445b040f67a959e7167042cf20775eb",
+    "src/routes/api/public/family-setup.ts": "sha256:bfbaa96f84368142795f990d5eeb46801ba161c2298b52e63f9896e2368a6de0",
     "src/routes/api/public/family.ts": "sha256:e0aa5502a5862da4d8191d5393d2ee626974b3f25f1d2e6321488f48e4b6fbe9",
     "src/routes/api/public/holiday.ts": "sha256:4bd6ce06c26d88150f1f811709f467c5f9028f87667da213726cbb44d26c6cd9",
     "src/routes/api/public/homeworks.$id.ts": "sha256:2be8fa9b8acfa8378bafcf8c6e91d90eeffc185d07ae0caf019dff69b24146d3",
-    "src/routes/api/public/homeworks.ts": "sha256:203ae341af1451ef5eff5626d7bfd2c7ee1878b65e7d4cefa3f8148bf328a92e",
+    "src/routes/api/public/homeworks.ts": "sha256:b46d99dcaa59e936874556c653d6af86537f097dc9bab1da2dbbd1b215019177",
     "src/routes/api/public/inbox.$id.ts": "sha256:bede7652a44cd0de8923ff67c8c6f79f6d793b9e7f0e9e27dc77079294393699",
     "src/routes/api/public/inbox.ts": "sha256:73178f9db068ec6c0b351c40aeeb7a740adb2af7713c538d8f7b99662249cd91",
+    "src/routes/api/public/links.ts": "sha256:891c27e062fb98a3c57258b3c391e2682ff55691608837472c9ee995fbdf26f3",
     "src/routes/api/public/me.ts": "sha256:f3ecb9053d0fd8b1e5db891547ebf431a083f86b290a434a8d92298c382fdb24",
     "src/routes/api/public/nudges.ts": "sha256:70626b022956dd85552333c05cca771ead28e60e1d0815b843b29b2c0fd1dcfb",
     "src/routes/api/public/pack-items.$id.ts": "sha256:babe9b601a4be5973a480a5ffd15c46d5d90e974f3936926084f8987e84d7fbb",

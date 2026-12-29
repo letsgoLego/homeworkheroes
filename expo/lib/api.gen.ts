@@ -185,6 +185,29 @@ export function createChild(input: CreateChildInput): Promise<CreateChildOutput>
   return api.post<CreateChildOutput>(`/api/public/family`, input);
 }
 
+export interface CreateChildAccountInput {
+  childId: string;
+  username: string;
+  password: string;
+}
+export interface CreateChildAccountOutput {
+  created: boolean;
+}
+export function createChildAccount(input: CreateChildAccountInput): Promise<CreateChildAccountOutput> {
+  return api.post<CreateChildAccountOutput>(`/api/public/child-accounts`, input);
+}
+
+export interface CreateChildLoginLinkInput {
+  childId: string;
+}
+export interface CreateChildLoginLinkOutput {
+  url: string;
+  childName: string;
+}
+export function createChildLoginLink(input: CreateChildLoginLinkInput): Promise<CreateChildLoginLinkOutput> {
+  return api.post<CreateChildLoginLinkOutput>(`/api/public/child-login-links`, input);
+}
+
 export interface CreateExtraTaskInput {
   childId: string;
   title: string;
@@ -200,6 +223,16 @@ export interface CreateExtraTaskOutput {
 }
 export function createExtraTask(input: CreateExtraTaskInput): Promise<CreateExtraTaskOutput> {
   return api.post<CreateExtraTaskOutput>(`/api/public/extras`, input);
+}
+
+export interface CreateFamilyInput {
+  name: string;
+}
+export interface CreateFamilyOutput {
+  familyId: string;
+}
+export function createFamily(input: CreateFamilyInput): Promise<CreateFamilyOutput> {
+  return api.post<CreateFamilyOutput>(`/api/public/family-setup`, input);
 }
 
 export interface CreateHomeworkInput {
@@ -366,6 +399,16 @@ export interface GetActivityOutput {
 export function getActivity(input: GetActivityInput): Promise<GetActivityOutput> {
   const { id, ...rest } = input;
   return api.get<GetActivityOutput>(`/api/public/activities/${encodeURIComponent(String(id))}` + "?input=" + encodeURIComponent(JSON.stringify(rest)));
+}
+
+export interface GetAppLinksOutput {
+  siteUrl: string;
+  resetPasswordUrl: string;
+  privacyUrl: string;
+  termsUrl: string;
+}
+export function getAppLinks(): Promise<GetAppLinksOutput> {
+  return api.get<GetAppLinksOutput>(`/api/public/links`);
 }
 
 export interface GetHolidayInput {
@@ -640,6 +683,33 @@ export function getYearReview(input: GetYearReviewInput): Promise<GetYearReviewO
   return api.get<GetYearReviewOutput>(`/api/public/year-review` + "?input=" + encodeURIComponent(JSON.stringify(input))).then((data) => _knownEnums(data, {"props":{"students":{"items":{"props":{"slides":{"items":{"props":{"tone":{"enum":["teal","coral","sun","violet","green"]}}}}}}},"parent":{"anyOf":{"array":{"items":{"props":{"tone":{"enum":["teal","coral","sun","violet","green"]}}}}}}}}) as GetYearReviewOutput);
 }
 
+export interface JoinFamilyInput {
+  code: string;
+}
+export interface JoinFamilyOutput {
+  familyId: string;
+  familyName: string;
+}
+export function joinFamily(input: JoinFamilyInput): Promise<JoinFamilyOutput> {
+  return api.put<JoinFamilyOutput>(`/api/public/family-setup`, input);
+}
+
+export interface ListFamilyMembersOutput {
+  members: {
+    userId: string;
+    email: string;
+    role: "parent" | "child" | "admin" | "__unknown__";
+    blocked: boolean;
+    childId: string | null;
+    childName: string | null;
+    usernameAccount: boolean;
+    isMe: boolean;
+  }[];
+}
+export function listFamilyMembers(): Promise<ListFamilyMembersOutput> {
+  return api.get<ListFamilyMembersOutput>(`/api/public/family-members`).then((data) => _knownEnums(data, {"props":{"members":{"items":{"props":{"role":{"enum":["parent","child","admin"]}}}}}}) as ListFamilyMembersOutput);
+}
+
 export interface ListHomeworksOutput {
   homeworks: {
     id: string;
@@ -703,6 +773,28 @@ export interface PlanInboxHomeworkOutput {
 export function planInboxHomework(input: PlanInboxHomeworkInput): Promise<PlanInboxHomeworkOutput> {
   const { id, ...rest } = input;
   return api.put<PlanInboxHomeworkOutput>(`/api/public/inbox/${encodeURIComponent(String(id))}`, rest);
+}
+
+export interface RemoveFamilyMemberInput {
+  userId: string;
+}
+export interface RemoveFamilyMemberOutput {
+  removed: boolean;
+}
+export function removeFamilyMember(input: RemoveFamilyMemberInput): Promise<RemoveFamilyMemberOutput> {
+  return api.post<RemoveFamilyMemberOutput>(`/api/public/family-members`, input);
+}
+
+export interface ResetChildPasswordInput {
+  childId?: string;
+  targetUserId?: string;
+  password: string;
+}
+export interface ResetChildPasswordOutput {
+  reset: boolean;
+}
+export function resetChildPassword(input: ResetChildPasswordInput): Promise<ResetChildPasswordOutput> {
+  return api.put<ResetChildPasswordOutput>(`/api/public/child-accounts`, input);
 }
 
 export interface SendHomeworkToChildInput {
@@ -823,6 +915,19 @@ export interface UpdateExtraTaskOutput {
 export function updateExtraTask(input: UpdateExtraTaskInput): Promise<UpdateExtraTaskOutput> {
   const { id, ...rest } = input;
   return api.patch<UpdateExtraTaskOutput>(`/api/public/extras/${encodeURIComponent(String(id))}`, rest);
+}
+
+export interface UpdateFamilyMemberInput {
+  userId: string;
+  role?: "parent" | "child";
+  blocked?: boolean;
+  childId?: string | null;
+}
+export interface UpdateFamilyMemberOutput {
+  updated: boolean;
+}
+export function updateFamilyMember(input: UpdateFamilyMemberInput): Promise<UpdateFamilyMemberOutput> {
+  return api.put<UpdateFamilyMemberOutput>(`/api/public/family-members`, input);
 }
 
 export interface UpdateHomeworkInput {
