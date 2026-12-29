@@ -29,7 +29,25 @@
       "expo-web-browser",
       "expo-image",
       "expo-font",
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Läxhjälp använder kameran när du fotar en läxa, så att Pluggcoachen kan läsa av den och fylla i läxan åt dig.",
+          "photosPermission": "Läxhjälp öppnar dina bilder när du väljer ett foto av en läxa, så att Pluggcoachen kan läsa av den.",
+          "microphonePermission": "Läxhjälp använder mikrofonen när du pratar in en läxa till Pluggcoachen, så att det du säger blir text."
+        }
+      ],
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Läxhjälp använder mikrofonen när du pratar in en läxa till Pluggcoachen, så att det du säger blir text.",
+          "speechRecognitionPermission": "Läxhjälp gör om det du säger till text när du pratar in en läxa till Pluggcoachen.",
+          "androidSpeechServicePackages": [
+            "com.google.android.googlequicksearchbox"
+          ]
+        }
+      ]
     ],
     "android": {
       "package": "app.homeworkhelper.dwvpw3"

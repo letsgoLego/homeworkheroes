@@ -45,6 +45,7 @@ export interface AskPluggcoachInput {
   messages: {
     role: "user" | "assistant";
     text: string;
+    image?: string;
   }[];
   current?: {
     title: string | null;

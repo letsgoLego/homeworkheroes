@@ -20,7 +20,14 @@ export const Route = createFileRoute("/api/public/coach")({
           childId: z.uuid(),
           today: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
           messages: z
-            .array(z.object({ role: z.enum(["user", "assistant"]), text: z.string().max(4000) }))
+            .array(
+              z.object({
+                role: z.enum(["user", "assistant"]),
+                text: z.string().max(4000),
+                // A photo of the homework, as a data URL the coach reads.
+                image: z.string().startsWith("data:image/").max(5_900_000).optional(),
+              }),
+            )
             .min(1)
             .max(12),
           current: CoachCardSchema.nullable().optional(),

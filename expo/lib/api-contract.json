@@ -38,6 +38,11 @@
                 "text": {
                   "type": "string",
                   "maxLength": 4000
+                },
+                "image": {
+                  "type": "string",
+                  "maxLength": 5900000,
+                  "pattern": "^data:image\\/.*"
                 }
               },
               "required": [
@@ -4718,7 +4723,7 @@
     "src/routes/api/public/activities.ts": "sha256:1e12949cbeaee776c9668585b86a8ce962c5659acf9f6d70928a7037c2f180d6",
     "src/routes/api/public/child-accounts.ts": "sha256:6ae4b683327cd5f767add1560273ef66a017f77b346c548f457031143df78734",
     "src/routes/api/public/child-login-links.ts": "sha256:17c33bd8490f70747da6a5b98b2b6bcfea8882cb535a9753cf0a452e475d994c",
-    "src/routes/api/public/coach.ts": "sha256:cc2fbe6d376e4f45ccf9ca2efd10967049012bb415c7dbe7419c12daf5a8f464",
+    "src/routes/api/public/coach.ts": "sha256:7ae64f18f6f6fd97ad6261763cb8e5d2797d783441c0058e9da6d051f0f49e19",
     "src/routes/api/public/extras.$id.ts": "sha256:44673f3c1831ea08229805cc9d763c3e0f752f548272ed1c804632c24d9620cd",
     "src/routes/api/public/extras.ts": "sha256:7f19bccee25c2e954f6096392024aed0a04c08e844fc4b6ccc524ac60c5ecc81",
     "src/routes/api/public/family-members.ts": "sha256:360c7fd9e058aac0cad0a9fe99dce110d445b040f67a959e7167042cf20775eb",

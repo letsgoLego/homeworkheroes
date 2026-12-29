@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useRef, useState } from "react";
+import { Image } from "expo-image";
 import { FlatList, KeyboardAvoidingView, Platform, Pressable, View, type FlatListInstance } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -9,6 +10,8 @@ import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { ApiError, askPluggcoach, type AskPluggcoachOutput } from "@/lib/api.gen";
+import { ImagePicker } from "@/lib/camera";
+import { Speech, useSpeechRecognitionEvent } from "@/lib/speech";
 import { isSubjectKey, subjectLabel, typeLabel } from "@/lib/homework-labels";
 import { success } from "@/lib/haptics";
 import { isoDate, useAppStore } from "@/lib/store";
@@ -16,7 +19,7 @@ import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
 
 type Card = AskPluggcoachOutput["card"];
-type Msg = { id: string; role: "user" | "assistant"; text: string };
+type Msg = { id: string; role: "user" | "assistant"; text: string; image?: string };
 
 const MONTHS = ["jan", "feb", "mar", "apr", "maj", "jun", "jul", "aug", "sep", "okt", "nov", "dec"];
 const DAYS = ["sön", "mån", "tis", "ons", "tors", "fre", "lör"];
@@ -46,10 +49,60 @@ export default function CoachScreen() {
 
   const scrollToEnd = () => requestAnimationFrame(() => listRef.current?.scrollToEnd({ animated: true }));
 
-  const send = async (raw: string) => {
-    const value = raw.trim();
+  // Talking to the coach: what is said lands in the text field, to read through before sending.
+  const [listening, setListening] = useState(false);
+  const spokenBase = useRef("");
+  useSpeechRecognitionEvent("result", (event) => {
+    const heard = event.results[0]?.transcript ?? "";
+    setText(`${spokenBase.current}${spokenBase.current && heard ? " " : ""}${heard}`);
+  });
+  useSpeechRecognitionEvent("end", () => setListening(false));
+  useSpeechRecognitionEvent("error", (event) => {
+    setListening(false);
+    if (event.error !== "aborted" && event.error !== "no-speech") setProblem("Kunde inte höra något. Försök igen eller skriv i stället.");
+  });
+
+  const toggleMic = async () => {
+    if (!Speech) return;
+    if (listening) {
+      Speech.ExpoSpeechRecognitionModule.stop();
+      return;
+    }
+    setProblem(null);
+    const permission = await Speech.ExpoSpeechRecognitionModule.requestPermissionsAsync();
+    if (!permission.granted) {
+      setProblem("Läxhjälp får inte använda mikrofonen. Slå på den i telefonens inställningar, eller skriv i stället.");
+      return;
+    }
+    spokenBase.current = text.trim();
+    setListening(true);
+    Speech.ExpoSpeechRecognitionModule.start({ lang: "sv-SE", interimResults: true, continuous: true });
+  };
+
+  const takePhoto = async () => {
+    if (!ImagePicker || thinking) return;
+    setProblem(null);
+    const permission = await ImagePicker.requestCameraPermissionsAsync();
+    const options = { mediaTypes: ["images" as const], quality: 0.4, base64: true };
+    // Without the camera (denied, or none on this device) the person picks a photo instead.
+    const result = permission.granted
+      ? await ImagePicker.launchCameraAsync(options)
+      : await ImagePicker.launchImageLibraryAsync(options);
+    const asset = result.canceled ? null : result.assets[0];
+    if (!asset?.base64) return;
+    const image = `data:${asset.mimeType ?? "image/jpeg"};base64,${asset.base64}`;
+    if (image.length > 5_800_000) {
+      setProblem("Bilden blev för stor. Ta en ny bild lite närmare läxan.");
+      return;
+    }
+    await send(text, image);
+  };
+
+  const send = async (raw: string, image?: string) => {
+    const value = raw.trim() || (image ? "Här är en bild på läxan." : "");
     if (!value || thinking || !childId) return;
-    const next: Msg[] = [...messages, { id: `m${messages.length}`, role: "user", text: value }];
+    if (listening) Speech?.ExpoSpeechRecognitionModule.stop();
+    const next: Msg[] = [...messages, { id: `m${messages.length}`, role: "user", text: value, ...(image ? { image } : {}) }];
     setMessages(next);
     setText("");
     setProblem(null);
@@ -59,7 +112,7 @@ export default function CoachScreen() {
       const { card: answer } = await askPluggcoach({
         childId,
         today: isoDate(0),
-        messages: next.slice(-12).map((m) => ({ role: m.role, text: m.text })),
+        messages: next.slice(-12).map((m) => ({ role: m.role, text: m.text, ...(m.image ? { image: m.image } : {}) })),
         current: card,
       });
       setCard(answer);
@@ -74,7 +127,7 @@ export default function CoachScreen() {
     } catch (e) {
       // Keep what they wrote so it can be sent again.
       setMessages(messages);
-      setText(value);
+      setText(raw.trim());
       setProblem(
         e instanceof ApiError && (e.status === 429 || e.status === 402)
           ? e.message
@@ -245,6 +298,14 @@ export default function CoachScreen() {
               item.role === "user" ? "self-end bg-primary" : "self-start bg-card"
             }`}
           >
+            {item.image ? (
+              <Image
+                source={{ uri: item.image }}
+                accessibilityLabel="Bild på läxan"
+                contentFit="cover"
+                style={{ width: 180, height: 180, borderRadius: 12, marginBottom: 8 }}
+              />
+            ) : null}
             <Text className={`text-base ${item.role === "user" ? "text-primary-foreground" : "text-foreground"}`}>
               {item.text}
             </Text>
@@ -255,6 +316,25 @@ export default function CoachScreen() {
         className="flex-row items-end gap-stack bg-background px-margin pt-stack"
         style={{ paddingBottom: insets.bottom + 8 }}
       >
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={ImagePicker ? "Fota läxan" : "Fota läxan finns i nästa version av appen"}
+          disabled={!ImagePicker || thinking}
+          onPress={() => void takePhoto()}
+          className={`h-[44px] w-[44px] items-center justify-center rounded-full bg-secondary active:opacity-70 ${!ImagePicker ? "opacity-40" : ""}`}
+        >
+          <SymbolView {...symbolProps("camera")} size={20} tintColor={c.foreground} />
+        </Pressable>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={!Speech ? "Prata in finns i nästa version av appen" : listening ? "Sluta lyssna" : "Prata in läxan"}
+          accessibilityState={{ selected: listening }}
+          disabled={!Speech || thinking}
+          onPress={() => void toggleMic()}
+          className={`h-[44px] w-[44px] items-center justify-center rounded-full active:opacity-70 ${listening ? "bg-destructive" : "bg-secondary"} ${!Speech ? "opacity-40" : ""}`}
+        >
+          <SymbolView {...symbolProps(listening ? "stop" : "mic")} size={20} tintColor={listening ? c.destructiveForeground : c.foreground} />
+        </Pressable>
         <Input
           className="max-h-[140px] flex-1"
           placeholder={messages.length === 0 ? "T.ex. Glosförhör i engelska på fredag" : "Svara eller ändra något..."}
