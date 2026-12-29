@@ -3,7 +3,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { toast } from 'sonner';
 import { isNative, nativePlatform } from '@/lib/platform';
-import { getPushRegistration } from '@/lib/pushWorker';
+import { getPushRegistration, repairWebPush, subscribeThisBrowser } from '@/lib/pushWorker';
 import {
   requestLocalPermission,
   scheduleLocalReminders,
@@ -32,17 +32,6 @@ async function holidayModeActive(): Promise<boolean> {
   }
 }
 
-
-function urlBase64ToUint8Array(base64String: string): Uint8Array {
-  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
-  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
-  const rawData = window.atob(base64);
-  const outputArray = new Uint8Array(rawData.length);
-  for (let i = 0; i < rawData.length; ++i) {
-    outputArray[i] = rawData.charCodeAt(i);
-  }
-  return outputArray;
-}
 
 export function useNotifications() {
   const { user } = useAuth();
@@ -88,7 +77,11 @@ export function useNotifications() {
         .limit(1);
 
       if (data && data.length > 0) {
-        setIsSubscribed(true);
+        // Notifications were turned on in this browser but its subscription is
+        // gone and could not be restored: show them as off so the person can
+        // turn them on again instead of trusting a reminder that never comes.
+        const repaired = await repairWebPush(user.id);
+        setIsSubscribed(repaired === 'ok');
         setPreferences({
           notify_new_homework: data[0].notify_new_homework,
           notify_unfinished: data[0].notify_unfinished,
@@ -192,45 +185,13 @@ export function useNotifications() {
         return false;
       }
 
-      // Get VAPID public key from edge function
-      const { data: config, error: configError } = await supabase.functions.invoke('get-push-config');
-      if (configError || !config?.publicKey) {
-        console.error('Failed to get push config:', configError);
-        toast.error('Kunde inte aktivera notifieringar');
-        return false;
-      }
-
-      // Subscribe to push
-      const registration = await getPushRegistration();
-      const subscription = await (registration as any).pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(config.publicKey),
-      });
-
-      const json = subscription.toJSON();
-      if (!json.endpoint || !json.keys?.p256dh || !json.keys?.auth) {
-        toast.error('Kunde inte aktivera notifieringar');
-        return false;
-      }
-
-      // Get user's timezone
-      const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-
-      // Store subscription in database
-      const { error: insertError } = await (supabase as any)
-        .from('push_subscriptions')
-        .upsert({
-          user_id: user.id,
-          endpoint: json.endpoint,
-          p256dh: json.keys.p256dh,
-          auth_key: json.keys.auth,
-          platform: 'web',
-          timezone,
-        }, { onConflict: 'user_id,endpoint' });
-
-      if (insertError) {
-        console.error('Failed to store subscription:', insertError);
-        toast.error('Kunde inte spara notifieringsinställningar');
+      const failure = await subscribeThisBrowser(user.id);
+      if (failure) {
+        toast.error(
+          failure === 'store'
+            ? 'Kunde inte spara notifieringsinställningar'
+            : 'Kunde inte aktivera notifieringar'
+        );
         return false;
       }
 

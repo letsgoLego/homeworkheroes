@@ -1,3 +1,4 @@
+import { repairWebPush } from '@/lib/pushWorker';
 import { createContext, useContext, useEffect, useMemo, useState, ReactNode } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
@@ -94,6 +95,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
   
   // Stable value: consumers re-render only when the sign-in state changes.
+  // Keep already-enabled web notifications alive on every signed-in visit.
+  const userId = user?.id;
+  useEffect(() => {
+    if (userId) void repairWebPush(userId);
+  }, [userId]);
+
   const value = useMemo(() => ({ user, session, loading, signOut }), [user, session, loading]);
 
   return (
