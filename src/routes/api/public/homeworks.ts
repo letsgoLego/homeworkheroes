@@ -15,6 +15,7 @@ export const Route = createFileRoute("/api/public/homeworks")({
           const { data, error } = await supabase
             .from("homework")
             .select("id, child_id, title, subject, homework_type, description, due_date, completed, bring_to_school")
+            .neq("planning_status", "pending")
             .order("due_date", { ascending: true });
           if (error) throw error;
           return {
@@ -79,7 +80,7 @@ export const Route = createFileRoute("/api/public/homeworks")({
             .select("id, child_id, title, subject, homework_type, description, due_date, completed, bring_to_school")
             .single();
           if (error || !hw) {
-            if (error?.message?.includes("FREE_LIMIT")) {
+            if (error?.message?.includes("FREE_LIMIT") || error?.message?.includes("free_homework_limit")) {
               throw apiError(402, "Gratisgränsen på 3 aktiva läxor per barn är nådd.");
             }
             throw error ?? apiError(500, "Kunde inte skapa läxan.");

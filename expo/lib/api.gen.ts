@@ -456,6 +456,16 @@ export function getMe(): Promise<GetMeOutput> {
   return api.get<GetMeOutput>(`/api/public/me`).then((data) => _knownEnums(data, {"props":{"role":{"enum":["parent","child","admin"]}}}) as GetMeOutput);
 }
 
+export interface GetNudgesRemainingInput {
+  childId: string;
+}
+export interface GetNudgesRemainingOutput {
+  remaining: number;
+}
+export function getNudgesRemaining(input: GetNudgesRemainingInput): Promise<GetNudgesRemainingOutput> {
+  return api.get<GetNudgesRemainingOutput>(`/api/public/nudges` + "?input=" + encodeURIComponent(JSON.stringify(input)));
+}
+
 export interface GetProgressInput {
   today: string;
 }
@@ -647,6 +657,23 @@ export function listHomeworks(): Promise<ListHomeworksOutput> {
   return api.get<ListHomeworksOutput>(`/api/public/homeworks`);
 }
 
+export interface ListInboxOutput {
+  items: {
+    id: string;
+    childId: string;
+    childName: string;
+    title: string;
+    subject: string;
+    homeworkType: string;
+    description: string | null;
+    dueDate: string;
+    items: string[];
+  }[];
+}
+export function listInbox(): Promise<ListInboxOutput> {
+  return api.get<ListInboxOutput>(`/api/public/inbox`);
+}
+
 export interface ListRecurringPackItemsOutput {
   items: {
     id: string;
@@ -657,6 +684,56 @@ export interface ListRecurringPackItemsOutput {
 }
 export function listRecurringPackItems(): Promise<ListRecurringPackItemsOutput> {
   return api.get<ListRecurringPackItemsOutput>(`/api/public/pack-items`);
+}
+
+export interface PlanInboxHomeworkInput {
+  id: string;
+  /**
+   * @minItems 1
+   * @maxItems 15
+   */
+  assignments: {
+    title: string;
+    date: string;
+  }[];
+}
+export interface PlanInboxHomeworkOutput {
+  planned: boolean;
+}
+export function planInboxHomework(input: PlanInboxHomeworkInput): Promise<PlanInboxHomeworkOutput> {
+  const { id, ...rest } = input;
+  return api.put<PlanInboxHomeworkOutput>(`/api/public/inbox/${encodeURIComponent(String(id))}`, rest);
+}
+
+export interface SendHomeworkToChildInput {
+  childId: string;
+  title: string;
+  subject: "math" | "science" | "language" | "history" | "art" | "music" | "english" | "other";
+  homeworkType?: "inlamning" | "forhor";
+  description?: string;
+  dueDate: string;
+  /**
+   * @maxItems 10
+   */
+  items?: string[];
+}
+export interface SendHomeworkToChildOutput {
+  id: string;
+}
+export function sendHomeworkToChild(input: SendHomeworkToChildInput): Promise<SendHomeworkToChildOutput> {
+  return api.post<SendHomeworkToChildOutput>(`/api/public/inbox`, input);
+}
+
+export interface SendNudgeInput {
+  childId: string;
+  tone: "snall" | "peppig" | "bestamd" | "custom";
+  message: string;
+}
+export interface SendNudgeOutput {
+  delivered: boolean;
+}
+export function sendNudge(input: SendNudgeInput): Promise<SendNudgeOutput> {
+  return api.post<SendNudgeOutput>(`/api/public/nudges`, input);
 }
 
 export interface SetHolidayModeInput {

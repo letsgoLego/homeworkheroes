@@ -40,6 +40,8 @@ export const Route = createFileRoute("/api/public/week")({
             .from("homework")
             .select("id, child_id, title, subject, homework_type, description, due_date, completed, bring_to_school")
             .in("child_id", childIds)
+            // Homework still waiting in the child's inbox is not planned work yet.
+            .neq("planning_status", "pending")
             .order("due_date", { ascending: true });
           if (hwErr) throw hwErr;
           const hwMap = new Map((hwData ?? []).map((h) => [h.id, h]));

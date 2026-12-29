@@ -129,6 +129,18 @@ export default function RootLayout() {
                         />
                         <Stack.Screen name="pack-items" options={{ headerShown: true, title: "Återkommande packsaker" }} />
                         <Stack.Screen name="homework-edit" options={{ headerShown: true, title: "Ändra läxa" }} />
+                        <Stack.Screen name="inbox" options={{ headerShown: true, title: "Väntar på planering" }} />
+                        <Stack.Screen name="inbox-plan" options={{ headerShown: true, title: "Planera läxan" }} />
+                        <Stack.Screen
+                          name="nudge"
+                          options={{
+                            headerShown: true,
+                            title: "Skicka en puff",
+                            presentation: "formSheet",
+                            sheetAllowedDetents: "fitToContents",
+                            sheetGrabberVisible: true,
+                          }}
+                        />
                         <Stack.Screen name="progress" options={{ headerShown: true, title: "Min progress" }} />
                         <Stack.Screen name="holiday" options={{ headerShown: true, title: "Lov-läge" }} />
                         <Stack.Screen name="year-review" options={{ headerShown: false, presentation: "fullScreenModal" }} />

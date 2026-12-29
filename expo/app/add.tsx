@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
+import { ApiError, sendHomeworkToChild } from "@/lib/api.gen";
 import { HOMEWORK_TYPE_OPTIONS, SUBJECT_OPTIONS, type HomeworkType, type SubjectKey } from "@/lib/homework-labels";
 import { success } from "@/lib/haptics";
 import { isoDate, useAppStore } from "@/lib/store";
@@ -22,7 +23,11 @@ export default function AddHomeworkScreen() {
   const insets = useSafeAreaInsets();
   const c = useThemeColors();
   const toast = useToast();
-  const { childrenList, addHomework } = useAppStore();
+  const { childrenList, addHomework, isSignedIn, role, refresh } = useAppStore();
+  // A parent can send the homework to the child's inbox, where the child picks the days.
+  const canSend = isSignedIn && role !== "child";
+  const [sendToChild, setSendToChild] = useState(false);
+  const [partsText, setPartsText] = useState("");
   const [childId, setChildId] = useState(childrenList[0]?.id ?? "");
   const [title, setTitle] = useState("");
   const [subject, setSubject] = useState<SubjectKey>("math");
@@ -53,6 +58,18 @@ export default function AddHomeworkScreen() {
     setSaving(true);
     try {
       const dueDate = isoDate(recurring ? recWeeks * 7 : dueOffset);
+      if (canSend && sendToChild && !recurring) {
+        const items = partsText
+          .split(/[\n,]/)
+          .map((p) => p.trim())
+          .filter(Boolean);
+        await sendHomeworkToChild({ childId, title: trimmed, subject, homeworkType, dueDate, ...(items.length > 0 ? { items } : {}) });
+        await refresh();
+        success();
+        toast.show({ message: "Skickat till barnet att planera" });
+        router.back();
+        return;
+      }
       const studyDates = homeworkType === "forhor" && dueOffset >= 3 ? [isoDate(0), isoDate(1), isoDate(dueOffset - 1)] : [isoDate(0)];
       await addHomework({
         childId,
@@ -66,8 +83,12 @@ export default function AddHomeworkScreen() {
       success();
       toast.show({ message: "Läxan sparades" });
       router.back();
-    } catch {
-      setFormError("Kunde inte spara läxan just nu.");
+    } catch (e) {
+      setFormError(
+        e instanceof ApiError && e.status === 402
+          ? "Gratisplanen rymmer 3 aktiva läxor per barn. Bocka av en läxa först."
+          : "Kunde inte spara läxan just nu.",
+      );
     } finally {
       setSaving(false);
     }
@@ -227,10 +248,33 @@ export default function AddHomeworkScreen() {
         </View>
         )}
 
+        {canSend && !recurring ? (
+          <View className="gap-stack rounded-card bg-card px-inset py-stack">
+            <Toggle
+              label="Låt barnet planera dagarna"
+              detail="Läxan hamnar i barnets inkorg"
+              value={sendToChild}
+              onChange={setSendToChild}
+            />
+            {sendToChild ? (
+              <View className="pb-stack">
+                <Input
+                  accessibilityLabel="Delmoment"
+                  placeholder="Delmoment, ett per rad (valfritt)"
+                  value={partsText}
+                  onChangeText={setPartsText}
+                  multiline
+                  maxLength={600}
+                />
+              </View>
+            ) : null}
+          </View>
+        ) : null}
+
         {formError ? <Text className="text-sm text-destructive">{formError}</Text> : null}
 
         <Button disabled={saving} onPress={() => void handleSave()} className="mt-stack min-h-[52px]">
-          {saving ? "Sparar..." : "Spara läxa"}
+          {saving ? "Sparar..." : canSend && sendToChild && !recurring ? "Skicka till barnet" : "Spara läxa"}
         </Button>
       </ScrollView>
     </KeyboardAvoidingView>

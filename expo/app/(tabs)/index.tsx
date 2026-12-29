@@ -37,6 +37,9 @@ export default function TodayScreen() {
     activities,
     extraTasks,
     progress: childProgress,
+    inbox,
+    role,
+    isSignedIn,
     toggleExtraTask,
     removeExtraTask,
     refresh,
@@ -95,6 +98,9 @@ export default function TodayScreen() {
     }
   }, [doneByChild]);
   const shownProgress = childProgress.find((p) => p.childId === (selectedChildId ?? childProgress[0]?.childId));
+
+  const waiting = selectedChildId ? inbox.filter((i) => i.childId === selectedChildId) : inbox;
+  const nudgeChildId = selectedChildId ?? (childrenList.length === 1 ? childrenList[0]?.id : undefined);
 
   const allToday = useMemo(() => [...filteredOverdue, ...filteredTasks], [filteredOverdue, filteredTasks]);
   const completedCount = useMemo(() => filteredTasks.filter((t) => t.completed).length, [filteredTasks]);
@@ -182,6 +188,31 @@ export default function TodayScreen() {
         </View>
         <ProgressRing progress={progress} size={60} label={`${completedCount}/${filteredTasks.length}`} />
       </View>
+
+      {waiting.length > 0 ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push("/inbox")}
+          className="min-h-[52px] flex-row items-center gap-item rounded-card bg-primary px-inset py-item active:opacity-80"
+        >
+          <SymbolView {...symbolProps("tray")} size={22} tintColor={c.primaryForeground} />
+          <Text className="flex-1 text-base font-semibold text-primary-foreground">
+            {waiting.length === 1 ? "1 läxa väntar på planering" : `${waiting.length} läxor väntar på planering`}
+          </Text>
+          <SymbolView {...symbolProps("chevron.right")} size={16} tintColor={c.primaryForeground} />
+        </Pressable>
+      ) : null}
+
+      {isSignedIn && role !== "child" && nudgeChildId && filteredTasks.some((t) => !t.completed) ? (
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push({ pathname: "/nudge", params: { childId: nudgeChildId } })}
+          className="min-h-[48px] flex-row items-center gap-item rounded-card bg-secondary px-inset py-item active:opacity-80"
+        >
+          <SymbolView {...symbolProps("paperplane")} size={20} tintColor={c.primary} />
+          <Text className="flex-1 text-base font-semibold text-foreground">Skicka en puff om läxan</Text>
+        </Pressable>
+      ) : null}
 
       <Pressable
         accessibilityRole="button"

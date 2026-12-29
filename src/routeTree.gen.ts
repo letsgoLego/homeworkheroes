@@ -70,7 +70,9 @@ import { Route as ApiPublicExtrasRouteImport } from './routes/api/public/extras'
 import { Route as ApiPublicFamilyRouteImport } from './routes/api/public/family'
 import { Route as ApiPublicHolidayRouteImport } from './routes/api/public/holiday'
 import { Route as ApiPublicHomeworksRouteImport } from './routes/api/public/homeworks'
+import { Route as ApiPublicInboxRouteImport } from './routes/api/public/inbox'
 import { Route as ApiPublicMeRouteImport } from './routes/api/public/me'
+import { Route as ApiPublicNudgesRouteImport } from './routes/api/public/nudges'
 import { Route as ApiPublicPackItemsRouteImport } from './routes/api/public/pack-items'
 import { Route as ApiPublicProgressRouteImport } from './routes/api/public/progress'
 import { Route as ApiPublicTasksRouteImport } from './routes/api/public/tasks'
@@ -81,6 +83,7 @@ import { Route as ApiPublicYearReviewRouteImport } from './routes/api/public/yea
 import { Route as ApiPublicActivitiesIdRouteImport } from './routes/api/public/activities.$id'
 import { Route as ApiPublicExtrasIdRouteImport } from './routes/api/public/extras.$id'
 import { Route as ApiPublicHomeworksIdRouteImport } from './routes/api/public/homeworks.$id'
+import { Route as ApiPublicInboxIdRouteImport } from './routes/api/public/inbox.$id'
 import { Route as ApiPublicPackItemsIdRouteImport } from './routes/api/public/pack-items.$id'
 import { Route as ApiPublicTasksIdRouteImport } from './routes/api/public/tasks.$id'
 
@@ -395,9 +398,19 @@ const ApiPublicHomeworksRoute = ApiPublicHomeworksRouteImport.update({
   path: '/api/public/homeworks',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicInboxRoute = ApiPublicInboxRouteImport.update({
+  id: '/api/public/inbox',
+  path: '/api/public/inbox',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicMeRoute = ApiPublicMeRouteImport.update({
   id: '/api/public/me',
   path: '/api/public/me',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicNudgesRoute = ApiPublicNudgesRouteImport.update({
+  id: '/api/public/nudges',
+  path: '/api/public/nudges',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicPackItemsRoute = ApiPublicPackItemsRouteImport.update({
@@ -449,6 +462,11 @@ const ApiPublicHomeworksIdRoute = ApiPublicHomeworksIdRouteImport.update({
   id: '/$id',
   path: '/$id',
   getParentRoute: () => ApiPublicHomeworksRoute,
+} as any)
+const ApiPublicInboxIdRoute = ApiPublicInboxIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicInboxRoute,
 } as any)
 const ApiPublicPackItemsIdRoute = ApiPublicPackItemsIdRouteImport.update({
   id: '/$id',
@@ -523,7 +541,9 @@ export interface FileRoutesByFullPath {
   '/api/public/family': typeof ApiPublicFamilyRoute
   '/api/public/holiday': typeof ApiPublicHolidayRoute
   '/api/public/homeworks': typeof ApiPublicHomeworksRouteWithChildren
+  '/api/public/inbox': typeof ApiPublicInboxRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/nudges': typeof ApiPublicNudgesRoute
   '/api/public/pack-items': typeof ApiPublicPackItemsRouteWithChildren
   '/api/public/progress': typeof ApiPublicProgressRoute
   '/api/public/tasks': typeof ApiPublicTasksRouteWithChildren
@@ -534,6 +554,7 @@ export interface FileRoutesByFullPath {
   '/api/public/activities/$id': typeof ApiPublicActivitiesIdRoute
   '/api/public/extras/$id': typeof ApiPublicExtrasIdRoute
   '/api/public/homeworks/$id': typeof ApiPublicHomeworksIdRoute
+  '/api/public/inbox/$id': typeof ApiPublicInboxIdRoute
   '/api/public/pack-items/$id': typeof ApiPublicPackItemsIdRoute
   '/api/public/tasks/$id': typeof ApiPublicTasksIdRoute
 }
@@ -599,7 +620,9 @@ export interface FileRoutesByTo {
   '/api/public/family': typeof ApiPublicFamilyRoute
   '/api/public/holiday': typeof ApiPublicHolidayRoute
   '/api/public/homeworks': typeof ApiPublicHomeworksRouteWithChildren
+  '/api/public/inbox': typeof ApiPublicInboxRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/nudges': typeof ApiPublicNudgesRoute
   '/api/public/pack-items': typeof ApiPublicPackItemsRouteWithChildren
   '/api/public/progress': typeof ApiPublicProgressRoute
   '/api/public/tasks': typeof ApiPublicTasksRouteWithChildren
@@ -610,6 +633,7 @@ export interface FileRoutesByTo {
   '/api/public/activities/$id': typeof ApiPublicActivitiesIdRoute
   '/api/public/extras/$id': typeof ApiPublicExtrasIdRoute
   '/api/public/homeworks/$id': typeof ApiPublicHomeworksIdRoute
+  '/api/public/inbox/$id': typeof ApiPublicInboxIdRoute
   '/api/public/pack-items/$id': typeof ApiPublicPackItemsIdRoute
   '/api/public/tasks/$id': typeof ApiPublicTasksIdRoute
 }
@@ -676,7 +700,9 @@ export interface FileRoutesById {
   '/api/public/family': typeof ApiPublicFamilyRoute
   '/api/public/holiday': typeof ApiPublicHolidayRoute
   '/api/public/homeworks': typeof ApiPublicHomeworksRouteWithChildren
+  '/api/public/inbox': typeof ApiPublicInboxRouteWithChildren
   '/api/public/me': typeof ApiPublicMeRoute
+  '/api/public/nudges': typeof ApiPublicNudgesRoute
   '/api/public/pack-items': typeof ApiPublicPackItemsRouteWithChildren
   '/api/public/progress': typeof ApiPublicProgressRoute
   '/api/public/tasks': typeof ApiPublicTasksRouteWithChildren
@@ -687,6 +713,7 @@ export interface FileRoutesById {
   '/api/public/activities/$id': typeof ApiPublicActivitiesIdRoute
   '/api/public/extras/$id': typeof ApiPublicExtrasIdRoute
   '/api/public/homeworks/$id': typeof ApiPublicHomeworksIdRoute
+  '/api/public/inbox/$id': typeof ApiPublicInboxIdRoute
   '/api/public/pack-items/$id': typeof ApiPublicPackItemsIdRoute
   '/api/public/tasks/$id': typeof ApiPublicTasksIdRoute
 }
@@ -754,7 +781,9 @@ export interface FileRouteTypes {
     | '/api/public/family'
     | '/api/public/holiday'
     | '/api/public/homeworks'
+    | '/api/public/inbox'
     | '/api/public/me'
+    | '/api/public/nudges'
     | '/api/public/pack-items'
     | '/api/public/progress'
     | '/api/public/tasks'
@@ -765,6 +794,7 @@ export interface FileRouteTypes {
     | '/api/public/activities/$id'
     | '/api/public/extras/$id'
     | '/api/public/homeworks/$id'
+    | '/api/public/inbox/$id'
     | '/api/public/pack-items/$id'
     | '/api/public/tasks/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -830,7 +860,9 @@ export interface FileRouteTypes {
     | '/api/public/family'
     | '/api/public/holiday'
     | '/api/public/homeworks'
+    | '/api/public/inbox'
     | '/api/public/me'
+    | '/api/public/nudges'
     | '/api/public/pack-items'
     | '/api/public/progress'
     | '/api/public/tasks'
@@ -841,6 +873,7 @@ export interface FileRouteTypes {
     | '/api/public/activities/$id'
     | '/api/public/extras/$id'
     | '/api/public/homeworks/$id'
+    | '/api/public/inbox/$id'
     | '/api/public/pack-items/$id'
     | '/api/public/tasks/$id'
   id:
@@ -906,7 +939,9 @@ export interface FileRouteTypes {
     | '/api/public/family'
     | '/api/public/holiday'
     | '/api/public/homeworks'
+    | '/api/public/inbox'
     | '/api/public/me'
+    | '/api/public/nudges'
     | '/api/public/pack-items'
     | '/api/public/progress'
     | '/api/public/tasks'
@@ -917,6 +952,7 @@ export interface FileRouteTypes {
     | '/api/public/activities/$id'
     | '/api/public/extras/$id'
     | '/api/public/homeworks/$id'
+    | '/api/public/inbox/$id'
     | '/api/public/pack-items/$id'
     | '/api/public/tasks/$id'
   fileRoutesById: FileRoutesById
@@ -983,7 +1019,9 @@ export interface RootRouteChildren {
   ApiPublicFamilyRoute: typeof ApiPublicFamilyRoute
   ApiPublicHolidayRoute: typeof ApiPublicHolidayRoute
   ApiPublicHomeworksRoute: typeof ApiPublicHomeworksRouteWithChildren
+  ApiPublicInboxRoute: typeof ApiPublicInboxRouteWithChildren
   ApiPublicMeRoute: typeof ApiPublicMeRoute
+  ApiPublicNudgesRoute: typeof ApiPublicNudgesRoute
   ApiPublicPackItemsRoute: typeof ApiPublicPackItemsRouteWithChildren
   ApiPublicProgressRoute: typeof ApiPublicProgressRoute
   ApiPublicTasksRoute: typeof ApiPublicTasksRouteWithChildren
@@ -1422,11 +1460,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHomeworksRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/inbox': {
+      id: '/api/public/inbox'
+      path: '/api/public/inbox'
+      fullPath: '/api/public/inbox'
+      preLoaderRoute: typeof ApiPublicInboxRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/me': {
       id: '/api/public/me'
       path: '/api/public/me'
       fullPath: '/api/public/me'
       preLoaderRoute: typeof ApiPublicMeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/nudges': {
+      id: '/api/public/nudges'
+      path: '/api/public/nudges'
+      fullPath: '/api/public/nudges'
+      preLoaderRoute: typeof ApiPublicNudgesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/pack-items': {
@@ -1499,6 +1551,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicHomeworksIdRouteImport
       parentRoute: typeof ApiPublicHomeworksRoute
     }
+    '/api/public/inbox/$id': {
+      id: '/api/public/inbox/$id'
+      path: '/$id'
+      fullPath: '/api/public/inbox/$id'
+      preLoaderRoute: typeof ApiPublicInboxIdRouteImport
+      parentRoute: typeof ApiPublicInboxRoute
+    }
     '/api/public/pack-items/$id': {
       id: '/api/public/pack-items/$id'
       path: '/$id'
@@ -1549,6 +1608,18 @@ const ApiPublicHomeworksRouteChildren: ApiPublicHomeworksRouteChildren = {
 
 const ApiPublicHomeworksRouteWithChildren =
   ApiPublicHomeworksRoute._addFileChildren(ApiPublicHomeworksRouteChildren)
+
+interface ApiPublicInboxRouteChildren {
+  ApiPublicInboxIdRoute: typeof ApiPublicInboxIdRoute
+}
+
+const ApiPublicInboxRouteChildren: ApiPublicInboxRouteChildren = {
+  ApiPublicInboxIdRoute: ApiPublicInboxIdRoute,
+}
+
+const ApiPublicInboxRouteWithChildren = ApiPublicInboxRoute._addFileChildren(
+  ApiPublicInboxRouteChildren,
+)
 
 interface ApiPublicPackItemsRouteChildren {
   ApiPublicPackItemsIdRoute: typeof ApiPublicPackItemsIdRoute
@@ -1635,7 +1706,9 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicFamilyRoute: ApiPublicFamilyRoute,
   ApiPublicHolidayRoute: ApiPublicHolidayRoute,
   ApiPublicHomeworksRoute: ApiPublicHomeworksRouteWithChildren,
+  ApiPublicInboxRoute: ApiPublicInboxRouteWithChildren,
   ApiPublicMeRoute: ApiPublicMeRoute,
+  ApiPublicNudgesRoute: ApiPublicNudgesRoute,
   ApiPublicPackItemsRoute: ApiPublicPackItemsRouteWithChildren,
   ApiPublicProgressRoute: ApiPublicProgressRoute,
   ApiPublicTasksRoute: ApiPublicTasksRouteWithChildren,

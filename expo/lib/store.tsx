@@ -13,6 +13,8 @@ import {
   deleteHomework as apiDeleteHomework,
   getMe,
   getProgress,
+  listInbox,
+  type ListInboxOutput,
   type GetProgressOutput,
   getToday,
   getWeek,
@@ -33,6 +35,7 @@ export type HomeworkItem = GetTodayOutput["upcomingHomeworks"][number];
 export type ActivityItem = GetTodayOutput["activities"][number];
 export type PackItem = GetTodayOutput["packItems"][number];
 export type ProgressItem = GetProgressOutput["children"][number];
+export type InboxItem = ListInboxOutput["items"][number];
 export type ExtraItem = GetTodayOutput["extraTasks"][number];
 
 const STORAGE_KEY = "laxhjalp_mobile_local_v1";
@@ -196,6 +199,8 @@ interface AppContextValue {
   /** Level, streak and this week's count per child ("Min progress" on the web). Empty until loaded. */
   progress: ProgressItem[];
   reloadProgress: () => void;
+  /** Homework a parent has sent that still waits for the child to pick days. */
+  inbox: InboxItem[];
   /** Small one-off tasks for today ("Extra" on the web). */
   extraTasks: ExtraItem[];
   addExtraTask: (childId: string, title: string) => Promise<void>;
@@ -265,6 +270,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [extraTasks, setExtraTasks] = useState<ExtraItem[]>(sample.extraTasks);
   const [role, setRole] = useState<AppContextValue["role"]>("parent");
   const [progress, setProgress] = useState<ProgressItem[]>([]);
+  const [inbox, setInbox] = useState<InboxItem[]>([]);
   const reloadProgress = useCallback(() => {
     getProgress({ today: isoDate(0) })
       .then((r) => setProgress(r.children))
@@ -336,12 +342,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
     try {
       const todayStr = isoDate(0);
       const nextPack = packDay(new Date());
-      const [me, today, week, packDayData] = await Promise.all([
+      const [me, today, week, packDayData, inboxData] = await Promise.all([
         getMe(),
         getToday({ date: todayStr }),
         getWeek({ startDate: todayStr }),
         nextPack.date === todayStr ? null : getToday({ date: nextPack.date }),
+        listInbox().catch(() => ({ items: [] })),
       ]);
+      setInbox(inboxData.items);
       // A new packing day starts with nothing ticked.
       if (packDateRef.current !== nextPack.date) setPackedIds([]);
       packDateRef.current = nextPack.date;
@@ -393,6 +401,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setIsPremium(false);
     setRole("parent");
     setProgress([]);
+    setInbox([]);
     setSelectedChildId(null);
     setChildrenList(sample.children);
     setTasks(sample.tasks);
@@ -627,6 +636,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     role,
     progress,
     reloadProgress,
+    inbox,
     extraTasks,
     addExtraTask,
     toggleExtraTask,

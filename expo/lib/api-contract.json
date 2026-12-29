@@ -1953,6 +1953,40 @@
       }
     },
     {
+      "name": "getNudgesRemaining",
+      "method": "GET",
+      "path": "/api/public/nudges",
+      "file": "src/routes/api/public/nudges.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "childId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "childId"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "remaining": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "remaining"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "getProgress",
       "method": "GET",
       "path": "/api/public/progress",
@@ -2898,6 +2932,85 @@
       }
     },
     {
+      "name": "listInbox",
+      "method": "GET",
+      "path": "/api/public/inbox",
+      "file": "src/routes/api/public/inbox.ts",
+      "public": false,
+      "input": null,
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "childId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+                },
+                "childName": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "subject": {
+                  "type": "string"
+                },
+                "homeworkType": {
+                  "type": "string"
+                },
+                "description": {
+                  "anyOf": [
+                    {
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "dueDate": {
+                  "type": "string"
+                },
+                "items": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "id",
+                "childId",
+                "childName",
+                "title",
+                "subject",
+                "homeworkType",
+                "description",
+                "dueDate",
+                "items"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
       "name": "listRecurringPackItems",
       "method": "GET",
       "path": "/api/public/pack-items",
@@ -2945,6 +3058,196 @@
         },
         "required": [
           "items"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "planInboxHomework",
+      "method": "PUT",
+      "path": "/api/public/inbox/$id",
+      "file": "src/routes/api/public/inbox.$id.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "assignments": {
+            "minItems": 1,
+            "maxItems": 15,
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "title": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 160
+                },
+                "date": {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+                }
+              },
+              "required": [
+                "title",
+                "date"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "assignments"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "planned": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "planned"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "sendHomeworkToChild",
+      "method": "POST",
+      "path": "/api/public/inbox",
+      "file": "src/routes/api/public/inbox.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "childId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 160
+          },
+          "subject": {
+            "type": "string",
+            "enum": [
+              "math",
+              "science",
+              "language",
+              "history",
+              "art",
+              "music",
+              "english",
+              "other"
+            ]
+          },
+          "homeworkType": {
+            "default": "inlamning",
+            "type": "string",
+            "enum": [
+              "inlamning",
+              "forhor"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000
+          },
+          "dueDate": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
+          "items": {
+            "maxItems": 10,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            }
+          }
+        },
+        "required": [
+          "childId",
+          "title",
+          "subject",
+          "dueDate"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "sendNudge",
+      "method": "POST",
+      "path": "/api/public/nudges",
+      "file": "src/routes/api/public/nudges.ts",
+      "public": false,
+      "input": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "childId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000)$"
+          },
+          "tone": {
+            "type": "string",
+            "enum": [
+              "snall",
+              "peppig",
+              "bestamd",
+              "custom"
+            ]
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "required": [
+          "childId",
+          "tone",
+          "message"
+        ]
+      },
+      "output": {
+        "$schema": "http://json-schema.org/draft-07/schema#",
+        "type": "object",
+        "properties": {
+          "delivered": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "delivered"
         ],
         "additionalProperties": false
       }
@@ -3629,16 +3932,19 @@
     "src/routes/api/public/family.ts": "sha256:e0aa5502a5862da4d8191d5393d2ee626974b3f25f1d2e6321488f48e4b6fbe9",
     "src/routes/api/public/holiday.ts": "sha256:4bd6ce06c26d88150f1f811709f467c5f9028f87667da213726cbb44d26c6cd9",
     "src/routes/api/public/homeworks.$id.ts": "sha256:2be8fa9b8acfa8378bafcf8c6e91d90eeffc185d07ae0caf019dff69b24146d3",
-    "src/routes/api/public/homeworks.ts": "sha256:1974a3981c21a5f82ebb0fc6382ad65f61b419836288d8a1108cf4f6ae8bdc84",
+    "src/routes/api/public/homeworks.ts": "sha256:203ae341af1451ef5eff5626d7bfd2c7ee1878b65e7d4cefa3f8148bf328a92e",
+    "src/routes/api/public/inbox.$id.ts": "sha256:bede7652a44cd0de8923ff67c8c6f79f6d793b9e7f0e9e27dc77079294393699",
+    "src/routes/api/public/inbox.ts": "sha256:73178f9db068ec6c0b351c40aeeb7a740adb2af7713c538d8f7b99662249cd91",
     "src/routes/api/public/me.ts": "sha256:f3ecb9053d0fd8b1e5db891547ebf431a083f86b290a434a8d92298c382fdb24",
+    "src/routes/api/public/nudges.ts": "sha256:70626b022956dd85552333c05cca771ead28e60e1d0815b843b29b2c0fd1dcfb",
     "src/routes/api/public/pack-items.$id.ts": "sha256:babe9b601a4be5973a480a5ffd15c46d5d90e974f3936926084f8987e84d7fbb",
     "src/routes/api/public/pack-items.ts": "sha256:23f49d41436da2250034ca6f477d05a020e7c6a94ee9dc2723a84e7822489a80",
     "src/routes/api/public/progress.ts": "sha256:34adfc6f5c241f96e94dac6e54ae5a3792248aadfb7b5869a0aa01139b557919",
     "src/routes/api/public/tasks.$id.ts": "sha256:f53b376b681464fa29fb98a00e7fad259c272140e7200174e4595614400131c5",
     "src/routes/api/public/tasks.ts": "sha256:aae08222a5e0f483f053f9d1c05419f682c424a8684af261495bc9482fc9cc82",
-    "src/routes/api/public/today.ts": "sha256:2069a2f39824aba18277108acc3ae2d25b4ff1fdab3c7e27c7bff7c241afef04",
+    "src/routes/api/public/today.ts": "sha256:cbcfc12276710f087d4bb6b5f3eec91a74d6f34e3c1487075adeb28dffb5e209",
     "src/routes/api/public/version.ts": "sha256:a0e9680baf0700f6716d068920d21c470034b70aa4461ab38f1d02f25bf5c49b",
-    "src/routes/api/public/week.ts": "sha256:81bb23e8bb1cfdaf5b0885723694f0f6a496e630c30c4a28ffc1dc6778ee0bdf",
+    "src/routes/api/public/week.ts": "sha256:203a644e31528ec83f402ff8821280cd4eeb8b5a179230408ea5c4f64d994eb6",
     "src/routes/api/public/year-review.ts": "sha256:6f578064fc9c5faae87d4934d9664d800270a2987db5f4b23860207c56e88b70",
     "src/types/homework.ts": "sha256:614f2cfbea70a613e58cfab3a44d361c83e7dfb3abf5cd1eb6b967f600869f5e"
   }
