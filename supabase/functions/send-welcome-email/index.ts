@@ -1,9 +1,10 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { sendTemplateEmail } from '../_shared/transactional-email-templates/send-email.ts'
+import { hasVerifiedEmail } from '../_shared/verified-email.ts'
 
 // Sends the parent welcome email after onboarding.
-// The recipient is always derived from the authenticated caller's JWT — the
+// The recipient is always the authenticated caller's own, verified address — the
 // browser can never pass an arbitrary recipient or template.
 
 function jsonResponse(data: Record<string, unknown>, status = 200): Response {
@@ -44,6 +45,11 @@ Deno.serve(async (req) => {
 
   if (userError || !user?.email) {
     return jsonResponse({ error: 'Unauthorized' }, 401)
+  }
+
+  // Never mail an address the account holder has not proven is theirs.
+  if (!hasVerifiedEmail(user)) {
+    return jsonResponse({ sent: false, reason: 'email_not_verified' })
   }
 
   // Names end up in an email, so keep them to short plain names (no links or markup).

@@ -2,9 +2,10 @@ import { createClient } from 'npm:@supabase/supabase-js@2'
 import { corsHeaders } from 'npm:@supabase/supabase-js@2/cors'
 import { z } from 'npm:zod@3.25.76'
 import { sendTemplateEmail } from '../_shared/transactional-email-templates/send-email.ts'
+import { hasVerifiedEmail } from '../_shared/verified-email.ts'
 
 // Sends a one-off onboarding email right after the parent completes a step.
-// Recipient = authenticated caller. The step is verified against real data.
+// Recipient = authenticated caller's own, verified address. The step is verified against real data.
 
 const Body = z.object({ step: z.enum(['child-added', 'child-login', 'homework']) })
 
@@ -23,6 +24,8 @@ Deno.serve(async (req) => {
   const { data: u } = await userClient.auth.getUser()
   const user = u?.user
   if (!user?.email || user.email.endsWith('@laxhjalpen.child')) return json({ error: 'Unauthorized' }, 401)
+  // Never mail an address the account holder has not proven is theirs.
+  if (!hasVerifiedEmail(user)) return json({ sent: false, reason: 'email_not_verified' })
 
   let parsed
   try { parsed = Body.safeParse(await req.json()) } catch { return json({ error: 'Invalid body' }, 400) }
