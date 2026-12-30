@@ -23,6 +23,7 @@ import {
   type GetMeOutput,
   type GetTodayOutput,
 } from "./api.gen";
+import { hasLists } from "./api-shape";
 import { getAccessToken } from "./api-auth";
 import type { HomeworkType, SubjectKey } from "./homework-labels";
 import { isBackendAvailable } from "./lovable-api";
@@ -280,7 +281,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [inbox, setInbox] = useState<InboxItem[]>([]);
   const reloadProgress = useCallback(() => {
     getProgress({ today: isoDate(0) })
-      .then((r) => setProgress(r.children))
+      .then((r) => setProgress(hasLists(r, ["children"]) ? r.children : []))
       .catch(() => {});
   }, []);
   // The example family has points and a streak too, following what is ticked off today.
@@ -367,7 +368,17 @@ export function AppProvider({ children }: { children: ReactNode }) {
         nextPack.date === todayStr ? null : getToday({ date: nextPack.date }),
         listInbox().catch(() => ({ items: [] })),
       ]);
-      setInbox(inboxData.items);
+      const packAnswer = packDayData ?? today;
+      if (
+        !hasLists(me, ["children"]) ||
+        !hasLists(today, ["tasks", "overdueTasks", "upcomingHomeworks", "activities", "extraTasks"]) ||
+        !hasLists(week, ["tasks", "homeworks"]) ||
+        !hasLists(packAnswer, ["packItems"])
+      ) {
+        // The server answered with something other than the family's data: stay on the example family.
+        throw new Error("unexpected answer");
+      }
+      setInbox(hasLists(inboxData, ["items"]) ? inboxData.items : []);
       // A new packing day starts with nothing ticked.
       if (packDateRef.current !== nextPack.date) setPackedIds([]);
       packDateRef.current = nextPack.date;
