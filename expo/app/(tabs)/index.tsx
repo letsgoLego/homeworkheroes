@@ -1,6 +1,6 @@
 import * as Haptics from "expo-haptics";
 import { subjectLabel } from "@/lib/homework-labels";
-import { Link, router } from "expo-router";
+import { Link, router, useGlobalSearchParams } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/Button";
 import { Text } from "@/components/ui/Text";
 import { useToast } from "@/components/ui/Toast";
 import { readable } from "@/lib/layout";
+import { applySampleDataParam, SAMPLE_DATA_PARAM, useSampleData } from "@/lib/sample-data";
 import { isoDate, useAppStore, type TaskItem } from "@/lib/store";
 import { symbolProps } from "@/lib/symbols";
 import { useThemeColors } from "@/lib/theme";
@@ -29,6 +30,11 @@ export default function TodayScreen() {
   const c = useThemeColors();
   const insets = useSafeAreaInsets();
   const toast = useToast();
+  const sampleParam = useGlobalSearchParams()[SAMPLE_DATA_PARAM];
+  useEffect(() => {
+    applySampleDataParam(sampleParam);
+  }, [sampleParam]);
+  const sampleShot = useSampleData();
   const {
     loading,
     error,
@@ -160,7 +166,7 @@ export default function TodayScreen() {
 
   const header = (
     <View className="gap-item pb-inset">
-      {isDemo ? (
+      {isDemo && !sampleShot ? (
         <View className="flex-row items-center justify-between rounded-card bg-secondary px-inset py-item">
           <Text className="flex-1 text-sm text-foreground">Exempelfamilj · Logga in för dina riktiga läxor</Text>
           <View className="flex-row items-center gap-stack">
@@ -356,6 +362,7 @@ export default function TodayScreen() {
         ))}
       </View>
 
+      {filteredExtras.length > 0 ? (
       <View className="gap-stack">
         <Text className="text-xs font-semibold uppercase text-muted-foreground">Extra idag</Text>
         {filteredExtras.map((ex) => (
@@ -393,6 +400,7 @@ export default function TodayScreen() {
           </View>
         ))}
       </View>
+      ) : null}
 
       <Text className="pt-stack text-xs font-semibold uppercase text-muted-foreground">Dagens pluggpass</Text>
     </View>
