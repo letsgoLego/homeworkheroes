@@ -2,7 +2,7 @@
   "expo": {
     "name": "Läxhjälp",
     "slug": "p35a2792688ca43f9806912710e01c9f1",
-    "version": "1.0.0",
+    "version": "1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
