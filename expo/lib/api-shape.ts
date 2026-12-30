@@ -7,3 +7,8 @@ export function hasLists(value: unknown, fields: readonly string[]): boolean {
   const record = value as Record<string, unknown>;
   return fields.every((field) => Array.isArray(record[field]));
 }
+
+/** True when an answer is a web page instead of data. */
+export function isWebPage(value: unknown): boolean {
+  return typeof value === "string" && value.trimStart().startsWith("<");
+}
