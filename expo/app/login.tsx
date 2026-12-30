@@ -3,14 +3,12 @@ import { useState } from "react";
 import { KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { GoogleButton } from "@/components/app/GoogleButton";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Text } from "@/components/ui/Text";
 import { readable } from "@/lib/layout";
 import { isBackendAvailable } from "@/lib/lovable-api";
 import { useAppStore } from "@/lib/store";
-import { lovable, NativeSignInError } from "@/integrations/lovable";
 import { getAppLinks } from "@/lib/api.gen";
 import { requestPasswordReset, signIn, signOut, signUp } from "@/lib/supabase-auth";
 
@@ -29,24 +27,6 @@ export default function LoginScreen() {
   const [problem, setProblem] = useState<string | null>(null);
   const [mode, setMode] = useState<"signin" | "signup" | "forgot">("signin");
   const [notice, setNotice] = useState<string | null>(null);
-
-  const withGoogle = () => {
-    setProblem(null);
-    setBusy(true);
-    // Called straight from the tap, so the sign-in window is allowed to open.
-    void lovable.auth
-      .signInWithOAuth("google")
-      .then((result) => {
-        if (!result.error) {
-          if (!result.redirected) router.back();
-          return;
-        }
-        if (result.error instanceof NativeSignInError && result.error.code === "cancelled") return;
-        setProblem("Kunde inte logga in med Google. Försök igen.");
-      })
-      .catch(() => setProblem("Kunde inte logga in med Google. Försök igen."))
-      .finally(() => setBusy(false));
-  };
 
   const submit = async () => {
     setNotice(null);
@@ -199,7 +179,6 @@ export default function LoginScreen() {
             <Button disabled={busy} className="mt-stack min-h-[52px]" onPress={() => void submit()}>
               {busy ? "Vänta..." : mode === "signup" ? "Skapa konto" : mode === "forgot" ? "Skicka länk" : "Logga in"}
             </Button>
-            {mode !== "forgot" ? <GoogleButton disabled={busy} onPress={withGoogle} /> : null}
             {mode === "signin" ? (
               <>
                 <Button variant="tinted" onPress={() => { setMode("signup"); setProblem(null); }}>
